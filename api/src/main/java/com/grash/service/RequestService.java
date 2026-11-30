@@ -15,7 +15,6 @@ import com.grash.utils.Helper;
 import com.grash.utils.Sanitizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
@@ -149,8 +148,7 @@ public class RequestService {
                 removeIf(filterField -> filterField.getField().equals("status") || filterField.getField().equals(
                         "priority"));
         searchCriteria.getFilterFields().forEach(builder::with);
-        Pageable page = PageRequest.of(searchCriteria.getPageNum(), searchCriteria.getPageSize(),
-                searchCriteria.getDirection(), searchCriteria.getSortField());
+        Pageable page = searchCriteria.getPageable(Request.class);
         return requestRepository.findAll(builder.build(), page).map(requestMapper::toShowDto);
     }
 
