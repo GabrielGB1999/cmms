@@ -186,7 +186,6 @@ function CustomDatagrid2<TData extends RowData>({
     manualSorting: !clientSide,
     rowCount: totalRows,
     enableRowSelection: enableRowSelection ?? false,
-    enableMultiRowSelection: false,
     enableColumnResizing,
     columnResizeMode: 'onChange'
   });
