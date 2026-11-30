@@ -68,7 +68,6 @@ import {
   onSearchQueryChange
 } from '../../../utils/overall';
 import SearchInput from '../components/SearchInput';
-import { useGridApiRef } from '@mui/x-data-grid-pro';
 import useGridStatePersist from '../../../hooks/useGridStatePersist';
 import { getErrorMessage } from '../../../utils/api';
 import SplitButton from '../components/SplitButton';
@@ -305,8 +304,7 @@ function Meters() {
         getFormattedDate(params.value)
     }
   ];
-  const apiRef = useGridApiRef();
-  useGridStatePersist(apiRef, columns, 'meter');
+  const gridState = useGridStatePersist('meter');
   const fields: Array<IField> = [
     {
       name: 'name',
@@ -595,7 +593,7 @@ function Meters() {
             >
               <Box sx={{ width: '95%' }}>
                 <CustomDataGrid
-                  apiRef={apiRef}
+                  {...gridState}
                   columns={columns}
                   loading={loadingGet}
                   pageSize={criteria.pageSize}
@@ -648,11 +646,6 @@ function Meters() {
                         action={t('')}
                       />
                     )
-                  }}
-                  initialState={{
-                    columns: {
-                      columnVisibilityModel: {}
-                    }
                   }}
                 />
               </Box>

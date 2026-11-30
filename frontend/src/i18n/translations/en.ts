@@ -1212,6 +1212,7 @@ const locale = {
   pin: 'Pin',
   unpin: 'Unpin',
   toggle_columns: 'Toggle columns',
+  select_date_range: 'Select date range',
   unsort: 'Unsort',
   sort_by_ASC: 'Sort by ASC',
   sort_by_DESC: 'Sort by DESC',

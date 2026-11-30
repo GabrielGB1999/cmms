@@ -1238,6 +1238,7 @@ const plJSON = {
   pin: 'Przypnij',
   unpin: 'Odepnij',
   toggle_columns: 'Pokaż/ukryj kolumny',
+  select_date_range: 'Wybierz zakres dat',
   unsort: 'Usuń sortowanie',
   sort_by_ASC: 'Sortuj rosnąco',
   sort_by_DESC: 'Sortuj malejąco',

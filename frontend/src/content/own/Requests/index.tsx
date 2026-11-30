@@ -57,7 +57,6 @@ import {
   SearchCriteria,
   SortDirection
 } from '../../../models/owns/page';
-import { useGridApiRef } from '@mui/x-data-grid-pro';
 import useGridStatePersist from '../../../hooks/useGridStatePersist';
 import _ from 'lodash';
 import FilterAltTwoToneIcon from '@mui/icons-material/FilterAltTwoTone';
@@ -275,8 +274,7 @@ function Files() {
         getFormattedDate(params.value)
     }
   ];
-  const apiRef = useGridApiRef();
-  useGridStatePersist(apiRef, columns, 'request');
+  const gridState = useGridStatePersist('request');
   const defaultFields: Array<IField> = [...getWOBaseFields(t)];
   const defaultShape = {
     title: Yup.string().required(t('required_request_name'))
@@ -535,7 +533,7 @@ function Files() {
             <Divider sx={{ mt: 1 }} />
             <Box sx={{ width: '95%' }}>
               <CustomDataGrid
-                apiRef={apiRef}
+                {...gridState}
                 columns={columns}
                 loading={loadingGet}
                 pageSize={criteria.pageSize}
@@ -589,11 +587,6 @@ function Files() {
                   });
                 }}
                 sortingMode={'server'}
-                initialState={{
-                  columns: {
-                    columnVisibilityModel: {}
-                  }
-                }}
               />
             </Box>
           </Card>

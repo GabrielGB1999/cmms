@@ -1211,6 +1211,7 @@ const locale = {
   pin: 'Fäst',
   unpin: 'Lossa',
   toggle_columns: 'Visa/dölj kolumner',
+  select_date_range: 'Välj datumintervall',
   unsort: 'Avsortera',
   sort_by_ASC: 'Sortera efter ASC',
   sort_by_DESC: 'Sortera efter DESC',

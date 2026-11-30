@@ -1276,6 +1276,7 @@ const deJSON = {
   pin: 'Anheften',
   unpin: 'Lösen',
   toggle_columns: 'Spalten ein-/ausblenden',
+  select_date_range: 'Zeitraum auswählen',
   unsort: 'Sortierung aufheben',
   sort_by_ASC: 'Aufsteigend sortieren',
   sort_by_DESC: 'Absteigend sortieren',

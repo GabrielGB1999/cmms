@@ -1232,6 +1232,7 @@ const locale = {
   pin: 'Fissa',
   unpin: 'Sblocca',
   toggle_columns: 'Mostra/nascondi colonne',
+  select_date_range: 'Seleziona intervallo di date',
   unsort: 'Non ordinare',
   sort_by_ASC: 'Ordina per ASC',
   sort_by_DESC: 'Ordina per DESC',

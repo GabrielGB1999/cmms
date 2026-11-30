@@ -1351,6 +1351,7 @@ const frJSON = {
   pin: 'Épingler',
   unpin: 'Désépingler',
   toggle_columns: 'Afficher/masquer les colonnes',
+  select_date_range: 'Sélectionner une période',
   unsort: 'Détrier',
   sort_by_ASC: 'Trier par ASC',
   sort_by_DESC: 'Trier par DESC',

@@ -46,9 +46,7 @@ import { CompanySettingsContext } from '../../../../contexts/CompanySettingsCont
 import AssetDowntime from '../../../../models/owns/assetDowntime';
 import { getAssetDetailsOverview } from '../../../../slices/analytics/asset';
 import DateTimePicker from '@mui/lab/DateTimePicker';
-import { AdapterDayjs } from '@mui/x-date-pickers-pro/AdapterDayjs';
-import { DateRangePicker } from '@mui/x-date-pickers-pro/DateRangePicker';
-import { LocalizationProvider } from '@mui/x-date-pickers-pro';
+import DateRangePicker from '../../components/form/DateRangePicker';
 import { Filter } from '../../Analytics/WOModal';
 import Loading from '../../Analytics/Loading';
 
@@ -101,25 +99,15 @@ const AssetDowntimes = ({ id }: PropsType) => {
           <Card sx={{ p: 2 }}>
             <Box sx={{ height: 550, width: '95%' }}>
               <Stack direction="row" justifyContent="space-between" py={3}>
-                <LocalizationProvider
-                  localeText={{ start: t('start'), end: t('end') }}
-                  dateAdapter={AdapterDayjs}
-                >
-                  <DateRangePicker
-                    value={[start, end]}
-                    onChange={(newValue) => {
-                      setStart(newValue[0]);
-                      setEnd(newValue[1]);
-                    }}
-                    renderInput={(startProps, endProps) => (
-                      <>
-                        <TextField {...startProps} />
-                        <Box sx={{ mx: 2 }}> {t('to')} </Box>
-                        <TextField {...endProps} />
-                      </>
-                    )}
-                  />
-                </LocalizationProvider>
+                <DateRangePicker
+                  value={[start, end]}
+                  clearable={false}
+                  onChange={([newStart, newEnd]) => {
+                    if (!newStart || !newEnd) return;
+                    setStart(newStart);
+                    setEnd(newEnd);
+                  }}
+                />
                 <Button disabled={loading.assetDetailsOverview}
                         onClick={() => dispatch(getAssetDetailsOverview(id, start, end))}
                         startIcon={loading.assetDetailsOverview && <CircularProgress size="1rem" />}

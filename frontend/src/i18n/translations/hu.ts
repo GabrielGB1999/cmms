@@ -1033,6 +1033,7 @@ const locale = {
   pin: 'Rögzítés',
   unpin: 'Rögzítés feloldása',
   toggle_columns: 'Oszlopok be/ki',
+  select_date_range: 'Időszak kiválasztása',
   unsort: 'Rendezés megszüntetése',
   sort_by_ASC: 'Rendezés ASC szerint',
   sort_by_DESC: 'Rendezés DESC szerint',

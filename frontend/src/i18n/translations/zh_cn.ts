@@ -929,6 +929,7 @@ const locale = {
   pin: '固定',
   unpin: '取消固定',
   toggle_columns: '显示/隐藏列',
+  select_date_range: '选择日期范围',
   unsort: '取消排序',
   sort_by_ASC: '按ASC排序',
   sort_by_DESC: '按DESC排序',

@@ -72,7 +72,6 @@ import Category from '../../../models/owns/category';
 import { LocationMiniDTO } from '../../../models/owns/location';
 import { AssetMiniDTO } from '../../../models/owns/asset';
 import { patchTasksOfPreventiveMaintenance } from '../../../slices/task';
-import { useGridApiRef } from '@mui/x-data-grid-pro';
 import useGridStatePersist from '../../../hooks/useGridStatePersist';
 import EnumFilter from '../WorkOrders/Filters/EnumFilter';
 import SignalCellularAltTwoToneIcon from '@mui/icons-material/SignalCellularAltTwoTone';
@@ -368,8 +367,7 @@ function PMs() {
         params.value?.name
     }
   ];
-  const apiRef = useGridApiRef();
-  useGridStatePersist(apiRef, columns, 'pm');
+  const gridState = useGridStatePersist('pm');
 
   // Mapping for column fields to API field names for sorting
   const fieldMapping: Record<string, string> = {
@@ -745,7 +743,7 @@ function PMs() {
               </Stack>
               <Box sx={{ width: '95%' }}>
                 <CustomDataGrid
-                  apiRef={apiRef}
+                  {...gridState}
                   columns={columns}
                   loading={loadingGet}
                   pageSize={criteria.pageSize}
@@ -777,11 +775,6 @@ function PMs() {
                       direction: (model[0].sort?.toUpperCase() ||
                         'ASC') as SortDirection
                     });
-                  }}
-                  initialState={{
-                    columns: {
-                      columnVisibilityModel: {}
-                    }
                   }}
                   onPageSizeChange={onPageSizeChange}
                   onPageChange={onPageChange}

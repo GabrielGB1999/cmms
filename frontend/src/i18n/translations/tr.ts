@@ -1187,6 +1187,7 @@ const trJSON = {
   pin: 'Sabitle',
   unpin: 'Sabitlemeyi kaldır',
   toggle_columns: 'Sütunları göster/gizle',
+  select_date_range: 'Tarih aralığı seçin',
   unsort: 'Sıralamayı kaldır',
   sort_by_ASC: 'Artana göre sırala',
   sort_by_DESC: 'Azalana göre sırala',

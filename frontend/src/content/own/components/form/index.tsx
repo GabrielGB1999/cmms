@@ -44,9 +44,7 @@ import { getCategories } from '../../../../slices/category';
 import SelectPartQuantities from './SelectPartQuantities';
 import { getRoles } from '../../../../slices/role';
 import { getCurrencies } from '../../../../slices/currency';
-import { DateRangePicker } from '@mui/x-date-pickers-pro/DateRangePicker';
-import { LocalizationProvider } from '@mui/x-date-pickers-pro';
-import { AdapterDayjs } from '@mui/x-date-pickers-pro/AdapterDayjs';
+import DateRangePicker from './DateRangePicker';
 import useAuth from '../../../../hooks/useAuth';
 import useMobile from '../../../../hooks/useMobile';
 import DeleteTwoToneIcon from '@mui/icons-material/DeleteTwoTone';
@@ -233,34 +231,16 @@ export default (props: PropsType) => {
                       <Box pb={1}>
                         <b>{field.label}:</b>
                       </Box>
-                      <LocalizationProvider
-                        localeText={{ start: t('start'), end: t('end') }}
-                        dateAdapter={AdapterDayjs}
-                      >
-                        <DateRangePicker
-                          value={formik.values[field.name] ?? [null, null]}
-                          onChange={(newValue) => {
-                            handleChange(formik, field.name, newValue);
-                          }}
-                          renderInput={(startProps, endProps) => (
-                            <Box
-                              sx={{
-                                display: 'flex',
-                                flexDirection: { xs: 'column', sm: 'row' },
-                                alignItems: { xs: 'stretch', sm: 'center' },
-                                width: '100%'
-                              }}
-                            >
-                              <TextField {...startProps} fullWidth={isMobile} />
-                              <Box sx={{ mx: { xs: 0, sm: 2 }, my: { xs: 1, sm: 0 } }}>
-                                {' '}
-                                {t('to')}{' '}
-                              </Box>
-                              <TextField {...endProps} fullWidth={isMobile} />
-                            </Box>
-                          )}
-                        />
-                      </LocalizationProvider>
+                      <DateRangePicker
+                        value={formik.values[field.name]}
+                        onChange={(range) =>
+                          handleChange(formik, field.name, range)
+                        }
+                        fullWidth
+                        required={field.required}
+                        error={!!formik.errors[field.name] || field.error}
+                        helperText={formik.errors[field.name] as string}
+                      />
                     </Box>
                   ) : field.type === 'coordinates' ? (
                     <SelectMapCoordinates

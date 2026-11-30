@@ -1269,6 +1269,7 @@ const esJSON = {
   pin: 'Fijar',
   unpin: 'Desfijar',
   toggle_columns: 'Mostrar/ocultar columnas',
+  select_date_range: 'Seleccionar rango de fechas',
   unsort: 'Desclasificar',
   sort_by_ASC: 'Ordenar por ASC',
   sort_by_DESC: 'Ordenar por DESC',

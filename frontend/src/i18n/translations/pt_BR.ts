@@ -1258,6 +1258,7 @@ const ptBRJSON = {
   pin: 'Fixar',
   unpin: 'Desafixar',
   toggle_columns: 'Mostrar/ocultar colunas',
+  select_date_range: 'Selecionar intervalo de datas',
   unsort: 'Desordenar',
   sort_by_ASC: 'Ordenar por ASC',
   sort_by_DESC: 'Ordenar por DESC',

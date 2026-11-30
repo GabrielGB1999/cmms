@@ -1158,6 +1158,7 @@ const locale = {
   pin: 'تثبيت',
   unpin: 'إلغاء التثبيت',
   toggle_columns: 'إظهار/إخفاء الأعمدة',
+  select_date_range: 'اختر نطاقًا زمنيًا',
   unsort: 'إلغاء الفرز',
   sort_by_ASC: 'فرز حسب ASC',
   sort_by_DESC: 'فرز حسب DESC',

@@ -1232,6 +1232,7 @@ const locale = {
   pin: 'Vastzetten',
   unpin: 'Losmaken',
   toggle_columns: 'Kolommen tonen/verbergen',
+  select_date_range: 'Datumbereik selecteren',
   unsort: 'Sorteer niet',
   sort_by_ASC: 'Sorteer oplopend',
   sort_by_DESC: 'Sorteren op DESC',
