@@ -88,6 +88,11 @@ public class WorkOrderService {
             }
         }
         workOrder.setCustomId(getWorkOrderNumber(company));
+        // Completion state is only set by the change-status flow, never by the client on create.
+        workOrder.setCompletedBy(null);
+        workOrder.setCompletedOn(null);
+        workOrder.setSignature(null);
+        workOrder.setArchived(false);
         Sanitizer.sanitizeWorkOrder(workOrder);
 
         WorkOrder savedWorkOrder = workOrderRepository.saveAndFlush(workOrder);

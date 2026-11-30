@@ -73,6 +73,8 @@ public class LaborService {
     }
 
     public Labor stop(Labor labor) {
+        // Stopping twice would add startedAt..now to the duration again.
+        if (TimeStatus.STOPPED.equals(labor.getStatus())) return labor;
         labor.setStatus(TimeStatus.STOPPED);
         labor.setDuration(labor.getDuration() + Helper.getDateDiff(labor.getStartedAt(), new Date(), TimeUnit.SECONDS));
         return save(labor);
