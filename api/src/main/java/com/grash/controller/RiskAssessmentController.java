@@ -123,7 +123,7 @@ public class RiskAssessmentController {
 
     private RiskAssessment findEditable(Long id, OwnUser user) {
         RiskAssessment saved = find(id);
-        if (!user.getId().equals(saved.getCreatedBy())
+        if (!saved.isCreatedBy(user)
                 && !user.getRole().getEditOtherPermissions().contains(PermissionEntity.WORK_ORDERS))
             throw new CustomException("Access denied", HttpStatus.FORBIDDEN);
         return saved;

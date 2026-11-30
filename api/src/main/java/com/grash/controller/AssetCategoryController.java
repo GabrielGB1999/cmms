@@ -90,7 +90,7 @@ public class AssetCategoryController {
 
         Optional<AssetCategory> optionalAssetCategory = assetCategoryService.findById(id).filter(c -> c.belongsTo(user));
         if (optionalAssetCategory.isPresent()) {
-            if (optionalAssetCategory.get().getCreatedBy().equals(user.getId()) || user.getRole().getDeleteOtherPermissions().contains(PermissionEntity.CATEGORIES)) {
+            if (optionalAssetCategory.get().isCreatedBy(user) || user.getRole().getDeleteOtherPermissions().contains(PermissionEntity.CATEGORIES)) {
                 assetCategoryService.delete(id);
                 return new ResponseEntity<>(new SuccessResponse(true, "Deleted successfully"),
                         HttpStatus.OK);

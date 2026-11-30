@@ -92,7 +92,7 @@ public class PartCategoryController {
 
         Optional<PartCategory> optionalPartCategory = partCategoryService.findById(id).filter(c -> c.belongsTo(user));
         if (optionalPartCategory.isPresent()) {
-            if (optionalPartCategory.get().getCreatedBy().equals(user.getId()) || user.getRole().getDeleteOtherPermissions().contains(PermissionEntity.CATEGORIES)) {
+            if (optionalPartCategory.get().isCreatedBy(user) || user.getRole().getDeleteOtherPermissions().contains(PermissionEntity.CATEGORIES)) {
                 partCategoryService.delete(id);
                 return new ResponseEntity<>(new SuccessResponse(true, "Deleted successfully"),
                         HttpStatus.OK);
