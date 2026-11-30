@@ -15,13 +15,13 @@ import {
   Stack,
   Tab,
   Tabs,
-  Typography,
-  useTheme
+  Tooltip,
+  Typography
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { IField } from '../type';
 import ReplayTwoToneIcon from '@mui/icons-material/ReplayTwoTone';
-import Location from '../../../models/owns/location';
+import Location, { LocationRow } from '../../../models/owns/location';
 import * as React from 'react';
 import { ChangeEvent, useContext, useEffect, useState } from 'react';
 import { TitleContext } from '../../../contexts/TitleContext';
@@ -37,17 +37,16 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import { useDispatch, useSelector } from '../../../store';
 import DeleteTwoToneIcon from '@mui/icons-material/DeleteTwoTone';
 import EditTwoToneIcon from '@mui/icons-material/EditTwoTone';
-import { GridEnrichedColDef } from '@mui/x-data-grid/models/colDef/gridColDef';
-import CustomDataGrid from '../components/CustomDatagrid';
+import CustomDatagrid2, {
+  CustomDatagridColumn2
+} from '../components/CustomDatagrid2';
+import { flattenTree, TreeToggle } from '../components/CustomDatagrid2/tree';
 import {
-  GridActionsCellItem,
-  GridEventListener,
-  GridRenderCellParams,
-  GridRow,
-  GridRowParams,
-  GridToolbar,
-  GridValueGetterParams
-} from '@mui/x-data-grid';
+  createColumnHelper,
+  SortingState,
+  Updater
+} from '@tanstack/react-table';
+import useTableState from '../../../hooks/useTableState';
 import AddTwoToneIcon from '@mui/icons-material/AddTwoTone';
 import Form from '../components/form';
 import * as Yup from 'yup';
@@ -58,20 +57,15 @@ import Map from '../components/Map';
 import { formatSelect, formatSelectMultiple } from '../../../utils/formatters';
 import { CustomSnackBarContext } from 'src/contexts/CustomSnackBarContext';
 import { CompanySettingsContext } from '../../../contexts/CompanySettingsContext';
-import { DataGridProProps, useGridApiRef } from '@mui/x-data-grid-pro';
-import { GroupingCellWithLazyLoading } from '../Assets/GroupingCellWithLazyLoading';
-import { AssetRow } from '../../../models/owns/asset';
 import useAuth from '../../../hooks/useAuth';
 import { detailDrawerWidth } from '../../../utils/responsiveDrawerWidth';
 import { PermissionEntity } from '../../../models/owns/role';
 import PermissionErrorMessage from '../components/PermissionErrorMessage';
-import NoRowsMessageWrapper from '../components/NoRowsMessageWrapper';
 import { getImageAndFiles } from '../../../utils/overall';
 import { getLocationUrl } from '../../../utils/urlPaths';
 import { exportEntity } from '../../../slices/exports';
 import MoreVertTwoToneIcon from '@mui/icons-material/MoreVertTwoTone';
 import { PlanFeature } from '../../../models/owns/subscriptionPlan';
-import useGridStatePersist from '../../../hooks/useGridStatePersist';
 import { Pageable, Sort } from '../../../models/owns/page';
 import { getErrorMessage } from '../../../utils/api';
 import SplitButton from '../components/SplitButton';
@@ -97,7 +91,6 @@ function Locations() {
   ]);
 
   const { loadingExport } = useSelector((state) => state.exports);
-  const apiRef = useGridApiRef();
   const tabs = [
     { value: 'list', label: t('list_view') },
     { value: 'map', label: t('map_view') }
@@ -193,67 +186,6 @@ function Locations() {
     }
   }, [pageable]);
 
-  useEffect(() => {
-    if (apiRef.current.getRow) {
-      const handleRowExpansionChange: GridEventListener<
-        'rowExpansionChange'
-      > = async (node) => {
-        const row = apiRef.current.getRow(node.id) as AssetRow | null;
-        if (!node.childrenExpanded || !row || row.childrenFetched) {
-          return;
-        }
-        apiRef.current.updateRows([
-          {
-            id: `Loading Locations under ${row.name} #${node.id}`,
-            hierarchy: [...row.hierarchy, '']
-          }
-        ]);
-        if (
-          !deployedLocations.find(
-            (deployedLocation) => deployedLocation.id === row.id
-          )
-        )
-          setDeployedLocations(
-            deployedLocations.concat({
-              id: row.id,
-              hierarchy: row.hierarchy
-            })
-          );
-        dispatch(getLocationChildren(row.id, row.hierarchy, pageable));
-      };
-      /**
-       * By default, the grid does not toggle the expansion of rows with 0 children
-       * We need to override the `cellKeyDown` event listener to force the expansion if there are children on the server
-       */
-      const handleCellKeyDown: GridEventListener<'cellKeyDown'> = (
-        params,
-        event
-      ) => {
-        const cellParams = apiRef.current.getCellParams(
-          params.id,
-          params.field
-        );
-        if (cellParams.colDef.type === 'treeDataGroup' && event.key === ' ') {
-          event.stopPropagation();
-          event.preventDefault();
-          event.defaultMuiPrevented = true;
-
-          apiRef.current.setRowChildrenExpansion(
-            params.id,
-            !params.rowNode.childrenExpanded
-          );
-        }
-      };
-
-      apiRef.current.subscribeEvent(
-        'rowExpansionChange',
-        handleRowExpansionChange
-      );
-      apiRef.current.subscribeEvent('cellKeyDown', handleCellKeyDown, {
-        isFirst: true
-      });
-    }
-  }, [apiRef]);
 
   useEffect(() => {
     if (locations?.length && locationId && isNumeric(locationId)) {
@@ -272,73 +204,113 @@ function Locations() {
     newValues.latitude = newValues.coordinates?.lat;
     return newValues;
   };
-  const columns: GridEnrichedColDef[] = [
-    {
-      field: 'name',
-      headerName: t('name'),
-      description: t('name'),
-      flex: 1,
-      renderCell: (params: GridRenderCellParams<string>) => (
-        <Box sx={{ fontWeight: 'bold' }}>{params.value}</Box>
+  const fieldMapping: Record<string, string> = {
+    name: 'name',
+    address: 'address',
+    createdAt: 'createdAt',
+    customId: 'customId'
+  };
+  // Sorted by the server through pageable; every location is on one page
+  const tableState = useTableState({ prefix: 'location' });
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const onSortingChange = (updater: Updater<SortingState>) => {
+    const next = typeof updater === 'function' ? updater(sorting) : updater;
+    const mappedField = fieldMapping[next[0]?.id];
+    if (next.length && !mappedField) return;
+    setSorting(next);
+    setPageable((prevState) => ({
+      ...prevState,
+      sort: next.length
+        ? [`${mappedField},${next[0].desc ? 'desc' : 'asc'}` as Sort]
+        : []
+    }));
+  };
+  const [expanded, setExpanded] = useState<Record<number, boolean>>({});
+  const handleToggleExpand = (row: LocationRow) => {
+    if (!expanded[row.id] && !row.childrenFetched) {
+      if (
+        !deployedLocations.some(
+          (deployedLocation) => deployedLocation.id === row.id
+        )
       )
-    },
-    {
-      field: 'address',
-      headerName: t('address'),
-      description: t('address'),
-      flex: 1
-    },
-    {
-      field: 'createdAt',
-      headerName: t('created_at'),
-      description: t('created_at'),
-      flex: 0.5,
-      valueGetter: (params: GridValueGetterParams<string>) =>
-        getFormattedDate(params.value)
-    },
-    {
-      field: 'customId',
-      headerName: t('id'),
-      description: t('id'),
-      flex: 0.5
-    },
-    {
-      field: 'actions',
-      type: 'actions',
-      headerName: t('actions'),
-      description: t('actions'),
-      getActions: (params: GridRowParams) => {
-        let actions = [
-          <GridActionsCellItem
-            key="edit"
-            icon={<EditTwoToneIcon fontSize="small" color="primary" />}
-            onClick={() => {
-              changeCurrentLocation(Number(params.id));
-              handleOpenUpdate();
-            }}
-            label={t('edit')}
-          />,
-          <GridActionsCellItem
-            key="delete"
-            icon={<DeleteTwoToneIcon fontSize="small" color="error" />}
-            onClick={() => {
-              changeCurrentLocation(Number(params.id));
-              setOpenDelete(true);
-            }}
-            label={'to_delete'}
-          />
-        ];
-        if (!hasEditPermission(PermissionEntity.LOCATIONS, params.row)) {
-          actions.shift();
-        }
-        if (!hasDeletePermission(PermissionEntity.LOCATIONS, params.row)) {
-          actions.pop();
-        }
-        return actions;
-      }
+        setDeployedLocations(
+          deployedLocations.concat({ id: row.id, hierarchy: row.hierarchy })
+        );
+      dispatch(getLocationChildren(row.id, row.hierarchy, pageable));
     }
+    setExpanded((prev) => ({ ...prev, [row.id]: !prev[row.id] }));
+  };
+  const columnHelper = createColumnHelper<LocationRow>();
+  const columns: CustomDatagridColumn2<LocationRow>[] = [
+    columnHelper.display({
+      id: 'hierarchy',
+      header: '',
+      size: 90,
+      enableSorting: false,
+      enableResizing: false,
+      enableHiding: false,
+      meta: { enableReordering: false },
+      cell: ({ row }) => (
+        <TreeToggle
+          row={row.original}
+          expanded={!!expanded[row.original.id]}
+          onToggle={() => handleToggleExpand(row.original)}
+        />
+      )
+    }),
+    columnHelper.accessor('name', {
+      header: t('name'),
+      size: 250,
+      cell: (info) => <Box sx={{ fontWeight: 'bold' }}>{info.getValue()}</Box>
+    }),
+    columnHelper.accessor('address', { header: t('address'), size: 250 }),
+    columnHelper.accessor((row) => getFormattedDate(row.createdAt), {
+      id: 'createdAt',
+      header: t('created_at'),
+      size: 150
+    }),
+    columnHelper.accessor('customId', { header: t('id'), size: 120 }),
+    columnHelper.display({
+      id: 'actions',
+      header: t('actions'),
+      size: 120,
+      enableSorting: false,
+      cell: ({ row }) => (
+        <>
+          {hasEditPermission(PermissionEntity.LOCATIONS, row.original) && (
+            <Tooltip title={t('edit')}>
+              <IconButton
+                size="small"
+                aria-label={t('edit')}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  changeCurrentLocation(row.original.id);
+                  handleOpenUpdate();
+                }}
+              >
+                <EditTwoToneIcon fontSize="small" color="primary" />
+              </IconButton>
+            </Tooltip>
+          )}
+          {hasDeletePermission(PermissionEntity.LOCATIONS, row.original) && (
+            <Tooltip title={t('to_delete')}>
+              <IconButton
+                size="small"
+                aria-label={t('to_delete')}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  changeCurrentLocation(row.original.id);
+                  setOpenDelete(true);
+                }}
+              >
+                <DeleteTwoToneIcon fontSize="small" color="error" />
+              </IconButton>
+            </Tooltip>
+          )}
+        </>
+      )
+    })
   ];
-  useGridStatePersist(apiRef, columns, 'location');
   const fields: Array<IField> = [
     {
       name: 'name',
@@ -432,6 +404,7 @@ function Locations() {
     return fieldsClone;
   };
   const handleReset = (callApi: boolean) => {
+    setExpanded({});
     dispatch(resetLocationsHierarchy(pageable, callApi));
   };
   const shape = {
@@ -507,33 +480,6 @@ function Locations() {
       </DialogContent>
     </Dialog>
   );
-  const groupingColDef: DataGridProProps['groupingColDef'] = {
-    headerName: t('hierarchy'),
-    disableReorder: true,
-    renderCell: (params) => <GroupingCellWithLazyLoading {...params} />,
-    flex: 0.5
-  };
-  const CustomRow = (props: React.ComponentProps<typeof GridRow>) => {
-    const rowNode = apiRef.current.getRowNode(props.rowId);
-    const theme = useTheme();
-
-    return (
-      <GridRow
-        {...props}
-        style={
-          (rowNode?.depth ?? 0) > 0
-            ? {
-                backgroundColor:
-                  rowNode.depth % 2 === 0
-                    ? theme.colors.primary.light
-                    : theme.colors.primary.main,
-                color: 'white'
-              }
-            : undefined
-        }
-      />
-    );
-  };
   const renderMenu = () => (
     <Menu
       id="basic-menu"
@@ -740,53 +686,19 @@ function Locations() {
               }}
             >
               <Box sx={{ width: '95%' }}>
-                <CustomDataGrid
-                  pro
-                  treeData
+                <CustomDatagrid2
                   columns={columns}
-                  rows={locationsHierarchy}
+                  data={flattenTree(locationsHierarchy, expanded)}
+                  tableState={{
+                    ...tableState,
+                    sorting,
+                    setSorting: onSortingChange
+                  }}
+                  hidePagination
                   loading={loadingGet}
-                  apiRef={apiRef}
-                  getTreeDataPath={(row) =>
-                    row.hierarchy.map((id) => id.toString())
-                  }
-                  groupingColDef={groupingColDef}
-                  components={{
-                    Row: CustomRow,
-                    NoRowsOverlay: () => (
-                      <NoRowsMessageWrapper
-                        message={t('noRows.location.message')}
-                        action={t('noRows.location.action')}
-                      />
-                    )
-                  }}
-                  onRowClick={(params) => handleOpenDetails(Number(params.id))}
-                  initialState={{
-                    columns: {
-                      columnVisibilityModel: {}
-                    }
-                  }}
-                  sortingMode="client"
-                  onSortModelChange={(model, details) => {
-                    const mapper: Record<string, string> = {
-                      name: 'name',
-                      address: 'address',
-                      createdAt: 'createdAt',
-                      customId: 'customId'
-                    };
-                    if (
-                      model.length &&
-                      !Object.keys(mapper).includes(model[0].field)
-                    )
-                      return;
-                    //model length is at max 1
-                    setPageable((prevState) => ({
-                      ...prevState,
-                      sort: model.length
-                        ? [`${mapper[model[0].field]},${model[0].sort}` as Sort]
-                        : []
-                    }));
-                  }}
+                  noRowsMessage={t('noRows.location.message')}
+                  noRowsAction={t('noRows.location.action')}
+                  onRowClick={(row) => handleOpenDetails(row.id)}
                 />
               </Box>
             </Card>

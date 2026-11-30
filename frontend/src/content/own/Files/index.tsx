@@ -7,6 +7,8 @@ import {
   DialogContent,
   DialogTitle,
   Grid,
+  IconButton,
+  Tooltip,
   Typography
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
@@ -14,14 +16,11 @@ import { useContext, useEffect, useState } from 'react';
 import { TitleContext } from '../../../contexts/TitleContext';
 import DeleteTwoToneIcon from '@mui/icons-material/DeleteTwoTone';
 import EditTwoToneIcon from '@mui/icons-material/EditTwoTone';
-import { GridEnrichedColDef } from '@mui/x-data-grid/models/colDef/gridColDef';
-import CustomDataGrid from '../components/CustomDatagrid';
-import {
-  GridActionsCellItem,
-  GridRenderCellParams,
-  GridRowParams,
-  GridToolbar
-} from '@mui/x-data-grid';
+import CustomDatagrid2, {
+  CustomDatagridColumn2
+} from '../components/CustomDatagrid2';
+import { createColumnHelper } from '@tanstack/react-table';
+import useTableState from '../../../hooks/useTableState';
 import AddTwoToneIcon from '@mui/icons-material/AddTwoTone';
 import { CompanySettingsContext } from '../../../contexts/CompanySettingsContext';
 import { useDispatch, useSelector } from '../../../store';
@@ -44,12 +43,9 @@ import { PlanFeature } from '../../../models/owns/subscriptionPlan';
 import FeatureErrorMessage from '../components/FeatureErrorMessage';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { CustomSnackBarContext } from '../../../contexts/CustomSnackBarContext';
-import NoRowsMessageWrapper from '../components/NoRowsMessageWrapper';
 import { useParams } from 'react-router-dom';
 import { SearchCriteria } from '../../../models/owns/page';
 import { isNumeric } from '../../../utils/validators';
-import { useGridApiRef } from '@mui/x-data-grid-pro';
-import useGridStatePersist from '../../../hooks/useGridStatePersist';
 
 function Files() {
   const { t }: { t: any } = useTranslation();
@@ -134,12 +130,16 @@ function Files() {
     };
   }, [singleFile, files]);
 
-  const onPageSizeChange = (size: number) => {
-    setCriteria({ ...criteria, pageSize: size });
-  };
-  const onPageChange = (number: number) => {
-    setCriteria({ ...criteria, pageNum: number });
-  };
+  const tableState = useTableState({
+    prefix: 'file',
+    setCriteria,
+    fieldMapping: {
+      id: 'id',
+      name: 'name',
+      createdBy: 'createdBy',
+      createdAt: 'createdAt'
+    }
+  });
 
   const fields: Array<IField> = [
     {
@@ -158,69 +158,63 @@ function Files() {
       required: true
     }
   ];
-  const columns: GridEnrichedColDef[] = [
-    {
-      field: 'id',
-      headerName: t('id'),
-      description: t('id'),
-      flex: 0.5
-    },
-    {
-      field: 'name',
-      headerName: t('name'),
-      description: t('name'),
-      flex: 1.5,
-      renderCell: (params: GridRenderCellParams<string>) => (
-        <Box sx={{ fontWeight: 'bold' }}>{params.value}</Box>
+  const columnHelper = createColumnHelper<File>();
+  const columns: CustomDatagridColumn2<File>[] = [
+    columnHelper.accessor('id', { header: t('id'), size: 80 }),
+    columnHelper.accessor('name', {
+      header: t('name'),
+      size: 300,
+      cell: (info) => <Box sx={{ fontWeight: 'bold' }}>{info.getValue()}</Box>
+    }),
+    columnHelper.accessor((row) => getUserNameById(row.createdBy), {
+      id: 'createdBy',
+      header: t('uploaded_by'),
+      size: 200
+    }),
+    columnHelper.accessor((row) => getFormattedDate(row.createdAt), {
+      id: 'createdAt',
+      header: t('uploaded_on'),
+      size: 150
+    }),
+    columnHelper.display({
+      id: 'actions',
+      header: t('actions'),
+      size: 120,
+      enableSorting: false,
+      cell: ({ row }) => (
+        <>
+          {hasEditPermission(PermissionEntity.FILES, row.original) && (
+            <Tooltip title={t('rename')}>
+              <IconButton
+                size="small"
+                aria-label={t('rename')}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleRename(row.original.id);
+                }}
+              >
+                <EditTwoToneIcon fontSize="small" color="primary" />
+              </IconButton>
+            </Tooltip>
+          )}
+          {hasDeletePermission(PermissionEntity.FILES, row.original) && (
+            <Tooltip title={t('to_delete')}>
+              <IconButton
+                size="small"
+                aria-label={t('to_delete')}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleOpenDelete(row.original.id);
+                }}
+              >
+                <DeleteTwoToneIcon fontSize="small" color="error" />
+              </IconButton>
+            </Tooltip>
+          )}
+        </>
       )
-    },
-    {
-      field: 'createdBy',
-      headerName: t('uploaded_by'),
-      description: t('uploaded_by'),
-      width: 150,
-      flex: 1,
-      valueGetter: (params) => getUserNameById(params.value)
-    },
-    {
-      field: 'createdAt',
-      headerName: t('uploaded_on'),
-      description: t('uploaded_on'),
-      width: 150,
-      valueGetter: (params) => getFormattedDate(params.row.createdAt)
-    },
-    {
-      field: 'actions',
-      type: 'actions',
-      headerName: t('actions'),
-      description: t('actions'),
-      getActions: (params: GridRowParams<File>) => {
-        let actions = [
-          <GridActionsCellItem
-            key="rename"
-            icon={<EditTwoToneIcon fontSize="small" color="primary" />}
-            onClick={() => handleRename(Number(params.id))}
-            label={t('rename')}
-          />,
-          <GridActionsCellItem
-            key="delete"
-            icon={<DeleteTwoToneIcon fontSize="small" color="error" />}
-            onClick={() => handleOpenDelete(Number(params.id))}
-            label={t('to_delete')}
-          />
-        ];
-        if (!hasEditPermission(PermissionEntity.FILES, params.row)) {
-          actions.shift();
-        }
-        if (!hasDeletePermission(PermissionEntity.FILES, params.row)) {
-          actions.pop();
-        }
-        return actions;
-      }
-    }
+    })
   ];
-  const apiRef = useGridApiRef();
-  useGridStatePersist(apiRef, columns, 'file');
   const shape = {
     files: Yup.array().required(t('required_files'))
   };
@@ -340,35 +334,16 @@ function Files() {
               }}
             >
               <Box sx={{ width: '95%' }}>
-                <CustomDataGrid
-                  apiRef={apiRef}
+                <CustomDatagrid2
                   columns={columns}
-                  pageSize={criteria.pageSize}
-                  page={criteria.pageNum}
-                  rows={files.content}
-                  rowCount={files.totalElements}
-                  pagination
-                  paginationMode="server"
-                  onPageSizeChange={onPageSizeChange}
-                  onPageChange={onPageChange}
-                  rowsPerPageOptions={[10, 20, 50]}
+                  data={files.content}
+                  tableState={tableState}
+                  totalRows={files.totalElements}
+                  pageSizeOptions={[10, 20, 50]}
                   loading={loadingGet}
-                  components={{
-                    NoRowsOverlay: () => (
-                      <NoRowsMessageWrapper
-                        message={t('noRows.file.message')}
-                        action={t('noRows.file.action')}
-                      />
-                    )
-                  }}
-                  onRowClick={(params: GridRowParams<File>) =>
-                    window.open(params.row.url, '_blank')
-                  }
-                  initialState={{
-                    columns: {
-                      columnVisibilityModel: {}
-                    }
-                  }}
+                  noRowsMessage={t('noRows.file.message')}
+                  noRowsAction={t('noRows.file.action')}
+                  onRowClick={(row) => window.open(row.url, '_blank')}
                 />
               </Box>
             </Card>
