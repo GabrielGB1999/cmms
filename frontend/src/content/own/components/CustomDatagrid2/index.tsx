@@ -265,19 +265,62 @@ function CustomDatagrid2<TData extends RowData>({
   const tabIndexOf = (row: number, col: number) =>
     row === focusRow && col === focusCol ? 0 : -1;
 
+  // Buttons and links inside cells (row actions, expanders) stay out of the
+  // Tab order, like the cells: they are reached from their cell.
+  useEffect(() => {
+    paperRef.current
+      ?.querySelectorAll<HTMLElement>(
+        'tbody [data-grid-cell] button, tbody [data-grid-cell] a[href]'
+      )
+      .forEach((control) => (control.tabIndex = -1));
+  });
+
+  // Enter on a cell opens its row, or moves into the cell's buttons; Space
+  // presses the cell's first button (expand, load more). Left/Right go from
+  // button to button, Escape back to the cell.
   const onCellKeyDown = (
     event: KeyboardEvent<HTMLElement>,
     rowIndex: number,
     colIndex: number,
     action: () => void
   ) => {
-    // Keys aimed at a control inside the cell are the control's
-    if (event.target !== event.currentTarget) return;
-    const plain = !event.altKey && !event.ctrlKey && !event.metaKey;
-    const next =
-      plain && !event.shiftKey
-        ? gridStep(rowIndex, colIndex, event.key, rowCount, colCount)
-        : null;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
+      return;
+    const cell = event.currentTarget;
+    const { key } = event;
+    const controls =
+      rowIndex > 0
+        ? Array.from(
+            cell.querySelectorAll<HTMLElement>(
+              'button:not([disabled]), a[href]'
+            )
+          )
+        : [];
+    if (event.target !== cell) {
+      const index = controls.indexOf(event.target as HTMLElement);
+      // Anything else inside a cell (a header's menu button, a checkbox) owns
+      // its keys, apart from the arrows below
+      if (index !== -1 && key === 'Escape') {
+        event.preventDefault();
+        cell.focus();
+        return;
+      }
+      const sibling =
+        index === -1
+          ? undefined
+          : key === 'ArrowLeft'
+          ? controls[index - 1]
+          : key === 'ArrowRight'
+          ? controls[index + 1]
+          : undefined;
+      if (sibling) {
+        event.preventDefault();
+        sibling.focus();
+        return;
+      }
+      if (!key.startsWith('Arrow')) return;
+    }
+    const next = gridStep(rowIndex, colIndex, key, rowCount, colCount);
     if (next) {
       event.preventDefault();
       const target = paperRef.current
@@ -285,9 +328,11 @@ function CustomDatagrid2<TData extends RowData>({
         [next[0]]?.querySelectorAll<HTMLElement>('[data-grid-cell]')[next[1]];
       target?.focus();
       target?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    } else if (plain && (event.key === 'Enter' || event.key === ' ')) {
+    } else if (event.target === cell && (key === 'Enter' || key === ' ')) {
       event.preventDefault();
-      action();
+      if (!controls.length) action();
+      else if (key === 'Enter') controls[0].focus();
+      else controls[0].click();
     }
   };
 
@@ -553,19 +598,6 @@ function CustomDatagrid2<TData extends RowData>({
                           key={cell.id}
                           className="CustomDatagrid2-cell"
                           {...cellProps(colIndex)}
-                          onKeyDown={(event) => {
-                            // Space presses the cell's own button (expand, load more)
-                            const button =
-                              event.currentTarget.querySelector('button');
-                            onCellKeyDown(
-                              event,
-                              rowIndex,
-                              colIndex,
-                              event.key === ' ' && button
-                                ? () => button.click()
-                                : open
-                            );
-                          }}
                           style={{
                             width: cell.column.getSize(),
                             zIndex: isPinned(cell.column.id) ? 2 : undefined
