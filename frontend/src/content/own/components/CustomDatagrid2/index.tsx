@@ -275,14 +275,14 @@ function CustomDatagrid2<TData extends RowData>({
       .forEach((control) => (control.tabIndex = -1));
   });
 
-  // Enter on a cell opens its row, or moves into the cell's buttons; Space
-  // presses the cell's first button (expand, load more). Left/Right go from
-  // button to button, Escape back to the cell.
+  // Enter on a cell runs its action (open the row), or moves into the cell's
+  // buttons; Space presses the cell's first button (expand, load more).
+  // Left/Right go from button to button, Escape back to the cell.
   const onCellKeyDown = (
     event: KeyboardEvent<HTMLElement>,
     rowIndex: number,
     colIndex: number,
-    action: () => void
+    action: (key: 'Enter' | ' ') => void
   ) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
       return;
@@ -330,7 +330,7 @@ function CustomDatagrid2<TData extends RowData>({
       target?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     } else if (event.target === cell && (key === 'Enter' || key === ' ')) {
       event.preventDefault();
-      if (!controls.length) action();
+      if (!controls.length) action(key);
       else if (key === 'Enter') controls[0].focus();
       else controls[0].click();
     }
@@ -511,7 +511,9 @@ function CustomDatagrid2<TData extends RowData>({
                   data-grid-cell=""
                   tabIndex={tabIndexOf(0, 0)}
                   onFocus={() => setFocusCell([0, 0])}
-                  onKeyDown={(event) => onCellKeyDown(event, 0, 0, () => {})}
+                  onKeyDown={(event) =>
+                    onCellKeyDown(event, 0, 0, () => undefined)
+                  }
                   style={{ width: CHECKBOX_WIDTH, zIndex: 5 }}
                   sx={{ backgroundColor: PINNED_BG, left: 0, ...focusRing }}
                 />
@@ -548,7 +550,10 @@ function CustomDatagrid2<TData extends RowData>({
                 const rowIndex = index + 1;
                 const depth = (row.original as { depth?: number })?.depth ?? 0;
                 const open = () => onRowClick?.(row.original);
-                const cellProps = (colIndex: number, action = open) => ({
+                const cellProps = (
+                  colIndex: number,
+                  action = (key: string) => key === 'Enter' && open()
+                ) => ({
                   'data-grid-cell': '',
                   tabIndex: tabIndexOf(rowIndex, colIndex),
                   onFocus: () => setFocusCell([rowIndex, colIndex]),

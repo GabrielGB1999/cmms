@@ -13,8 +13,7 @@ import {
   Menu,
   MenuItem,
   Stack,
-  Typography,
-  useTheme
+  Typography
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { IField } from '../type';
@@ -29,30 +28,26 @@ import * as React from 'react';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import ReplayTwoToneIcon from '@mui/icons-material/ReplayTwoTone';
 import { TitleContext } from '../../../contexts/TitleContext';
-import CustomDataGrid, {
-  CustomDatagridColumn
-} from '../components/CustomDatagrid';
-import { filterDrawerWidth } from '../../../utils/responsiveDrawerWidth';
+import CustomDatagrid2, {
+  CustomDatagridColumn2
+} from '../components/CustomDatagrid2';
+import { flattenTree, TreeToggle } from '../components/CustomDatagrid2/tree';
 import {
-  GridEventListener,
-  GridRenderCellParams,
-  GridRow,
-  GridValueGetterParams
-} from '@mui/x-data-grid';
+  createColumnHelper,
+  SortingState,
+  Updater
+} from '@tanstack/react-table';
+import useTableState from '../../../hooks/useTableState';
+import { filterDrawerWidth } from '../../../utils/responsiveDrawerWidth';
 import AddTwoToneIcon from '@mui/icons-material/AddTwoTone';
 import {
   AssetDTO,
-  AssetMiniDTO,
-  AssetRow,
-  AssetStatus
+  AssetRow
 } from '../../../models/owns/asset';
 import Form from '../components/form';
 import * as Yup from 'yup';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { DataGridProProps, useGridApiRef } from '@mui/x-data-grid-pro';
 import { formatAssetValues } from '../../../utils/formatters';
-import { GroupingCellWithLazyLoading } from './GroupingCellWithLazyLoading';
-import { UserMiniDTO } from '../../../models/user';
 import UserAvatars from '../components/UserAvatars';
 import { enumerate } from '../../../utils/displayers';
 import { CustomSnackBarContext } from '../../../contexts/CustomSnackBarContext';
@@ -61,13 +56,8 @@ import { getAssetUrl } from '../../../utils/urlPaths';
 import useAuth from '../../../hooks/useAuth';
 import { PermissionEntity } from '../../../models/owns/role';
 import PermissionErrorMessage from '../components/PermissionErrorMessage';
-import NoRowsMessageWrapper from '../components/NoRowsMessageWrapper';
 import { isNumeric } from '../../../utils/validators';
 import { getSingleLocation } from '../../../slices/location';
-import { LocationMiniDTO } from '../../../models/owns/location';
-import { TeamMiniDTO } from '../../../models/owns/team';
-import { VendorMiniDTO } from '../../../models/owns/vendor';
-import Category from '../../../models/owns/category';
 import { exportEntity } from '../../../slices/exports';
 import MoreVertTwoToneIcon from '@mui/icons-material/MoreVertTwoTone';
 import {
@@ -83,9 +73,7 @@ import {
   onSearchQueryChange
 } from '../../../utils/overall';
 import SearchInput from '../components/SearchInput';
-import File from '../../../models/owns/file';
 import { PlanFeature } from '../../../models/owns/subscriptionPlan';
-import useGridStatePersist from '../../../hooks/useGridStatePersist';
 import AssetStatusTag from './components/AssetStatusTag';
 import { getErrorMessage } from '../../../utils/api';
 import SplitButton from '../components/SplitButton';
@@ -112,7 +100,6 @@ function Assets() {
     (state) => state.assets
   );
   const { loadingExport } = useSelector((state) => state.exports);
-  const apiRef = useGridApiRef();
   const { getFormattedDate } = useContext(CompanySettingsContext);
   const { showSnackBar } = useContext(CustomSnackBarContext);
   const { locations } = useSelector((state) => state.locations);
@@ -122,7 +109,6 @@ function Assets() {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const openMenu = Boolean(anchorEl);
   type ViewType = 'hierarchy' | 'list';
-  const theme = useTheme();
   const [view, setView] = useState<ViewType>('hierarchy');
   const [pageable, setPageable] = useState<Pageable>({
     page: 0,
@@ -217,12 +203,6 @@ function Assets() {
   const onCreationFailure = (err) =>
     showSnackBar(getErrorMessage(err, t('asset_create_failure')), 'error');
   const handleCloseFilterDrawer = () => setOpenFilterDrawer(false);
-  const onPageSizeChange = (size: number) => {
-    setCriteria({ ...criteria, pageSize: size });
-  };
-  const onPageChange = (number: number) => {
-    setCriteria({ ...criteria, pageNum: number });
-  };
   const renderMenu = () => (
     <Menu
       id="basic-menu"
@@ -258,135 +238,102 @@ function Assets() {
       </MenuItem>
     </Menu>
   );
-  const columns: CustomDatagridColumn[] = [
-    {
-      field: 'customId',
-      headerName: t('id'),
-      description: t('id'),
-      width: 150
-    },
-    {
-      field: 'name',
-      headerName: t('name'),
-      description: t('name'),
-      width: 150,
-      renderCell: (params: GridRenderCellParams<string>) => (
-        <Box sx={{ fontWeight: 'bold' }}>{params.value}</Box>
+  const columnHelper = createColumnHelper<AssetRow>();
+  const columns: CustomDatagridColumn2<AssetRow>[] = [
+    columnHelper.display({
+      id: 'hierarchy',
+      header: '',
+      size: 90,
+      enableSorting: false,
+      enableResizing: false,
+      enableHiding: false,
+      meta: { enableReordering: false },
+      cell: ({ row }) => (
+        <TreeToggle
+          row={row.original}
+          expanded={!!expanded[row.original.id]}
+          onToggle={() => handleToggleExpand(row.original)}
+        />
       )
-    },
-    {
-      field: 'status',
-      headerName: t('status'),
-      description: t('status'),
-      renderCell: (params: GridRenderCellParams<AssetStatus>) => (
-        <AssetStatusTag status={params.value} />
-      )
-    },
-    {
-      field: 'location',
-      headerName: t('location'),
-      description: t('location'),
-      width: 150,
-      uiConfigKey: 'locations',
-      valueGetter: (params: GridValueGetterParams<LocationMiniDTO>) =>
-        params.value?.name
-    },
-    {
-      field: 'image',
-      headerName: t('image'),
-      description: t('image'),
-      width: 150,
-      renderCell: (params: GridRenderCellParams<any, any, File>) =>
-        params.value && (
-          <img width="100%" height="100%" src={params.value.url} />
+    }),
+    columnHelper.accessor('customId', { header: t('id'), size: 150 }),
+    columnHelper.accessor('name', {
+      header: t('name'),
+      size: 150,
+      cell: (info) => <Box sx={{ fontWeight: 'bold' }}>{info.getValue()}</Box>
+    }),
+    columnHelper.accessor('status', {
+      header: t('status'),
+      size: 120,
+      cell: (info) => <AssetStatusTag status={info.getValue()} />
+    }),
+    columnHelper.accessor((row) => row.location?.name, {
+      id: 'location',
+      header: t('location'),
+      size: 150,
+      meta: { uiConfigKey: 'locations' }
+    }),
+    columnHelper.accessor('image', {
+      header: t('image'),
+      size: 150,
+      enableSorting: false,
+      cell: (info) =>
+        info.getValue() && (
+          <img
+            alt=""
+            style={{ maxWidth: '100%', maxHeight: 60 }}
+            src={info.getValue().url}
+          />
         )
-    },
-    {
-      field: 'area',
-      headerName: t('area'),
-      description: t('area'),
-      width: 150
-    },
-    {
-      field: 'model',
-      headerName: t('model'),
-      description: t('model'),
-      width: 150
-    },
-    {
-      field: 'barCode',
-      headerName: t('barcode'),
-      description: t('barcode'),
-      width: 150
-    },
-    {
-      field: 'category',
-      headerName: t('category'),
-      description: t('category'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<Category>) =>
-        params.value?.name
-    },
-    {
-      field: 'description',
-      headerName: t('description'),
-      description: t('description'),
-      width: 300
-    },
-    {
-      field: 'primaryUser',
-      headerName: t('primary_worker'),
-      description: t('primary_worker'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<UserMiniDTO>) =>
-        params.value
-          ? `${params.value.firstName} ${params.value.lastName}`
-          : null
-    },
-    {
-      field: 'assignedTo',
-      headerName: t('assigned_to'),
-      description: t('assigned_to'),
-      width: 170,
-      renderCell: (params: GridRenderCellParams<UserMiniDTO[]>) => (
-        <UserAvatars users={params.value ?? []} />
-      )
-    },
-    {
-      field: 'teams',
-      headerName: t('teams'),
-      description: t('teams'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<TeamMiniDTO[]>) =>
-        enumerate(params.value?.map((team) => team.name) ?? [])
-    },
-    {
-      field: 'vendors',
-      headerName: t('vendors'),
-      description: t('vendors'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<VendorMiniDTO[]>) =>
-        enumerate(params.value?.map((vendor) => vendor.companyName) ?? []),
-      uiConfigKey: 'vendorsAndCustomers'
-    },
-    {
-      field: 'parentAsset',
-      headerName: t('parent_asset'),
-      description: t('parent_asset'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<AssetMiniDTO>) =>
-        params.value?.name
-    },
-    {
-      field: 'createdAt',
-      headerName: t('created_at'),
-      description: t('created_at'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<string>) =>
-        getFormattedDate(params.value)
-    }
+    }),
+    columnHelper.accessor('area', { header: t('area'), size: 150 }),
+    columnHelper.accessor('model', { header: t('model'), size: 150 }),
+    columnHelper.accessor('barCode', { header: t('barcode'), size: 150 }),
+    columnHelper.accessor((row) => row.category?.name, {
+      id: 'category',
+      header: t('category'),
+      size: 150
+    }),
+    columnHelper.accessor('description', {
+      header: t('description'),
+      size: 300
+    }),
+    columnHelper.accessor(
+      (row) =>
+        row.primaryUser
+          ? `${row.primaryUser.firstName} ${row.primaryUser.lastName}`
+          : null,
+      { id: 'primaryUser', header: t('primary_worker'), size: 150 }
+    ),
+    columnHelper.accessor('assignedTo', {
+      header: t('assigned_to'),
+      size: 170,
+      cell: (info) => <UserAvatars users={info.getValue() ?? []} />
+    }),
+    columnHelper.accessor(
+      (row) => enumerate(row.teams?.map((team) => team.name) ?? []),
+      { id: 'teams', header: t('teams'), size: 150 }
+    ),
+    columnHelper.accessor(
+      (row) => enumerate(row.vendors?.map((vendor) => vendor.companyName) ?? []),
+      {
+        id: 'vendors',
+        header: t('vendors'),
+        size: 150,
+        meta: { uiConfigKey: 'vendorsAndCustomers' }
+      }
+    ),
+    columnHelper.accessor((row) => row.parentAsset?.name, {
+      id: 'parentAsset',
+      header: t('parent_asset'),
+      size: 150
+    }),
+    columnHelper.accessor((row) => getFormattedDate(row.createdAt), {
+      id: 'createdAt',
+      header: t('created_at'),
+      size: 150
+    })
   ];
-  useGridStatePersist(apiRef, columns, 'asset');
 
   // Mapping for column fields to API field names for sorting
   const fieldMapping: Record<string, string> = {
@@ -406,6 +353,42 @@ function Assets() {
     vendors: 'vendors.name',
     parentAsset: 'parentAsset.name',
     createdAt: 'createdAt'
+  };
+  // List view (search results): server-side sort and paging via criteria
+  const tableState = useTableState({
+    prefix: 'asset',
+    setCriteria,
+    fieldMapping,
+    initialPagination: {
+      pageIndex: initialCriteria.pageNum,
+      pageSize: initialCriteria.pageSize
+    }
+  });
+  // Hierarchy view: sorted by the server through pageable, loaded with "fetch more"
+  const [hierarchySorting, setHierarchySorting] = useState<SortingState>([]);
+  const onHierarchySortingChange = (updater: Updater<SortingState>) => {
+    const sorting =
+      typeof updater === 'function' ? updater(hierarchySorting) : updater;
+    const mappedField = fieldMapping[sorting[0]?.id];
+    if (sorting.length && !mappedField) return;
+    setHierarchySorting(sorting);
+    setPageable((prevState) => ({
+      ...prevState,
+      sort: sorting.length
+        ? [`${mappedField},${sorting[0].desc ? 'desc' : 'asc'}` as Sort]
+        : []
+    }));
+  };
+  const [expanded, setExpanded] = useState<Record<number, boolean>>({});
+  const handleToggleExpand = (row: AssetRow) => {
+    if (!expanded[row.id] && !row.childrenFetched) {
+      if (!deployedAssets.some((deployedAsset) => deployedAsset.id === row.id))
+        setDeployedAssets(
+          deployedAssets.concat({ id: row.id, hierarchy: row.hierarchy })
+        );
+      dispatch(getAssetChildren(row.id, row.hierarchy, pageable));
+    }
+    setExpanded((prev) => ({ ...prev, [row.id]: !prev[row.id] }));
   };
 
   const onResetFilters = () => {
@@ -597,67 +580,9 @@ function Assets() {
     name: Yup.string().required(t('required_asset_name'))
   };
   const handleReset = (callApi: boolean) => {
+    setExpanded({});
     dispatch(resetAssetsHierarchy(callApi));
   };
-  useEffect(() => {
-    if (apiRef.current.getRow) {
-      const handleRowExpansionChange: GridEventListener<
-        'rowExpansionChange'
-      > = async (node) => {
-        const row = apiRef.current.getRow(node.id) as AssetRow | null;
-        if (!node.childrenExpanded || !row || row.childrenFetched) {
-          return;
-        }
-        apiRef.current.updateRows([
-          {
-            id: t('loading_assets', { name: row.name, id: node.id }),
-            hierarchy: [...row.hierarchy, '']
-          }
-        ]);
-        if (
-          !deployedAssets.find((deployedAsset) => deployedAsset.id === row.id)
-        )
-          setDeployedAssets(
-            deployedAssets.concat({
-              id: row.id,
-              hierarchy: row.hierarchy
-            })
-          );
-        dispatch(getAssetChildren(row.id, row.hierarchy, pageable));
-      };
-      /**
-       * By default, the grid does not toggle the expansion of rows with 0 children
-       * We need to override the `cellKeyDown` event listener to force the expansion if there are children on the server
-       */
-      const handleCellKeyDown: GridEventListener<'cellKeyDown'> = (
-        params,
-        event
-      ) => {
-        const cellParams = apiRef.current.getCellParams(
-          params.id,
-          params.field
-        );
-        if (cellParams.colDef.type === 'treeDataGroup' && event.key === ' ') {
-          event.stopPropagation();
-          event.preventDefault();
-          event.defaultMuiPrevented = true;
-
-          apiRef.current.setRowChildrenExpansion(
-            params.id,
-            !params.rowNode.childrenExpanded
-          );
-        }
-      };
-
-      apiRef.current.subscribeEvent(
-        'rowExpansionChange',
-        handleRowExpansionChange
-      );
-      apiRef.current.subscribeEvent('cellKeyDown', handleCellKeyDown, {
-        isFirst: true
-      });
-    }
-  }, [apiRef]);
 
   const renderAssetAddModal = () => (
     <Dialog
@@ -739,32 +664,6 @@ function Assets() {
     </Dialog>
   );
 
-  const groupingColDef: DataGridProProps['groupingColDef'] = {
-    headerName: t('hierarchy'),
-    disableReorder: true,
-    renderCell: (params) => <GroupingCellWithLazyLoading {...params} />
-  };
-  const CustomRow = (props: React.ComponentProps<typeof GridRow>) => {
-    const rowNode = apiRef.current.getRowNode(props.rowId);
-    const theme = useTheme();
-
-    return (
-      <GridRow
-        {...props}
-        style={
-          (rowNode?.depth ?? 0) > 0
-            ? {
-                backgroundColor:
-                  rowNode.depth % 2 === 0
-                    ? theme.colors.primary.light
-                    : theme.colors.primary.main,
-                color: 'white'
-              }
-            : undefined
-        }
-      />
-    );
-  };
   if (hasViewPermission(PermissionEntity.ASSETS))
     return (
       <>
@@ -831,70 +730,30 @@ function Assets() {
             }}
           >
             <Box sx={{ width: '95%' }}>
-              <CustomDataGrid
-                pro
-                treeData={view === 'hierarchy'}
-                columns={columns}
-                rows={view === 'hierarchy' ? assetsHierarchy : assets.content}
-                apiRef={apiRef}
-                getRowHeight={() => 'auto'}
-                getTreeDataPath={(row) =>
+              <CustomDatagrid2
+                columns={view === 'hierarchy' ? columns : columns.slice(1)}
+                data={
                   view === 'hierarchy'
-                    ? row.hierarchy.map((id) => id.toString())
-                    : [row.id.toString()]
+                    ? flattenTree(assetsHierarchy, expanded)
+                    : // search results have no hierarchy; its column is dropped above
+                      (assets.content as AssetRow[])
                 }
-                disableColumnFilter
-                loading={loadingHierarchy}
-                groupingColDef={
-                  view === 'hierarchy' ? groupingColDef : undefined
+                tableState={
+                  view === 'hierarchy'
+                    ? {
+                        ...tableState,
+                        sorting: hierarchySorting,
+                        setSorting: onHierarchySortingChange
+                      }
+                    : tableState
                 }
-                paginationMode={view === 'hierarchy' ? undefined : 'server'}
-                sortingMode={view === 'hierarchy' ? 'client' : undefined}
-                onSortModelChange={(model) => {
-                  if (view !== 'hierarchy') return;
-
-                  if (model.length === 0) {
-                    setCriteria({
-                      ...criteria,
-                      sortField: undefined,
-                      direction: undefined
-                    });
-                    return;
-                  }
-
-                  const field = model[0].field;
-                  const mappedField = fieldMapping[field];
-
-                  // Only proceed if we have a mapping for this field
-                  if (!mappedField) return;
-
-                  setPageable((prevState) => ({
-                    ...prevState,
-                    sort: model.length
-                      ? [`${mappedField},${model[0].sort}` as Sort]
-                      : []
-                  }));
-                }}
-                onPageSizeChange={onPageSizeChange}
-                onPageChange={onPageChange}
-                rowsPerPageOptions={view === 'list' ? [10, 20, 50] : undefined}
-                components={{
-                  Row: CustomRow,
-                  NoRowsOverlay: () => (
-                    <NoRowsMessageWrapper
-                      message={t('noRows.asset.message')}
-                      action={t('noRows.asset.action')}
-                    />
-                  )
-                }}
-                onRowClick={(params) => {
-                  navigate(getAssetUrl(params.id));
-                }}
-                initialState={{
-                  columns: {
-                    columnVisibilityModel: {}
-                  }
-                }}
+                hidePagination={view === 'hierarchy'}
+                totalRows={assets.totalElements}
+                pageSizeOptions={[10, 20, 50]}
+                loading={view === 'hierarchy' ? loadingHierarchy : loadingGet}
+                noRowsMessage={t('noRows.asset.message')}
+                noRowsAction={t('noRows.asset.action')}
+                onRowClick={(row) => navigate(getAssetUrl(row.id))}
               />
             </Box>
           </Card>
