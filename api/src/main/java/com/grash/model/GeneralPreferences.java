@@ -54,6 +54,8 @@ public class GeneralPreferences {
     @NotBlank
     private String csvSeparator = ",";
 
+    private String color;
+
     @OneToOne(fetch = FetchType.LAZY)
     @JsonIgnore
     private CompanySettings companySettings;

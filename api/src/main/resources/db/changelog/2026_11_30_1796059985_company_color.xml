@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <changeSet id="1796059985-1" author="Gabriel">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="general_preferences" columnName="color"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="general_preferences">
+            <column name="color" type="varchar(255)"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

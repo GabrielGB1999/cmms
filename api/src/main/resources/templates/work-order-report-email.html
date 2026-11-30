@@ -1,0 +1,8 @@
+<!--/*@thymesVar id="messageBody" type="java.lang.String"*/-->
+<div th:replace="fragments/main-layout :: emailTemplate(
+    #{work_order_report},
+    #{work_order_report_subject},
+    ${messageBody},
+    null,
+    null
+    )"></div>

@@ -139,6 +139,18 @@
             <artifactId>html2pdf</artifactId>
             <version>3.0.1</version>
         </dependency>
+        <!-- CJK font metrics for the work order report; must match the iText kernel version -->
+        <dependency>
+            <groupId>com.itextpdf</groupId>
+            <artifactId>font-asian</artifactId>
+            <version>7.1.12</version>
+        </dependency>
+        <!-- Arabic shaping and BiDi reordering for RTL reports (iText's free layout engine does neither) -->
+        <dependency>
+            <groupId>com.ibm.icu</groupId>
+            <artifactId>icu4j</artifactId>
+            <version>74.2</version>
+        </dependency>
         <dependency>
             <groupId>io.github.jav</groupId>
             <artifactId>expo-server-sdk</artifactId>

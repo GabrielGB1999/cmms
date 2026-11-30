@@ -20,6 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -58,6 +59,10 @@ public class CustomerService {
 
     public Collection<Customer> findByCompany(Long id) {
         return customerRepository.findByCompany_Id(id);
+    }
+
+    public List<Customer> findByCompanyAndIdIn(Long companyId, Collection<Long> ids) {
+        return customerRepository.findByCompany_IdAndIdIn(companyId, ids);
     }
 
     public Page<Customer> findBySearchCriteria(SearchCriteria searchCriteria) {
