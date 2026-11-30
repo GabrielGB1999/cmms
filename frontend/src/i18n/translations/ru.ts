@@ -1846,7 +1846,16 @@ const ruJSON = {
   edit_reading: 'Редактировать показание',
   are_you_sure_delete_reading: 'Вы уверены, что хотите удалить это показание?',
   readings_over_time: 'Readings over time',
-  no_readings_in_range: 'No readings in this period'
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'Что должно быть включено в этот PDF?',
+  work_order_information: 'Информация о заявке',
+  brand_color: 'Цвет бренда',
+  email_contractors: 'Отправить email подрядчикам',
+  email_contractors_description: 'Настройте отчет и добавьте необязательное сообщение для отправки подрядчикам.',
+  custom_message_optional: 'Пользовательское сообщение (необязательно)',
+  send_work_order_as_pdf: 'Отправить заказ как PDF',
+  report_sent_success: 'Отчет успешно отправлен',
+  report_copy_to_you: 'You always receive a copy of the email.',
 };
 
 export default ruJSON;

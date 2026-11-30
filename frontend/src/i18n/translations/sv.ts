@@ -1753,7 +1753,16 @@ const locale = {
   edit_reading: 'Redigera mätning',
   are_you_sure_delete_reading: 'Är du säker på att du vill ta bort denna mätning?',
   readings_over_time: 'Readings over time',
-  no_readings_in_range: 'No readings in this period'
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'Vad ska ingå i denna PDF?',
+  work_order_information: 'Arbetsorderinformation',
+  brand_color: 'Varumärkesfärg',
+  email_contractors: 'E-posta entreprenörer',
+  email_contractors_description: 'Konfigurera rapporten och lägg till ett valfritt meddelande att skicka till entreprenörerna.',
+  custom_message_optional: 'Anpassat meddelande (valfritt)',
+  send_work_order_as_pdf: 'Skicka arbetsorder som PDF',
+  report_sent_success: 'Rapport skickad framgångsrikt',
+  report_copy_to_you: 'You always receive a copy of the email.',
 };
 
 export default locale;

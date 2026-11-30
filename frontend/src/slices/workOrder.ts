@@ -331,15 +331,71 @@ export const getWorkOrdersByPart =
       })
     );
   };
+export interface ReportConfig {
+  cost: boolean;
+  tasks: boolean;
+  workOrderHistory: boolean;
+  estimatedTime: boolean;
+  locationAddress: boolean;
+  priority: boolean;
+  workOrderInformation: boolean;
+  relations: boolean;
+  files: boolean;
+  signature: boolean;
+}
+
+export const defaultReportConfig: ReportConfig = {
+  cost: true,
+  tasks: true,
+  workOrderHistory: true,
+  estimatedTime: true,
+  locationAddress: true,
+  priority: true,
+  workOrderInformation: true,
+  relations: true,
+  files: true,
+  signature: true
+};
+
+export interface WorkOrderSendReportDTO {
+  config?: ReportConfig;
+  message?: string;
+  customers: { id: number }[];
+}
+
 export const getPDFReport =
-  (id: number): AppThunk =>
-  async (dispatch): Promise<string> => {
-    const response = await api.get<{ success: boolean; message: string }>(
-      `${basePath}/report/${id}`
+  (id: number, config: ReportConfig = defaultReportConfig): AppThunk =>
+  async (dispatch): Promise<void> => {
+    const response = await api.post<Response>(
+      `${basePath}/report/${id}/stream`,
+      config,
+      { raw: true }
     );
-    const { message } = response;
-    return message;
+    const blob = await response.blob();
+    const disposition = response.headers.get('Content-Disposition') ?? '';
+    const match = disposition.match(/filename="?([^";\n]+)"?/);
+    const filename = match ? match[1] : 'Work Order Report.pdf';
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
   };
+
+export const sendWorkOrderReport =
+  (id: number, body: WorkOrderSendReportDTO): AppThunk =>
+  async (dispatch): Promise<void> => {
+    await api.post<{ success: boolean; message: string }>(
+      `${basePath}/${id}/report/send`,
+      body
+    );
+  };
+
+export const isReportEmailEnabled = (): Promise<boolean> =>
+  api.get<boolean>(`${basePath}/report/email-enabled`);
 
 export const getWorkOrderEvents =
   (start: Date, end: Date): AppThunk =>

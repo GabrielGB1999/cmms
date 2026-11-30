@@ -1809,7 +1809,16 @@ const deJSON = {
   edit_reading: 'Lesung bearbeiten',
   are_you_sure_delete_reading: 'Sind Sie sicher, dass Sie diese Lesung löschen möchten?',
   readings_over_time: 'Readings over time',
-  no_readings_in_range: 'No readings in this period'
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'Was soll dieses PDF enthalten?',
+  work_order_information: 'Auftragsinformationen',
+  brand_color: 'Markenfarbe',
+  email_contractors: 'Auftragnehmer per E-Mail benachrichtigen',
+  email_contractors_description: 'Konfigurieren Sie den Bericht und fügen Sie eine optionale Nachricht hinzu, die an die Auftragnehmer gesendet wird.',
+  custom_message_optional: 'Benutzerdefinierte Nachricht (optional)',
+  send_work_order_as_pdf: 'Arbeitsauftrag als PDF senden',
+  report_sent_success: 'Bericht erfolgreich gesendet',
+  report_copy_to_you: 'You always receive a copy of the email.',
 };
 
 export default deJSON;

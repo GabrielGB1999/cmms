@@ -70,6 +70,14 @@ function GeneralSettings() {
     () => debounce(onCsvSeparatorChange, 1300),
     []
   );
+  const onBrandColorChange = (event) =>
+    patchGeneralPreferences({
+      color: event.target.value
+    }).then(() => showSnackBar(t('changes_saved_success'), 'success'));
+  const debouncedBrandColorChange = useMemo(
+    () => debounce(onBrandColorChange, 1300),
+    []
+  );
   const switches: {
     title: string;
     description: string;
@@ -282,6 +290,19 @@ function GeneralSettings() {
                         defaultValue={generalPreferences.csvSeparator}
                         name="csvSeparator"
                         sx={{ maxWidth: '50px' }}
+                      />
+                    </Grid>
+                    <Grid item xs={12}>
+                      <Typography variant="h6" sx={{ mb: 0.5 }}>
+                        {t('brand_color')}
+                      </Typography>
+                      <TextField
+                        onChange={debouncedBrandColorChange}
+                        type={'color'}
+                        defaultValue={generalPreferences.color || '#5569ff'}
+                        name="color"
+                        inputProps={{ 'aria-label': t('brand_color') }}
+                        sx={{ width: '80px' }}
                       />
                     </Grid>
                     {/*<Grid item xs={12}>

@@ -1872,7 +1872,17 @@ const frJSON = {
   edit_reading: 'Modifier la lecture',
   are_you_sure_delete_reading: 'Êtes-vous sûr de vouloir supprimer cette lecture ?',
   readings_over_time: 'Readings over time',
-  no_readings_in_range: 'No readings in this period'
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'Que doit contenir ce PDF ?',
+  work_order_information: "Informations de l'ordre de travail",
+  brand_color: 'Couleur de marque',
+  email_contractors: 'Envoyer un email aux prestataires',
+  email_contractors_description:
+    'Configurez le rapport et ajoutez un message optionnel à envoyer aux prestataires.',
+  custom_message_optional: 'Message personnalisé (optionnel)',
+  send_work_order_as_pdf: "Envoyer l'ordre de travail en PDF",
+  report_sent_success: 'Rapport envoyé avec succès',
+  report_copy_to_you: 'You always receive a copy of the email.',
 };
 
 export default frJSON;

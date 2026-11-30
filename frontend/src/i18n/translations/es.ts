@@ -1832,7 +1832,16 @@ const esJSON = {
   edit_reading: 'Editar lectura',
   are_you_sure_delete_reading: '¿Está seguro de que desea eliminar esta lectura?',
   readings_over_time: 'Readings over time',
-  no_readings_in_range: 'No readings in this period'
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: '¿Qué debe incluirse en este PDF?',
+  work_order_information: 'Información de la orden de trabajo',
+  brand_color: 'Color de marca',
+  email_contractors: 'Enviar correo a contratistas',
+  email_contractors_description: 'Configure el informe y agregue un mensaje opcional para enviar a los contratistas.',
+  custom_message_optional: 'Mensaje personalizado (opcional)',
+  send_work_order_as_pdf: 'Enviar orden de trabajo como PDF',
+  report_sent_success: 'Informe enviado con éxito',
+  report_copy_to_you: 'You always receive a copy of the email.',
 };
 
 export default esJSON;

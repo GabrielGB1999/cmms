@@ -1778,6 +1778,15 @@ const locale = {
   edit_reading: 'Meting bewerken',
   are_you_sure_delete_reading: 'Weet u zeker dat u deze meting wilt verwijderen?',
   readings_over_time: 'Readings over time',
-  no_readings_in_range: 'No readings in this period'
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'Wat moet er in deze PDF worden opgenomen?',
+  work_order_information: 'Werkorderinformatie',
+  brand_color: 'Merkkleur',
+  email_contractors: 'E-mail aannemers',
+  email_contractors_description: 'Configureer het rapport en voeg een optioneel bericht toe om naar de aannemers te sturen.',
+  custom_message_optional: 'Aangepast bericht (optioneel)',
+  send_work_order_as_pdf: 'Werkorder als PDF verzenden',
+  report_sent_success: 'Rapport succesvol verzonden',
+  report_copy_to_you: 'You always receive a copy of the email.',
 };
 export default locale;

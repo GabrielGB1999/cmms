@@ -1452,7 +1452,16 @@ const locale = {
   edit_reading: '编辑读数',
   are_you_sure_delete_reading: '确定要删除此读数吗？',
   readings_over_time: 'Readings over time',
-  no_readings_in_range: 'No readings in this period'
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: '此PDF应包含哪些内容？',
+  work_order_information: '工单信息',
+  brand_color: '品牌颜色',
+  email_contractors: '发送邮件给承包商',
+  email_contractors_description: '配置报告并添加可选消息以发送给承包商。',
+  custom_message_optional: '自定义消息（可选）',
+  send_work_order_as_pdf: '以PDF形式发送工作单',
+  report_sent_success: '报告已成功发送',
+  report_copy_to_you: 'You always receive a copy of the email.',
 };
 
 export default locale;

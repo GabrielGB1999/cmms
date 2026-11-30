@@ -1782,7 +1782,16 @@ const plJSON = {
   edit_reading: 'Edytuj odczyt',
   are_you_sure_delete_reading: 'Czy na pewno chcesz usunąć ten odczyt?',
   readings_over_time: 'Readings over time',
-  no_readings_in_range: 'No readings in this period'
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'Co powinno znaleźć się w tym pliku PDF?',
+  work_order_information: 'Informacje o zleceniu',
+  brand_color: 'Kolor marki',
+  email_contractors: 'Wyślij e-mail do wykonawców',
+  email_contractors_description: 'Skonfiguruj raport i dodaj opcjonalną wiadomość do wysłania do wykonawców.',
+  custom_message_optional: 'Wiadomość niestandardowa (opcjonalnie)',
+  send_work_order_as_pdf: 'Wyślij zlecenie jako PDF',
+  report_sent_success: 'Raport wysłany pomyślnie',
+  report_copy_to_you: 'You always receive a copy of the email.',
 };
 
 export default plJSON;
