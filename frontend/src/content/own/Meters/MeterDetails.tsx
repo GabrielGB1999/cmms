@@ -22,7 +22,11 @@ import * as Yup from 'yup';
 import Form from '../components/form';
 import { IField } from '../type';
 import { useDispatch, useSelector } from '../../../store';
-import { createReading, getReadings } from '../../../slices/reading';
+import {
+  createReading,
+  getReadingHistogram,
+  getReadings
+} from '../../../slices/reading';
 import { CompanySettingsContext } from '../../../contexts/CompanySettingsContext';
 import {
   deleteWorkOrderMeterTrigger,
@@ -37,6 +41,17 @@ import { PermissionEntity } from '../../../models/owns/role';
 import ImageViewer from 'react-simple-image-viewer';
 import { canAddReading } from '../../../utils/overall';
 import { clickable } from '../../../utils/a11y';
+import MeterReadingHistory from './MeterReadingHistory';
+import CustomDateRangePicker from '../Analytics/CustomDateRangePicker';
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis
+} from 'recharts';
 
 interface MeterDetailsProps {
   meter: Meter;
@@ -52,7 +67,9 @@ export default function MeterDetails(props: MeterDetailsProps) {
   const [currentTab, setCurrentTab] = useState<string>('details');
   const { getFormattedDate } = useContext(CompanySettingsContext);
   const theme = useTheme();
-  const { readingsByMeter } = useSelector((state) => state.readings);
+  const { readingsByMeter, histogramByMeter } = useSelector(
+    (state) => state.readings
+  );
   const { metersTriggers } = useSelector(
     (state) => state.workOrderMeterTriggers
   );
@@ -66,6 +83,13 @@ export default function MeterDetails(props: MeterDetailsProps) {
 
   const currentMeterTriggers = metersTriggers[meter?.id] ?? [];
   const currentMeterReadings = readingsByMeter[meter?.id] ?? [];
+  const histogram = histogramByMeter[meter?.id] ?? [];
+  const [end, setEnd] = useState<Date>(new Date());
+  const [start, setStart] = useState<Date>(() => {
+    const date = new Date();
+    date.setDate(date.getDate() - 30);
+    return date;
+  });
   const tabs = [
     { value: 'details', label: t('details') },
     { value: 'history', label: t('history') }
@@ -75,6 +99,16 @@ export default function MeterDetails(props: MeterDetailsProps) {
     dispatch(getWorkOrderMeterTriggers(meter.id));
     dispatch(getReadings(meter.id));
   }, [meter.id]);
+
+  useEffect(() => {
+    if (start && end) dispatch(getReadingHistogram(meter.id, start, end));
+  }, [meter.id, start, end]);
+
+  // Readings changed: move the chart's end to now so a new reading is in range, and refresh the meter's next reading date.
+  const onReadingsChanged = () => {
+    setEnd(new Date());
+    onNewReading();
+  };
 
   const handleTabsChange = (_event: ChangeEvent<{}>, value: string): void => {
     setCurrentTab(value);
@@ -125,6 +159,7 @@ export default function MeterDetails(props: MeterDetailsProps) {
     {
       name: 'value',
       type: 'number',
+      step: 'any',
       label: t('reading'),
       placeholder: t('enter_meter_value'),
       required: true
@@ -190,9 +225,9 @@ export default function MeterDetails(props: MeterDetailsProps) {
                 submitText={t('add_reading')}
                 values={{ value: 0 }}
                 onSubmit={async (values) => {
-                  return dispatch(createReading(meter.id, values)).then(
-                    onNewReading
-                  );
+                  return dispatch(
+                    createReading(meter.id, { value: Number(values.value) })
+                  ).then(onReadingsChanged);
                 }}
               />
             ) : (
@@ -204,6 +239,43 @@ export default function MeterDetails(props: MeterDetailsProps) {
                   } ${meter.unit}`}</Typography>
                 </Box>
               )
+            )}
+            <Typography sx={{ mt: 2, mb: 1 }} variant="h4">
+              {t('readings_over_time')}
+            </Typography>
+            <CustomDateRangePicker
+              start={start}
+              end={end}
+              setStart={setStart}
+              setEnd={setEnd}
+            />
+            {histogram.length ? (
+              <ResponsiveContainer width="100%" height={250}>
+                <LineChart data={histogram} margin={{ top: 16, right: 16 }}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis
+                    dataKey="date"
+                    tickFormatter={(date) => getFormattedDate(date, true)}
+                  />
+                  <YAxis />
+                  <Tooltip
+                    labelFormatter={(date) => getFormattedDate(date, true)}
+                    formatter={(value) => [
+                      `${value} ${meter.unit}`,
+                      t('reading')
+                    ]}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="value"
+                    stroke={theme.palette.primary.main}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+              <Typography color="text.secondary" sx={{ py: 2 }}>
+                {t('no_readings_in_range')}
+              </Typography>
             )}
             {meter.image && (
               <Grid
@@ -297,16 +369,10 @@ export default function MeterDetails(props: MeterDetailsProps) {
           </Box>
         )}
         {currentTab === 'history' && (
-          <List>
-            {[...currentMeterReadings].reverse().map((reading) => (
-              <ListItem key={reading.id} divider>
-                <ListItemText
-                  primary={`${reading.value} ${meter.unit}`}
-                  secondary={getFormattedDate(reading.createdAt)}
-                />
-              </ListItem>
-            ))}
-          </List>
+          <MeterReadingHistory
+            meter={meter}
+            onReadingsChanged={onReadingsChanged}
+          />
         )}
       </Grid>
       <AddTriggerModal

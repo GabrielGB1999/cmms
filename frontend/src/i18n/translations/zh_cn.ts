@@ -1448,7 +1448,11 @@ const locale = {
   'free_cmms.features.get_started_free': '免费开始',
   'free_cmms.features.ready_to_optimize': '准备好优化您的维护了吗？',
   'free_cmms.features.join_thousands': '加入成千上万使用全球最直观的免费 CMMS 的维护专业人士。',
-  'free_cmms.features.get_started_no_card': '免费开始 - 无需信用卡'
+  'free_cmms.features.get_started_no_card': '免费开始 - 无需信用卡',
+  edit_reading: '编辑读数',
+  are_you_sure_delete_reading: '确定要删除此读数吗？',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period'
 };
 
 export default locale;

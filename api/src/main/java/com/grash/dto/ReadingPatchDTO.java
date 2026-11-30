@@ -1,8 +1,5 @@
 package com.grash.dto;
 
-import com.grash.model.Meter;
-import io.swagger.v3.oas.annotations.media.ArraySchema;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -10,8 +7,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ReadingPatchDTO {
 
+    // No meter: a reading cannot be moved to another meter.
     private Double value;
-
-    @Schema(implementation = IdDTO.class)
-    private Meter meter;
 }

@@ -1780,7 +1780,11 @@ const trJSON = {
   'free_cmms.features.join_thousands':
     'Dünyanın en sezgisel ücretsiz CMMS\'sini kullanan binlerce bakım uzmanına katılın.',
   'free_cmms.features.get_started_no_card':
-    'Ücretsiz başlayın - Kredi kartı gerekmez'
+    'Ücretsiz başlayın - Kredi kartı gerekmez',
+  edit_reading: 'Okumayı Düzenle',
+  are_you_sure_delete_reading: 'Bu okumayı silmek istediğinizden emin misiniz?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period'
 };
 
 export default trJSON;

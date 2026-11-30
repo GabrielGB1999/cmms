@@ -1631,7 +1631,11 @@ const locale = {
   'free_cmms.features.join_thousands':
     'Csatlakozzon a világ legintuitívabb ingyenes GMAO-ját használó karbantartási szakemberek ezreihez.',
   'free_cmms.features.get_started_no_card':
-    'Kezdés ingyenesen - Nincs szükség hitelkártyára'
+    'Kezdés ingyenesen - Nincs szükség hitelkártyára',
+  edit_reading: 'Olvasás szerkesztése',
+  are_you_sure_delete_reading: 'Biztosan törli ezt az olvasást?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period'
 };
 
 export default locale;

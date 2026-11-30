@@ -1,18 +1,20 @@
 import type { PayloadAction } from '@reduxjs/toolkit';
 import { createSlice } from '@reduxjs/toolkit';
 import type { AppThunk } from 'src/store';
-import Reading from '../models/owns/reading';
+import Reading, { ReadingHistogram } from '../models/owns/reading';
 import api from '../utils/api';
 import { revertAll } from 'src/utils/redux';
 
 const basePath = 'readings';
 interface ReadingState {
   readingsByMeter: { [id: number]: Reading[] };
+  histogramByMeter: { [id: number]: ReadingHistogram[] };
   loadingGet: boolean;
 }
 
 const initialState: ReadingState = {
   readingsByMeter: {},
+  histogramByMeter: {},
   loadingGet: false
 };
 
@@ -39,6 +41,22 @@ const slice = createSlice({
       if (state.readingsByMeter[meterId]) {
         state.readingsByMeter[meterId].push(reading);
       } else state.readingsByMeter[meterId] = [reading];
+    },
+    getHistogram(
+      state: ReadingState,
+      action: PayloadAction<{ id: number; histogram: ReadingHistogram[] }>
+    ) {
+      const { histogram, id } = action.payload;
+      state.histogramByMeter[id] = histogram;
+    },
+    updateReading(
+      state: ReadingState,
+      action: PayloadAction<{ meterId: number; reading: Reading }>
+    ) {
+      const { reading, meterId } = action.payload;
+      state.readingsByMeter[meterId] = (
+        state.readingsByMeter[meterId] ?? []
+      ).map((r) => (r.id === reading.id ? reading : r));
     },
     deleteReading(
       state: ReadingState,
@@ -71,6 +89,28 @@ export const getReadings =
     const readings = await api.get<Reading[]>(`${basePath}/meter/${id}`);
     dispatch(slice.actions.getReadings({ id, readings }));
     dispatch(slice.actions.setLoadingGet({ loading: false }));
+  };
+
+export const getReadingHistogram =
+  (id: number, start: Date, end: Date): AppThunk =>
+  async (dispatch) => {
+    const histogram = await api.post<ReadingHistogram[]>(
+      `${basePath}/meter/${id}/histogram`,
+      { start, end }
+    );
+    dispatch(slice.actions.getHistogram({ id, histogram }));
+  };
+
+export const updateReading =
+  (meterId: number, id: number, reading: Partial<Reading>): AppThunk =>
+  async (dispatch) => {
+    const readingResponse = await api.patch<Reading>(
+      `${basePath}/${id}`,
+      reading
+    );
+    dispatch(
+      slice.actions.updateReading({ meterId, reading: readingResponse })
+    );
   };
 
 export const createReading =

@@ -1805,7 +1805,11 @@ const deJSON = {
   'free_cmms.features.join_thousands':
     'Schließen Sie sich Tausenden von Wartungsprofis an, die das intuitivste kostenlose CMMS der Welt nutzen.',
   'free_cmms.features.get_started_no_card':
-    'Kostenlos starten - Keine Kreditkarte erforderlich'
+    'Kostenlos starten - Keine Kreditkarte erforderlich',
+  edit_reading: 'Lesung bearbeiten',
+  are_you_sure_delete_reading: 'Sind Sie sicher, dass Sie diese Lesung löschen möchten?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period'
 };
 
 export default deJSON;
