@@ -44,12 +44,21 @@ public class PreventiveMaintenanceNotificationJob extends QuartzJobBean {
         Long scheduleId = context.getMergedJobDataMap().getLong("scheduleId");
 
         Schedule schedule = scheduleRepository.findById(scheduleId).orElse(null);
-        if (schedule == null || schedule.isDisabled()) {
+        if (schedule == null) {
+            log.warn("Skipping preventive maintenance notification, schedule {} no longer exists.", scheduleId);
+            return;
+        }
+        if (schedule.isDisabled()) {
+            log.info("Skipping preventive maintenance notification, schedule {} is disabled.", scheduleId);
             return;
         }
         int daysBefore = schedule.getPreventiveMaintenance().getCompany().getCompanySettings()
                 .getGeneralPreferences().getDaysBeforePrevMaintNotification();
-        if (!scheduleService.checkIfWeeklyShouldRun(schedule, daysBefore)) return;
+        if (!scheduleService.checkIfWeeklyShouldRun(schedule, daysBefore)) {
+            log.info("Skipping preventive maintenance notification, schedule {} is not on a valid week interval.",
+                    scheduleId);
+            return;
+        }
 
         PreventiveMaintenance preventiveMaintenance = schedule.getPreventiveMaintenance();
         Locale locale = Helper.getLocale(preventiveMaintenance.getCompany());
