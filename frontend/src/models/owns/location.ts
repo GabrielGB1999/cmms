@@ -14,6 +14,7 @@ export default interface Location extends Audit {
   files: FileMiniDTO[];
   latitude: number;
   parentLocation: LocationMiniDTO | null;
+  hasChildren?: boolean;
   vendors: VendorMiniDTO[];
   customers: CustomerMiniDTO[];
   workers: UserMiniDTO[];
