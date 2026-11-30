@@ -1,11 +1,12 @@
 package com.grash.advancedsearch;
 
-
 import com.grash.model.OwnUser;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort.Direction;
 
 import java.util.ArrayList;
@@ -26,6 +27,12 @@ public class SearchCriteria implements Cloneable {
     // Clients choose the page size; cap it so one request can't load a whole table into memory
     public void setPageSize(int pageSize) {
         this.pageSize = Math.min(pageSize, 500);
+    }
+
+    // the sort field reaches the query too, so it must pass the same policy as filters (sorting by a hash is an oracle)
+    public Pageable getPageable(Class<?> entityClass) {
+        SearchFieldPolicy.validate(entityClass, sortField);
+        return PageRequest.of(pageNum, pageSize, direction, sortField);
     }
 
     public void filterCompany(OwnUser user) {

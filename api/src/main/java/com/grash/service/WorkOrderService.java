@@ -64,6 +64,7 @@ public class WorkOrderService {
     private WorkflowService workflowService;
     private final MessageSource messageSource;
     private final CustomSequenceService customSequenceService;
+    private final LocationFilterService locationFilterService;
 
     @Value("${frontend.url}")
     private String frontendUrl;
@@ -212,8 +213,7 @@ public class WorkOrderService {
     public Page<WorkOrder> findBySearchCriteria(SearchCriteria searchCriteria) {
         SpecificationBuilder<WorkOrder> builder = new SpecificationBuilder<>();
         searchCriteria.getFilterFields().forEach(builder::with);
-        Pageable page = PageRequest.of(searchCriteria.getPageNum(), searchCriteria.getPageSize(),
-                searchCriteria.getDirection(), searchCriteria.getSortField());
+        Pageable page = searchCriteria.getPageable(WorkOrder.class);
         return workOrderRepository.findAll(builder.build(), page);
     }
 
@@ -372,6 +372,7 @@ public class WorkOrderService {
     }
 
     public SearchCriteria getSearchCriteria(OwnUser user, SearchCriteria searchCriteria) {
+        locationFilterService.expandLocationFilters(searchCriteria, user.getCompany().getId());
         if (user.getRole().getRoleType().equals(RoleType.ROLE_CLIENT)) {
             searchCriteria.filterCompany(user);
             if (user.getRole().getViewPermissions().contains(PermissionEntity.WORK_ORDERS)) {

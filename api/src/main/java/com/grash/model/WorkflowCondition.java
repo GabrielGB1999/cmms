@@ -18,6 +18,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.FetchType;
 import java.util.Date;
 import java.util.Objects;
+import java.util.function.BiPredicate;
 
 @Entity
 @Data
@@ -65,7 +66,10 @@ public class WorkflowCondition extends CompanyAudit {
     private String value;
     private Integer numberValue;
 
-    public boolean isMetForWorkOrder(WorkOrder workOrder) {
+    /**
+     * @param isSameOrDescendant (location, conditionLocation) -> whether location is conditionLocation or under it
+     */
+    public boolean isMetForWorkOrder(WorkOrder workOrder, BiPredicate<Location, Location> isSameOrDescendant) {
         switch (Objects.requireNonNull(workOrderCondition)) {
             case TEAM_IS:
                 return workOrder.getTeam() != null && workOrder.getTeam().getId().equals(this.team.getId());
@@ -76,7 +80,7 @@ public class WorkflowCondition extends CompanyAudit {
             case CATEGORY_IS:
                 return workOrder.getCategory() != null && workOrder.getCategory().getId().equals(this.workOrderCategory.getId());
             case LOCATION_IS:
-                return workOrder.getLocation() != null && workOrder.getLocation().getId().equals(this.location.getId());
+                return workOrder.getLocation() != null && this.location != null && isSameOrDescendant.test(workOrder.getLocation(), this.location);
             case USER_IS:
                 return workOrder.getPrimaryUser() != null && workOrder.getPrimaryUser().getId().equals(this.user.getId());
             case CREATED_AT_BETWEEN:
@@ -92,7 +96,7 @@ public class WorkflowCondition extends CompanyAudit {
         }
     }
 
-    public boolean isMetForRequest(Request request) {
+    public boolean isMetForRequest(Request request, BiPredicate<Location, Location> isSameOrDescendant) {
         switch (Objects.requireNonNull(requestCondition)) {
             case TEAM_IS:
                 return request.getTeam() != null && request.getTeam().getId().equals(this.team.getId());
@@ -103,7 +107,7 @@ public class WorkflowCondition extends CompanyAudit {
             case CATEGORY_IS:
                 return request.getCategory() != null && request.getCategory().getId().equals(this.workOrderCategory.getId());
             case LOCATION_IS:
-                return request.getLocation() != null && request.getLocation().getId().equals(this.location.getId());
+                return request.getLocation() != null && this.location != null && isSameOrDescendant.test(request.getLocation(), this.location);
             case USER_IS:
                 return request.getPrimaryUser() != null && request.getPrimaryUser().getId().equals(this.user.getId());
             case CREATED_AT_BETWEEN:
