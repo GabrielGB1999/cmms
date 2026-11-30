@@ -58,7 +58,7 @@ import {
   editWOPartQuantities,
   getPartQuantitiesByWorkOrder
 } from '../../../../slices/partQuantity';
-import Labor from '../../../../models/owns/labor';
+import Labor, { hasRecordedTime } from '../../../../models/owns/labor';
 import {
   controlTimer,
   deleteLabor,
@@ -271,10 +271,7 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
       },
       {
         name: 'completeTime',
-        condition:
-          labors
-            .filter((labor) => labor.logged)
-            .filter((labor) => labor.duration).length === 0,
+        condition: !hasRecordedTime(labors),
         message: 'required_labor_on_completion'
       },
       {
