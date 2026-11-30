@@ -114,7 +114,7 @@ public class WorkOrderDiscrepancyController {
     private boolean canView(OwnUser user, WorkOrder workOrder) {
         return user.getRole().getViewPermissions().contains(PermissionEntity.WORK_ORDERS)
                 && (user.getRole().getViewOtherPermissions().contains(PermissionEntity.WORK_ORDERS)
-                || user.getId().equals(workOrder.getCreatedBy())
+                || workOrder.isCreatedBy(user)
                 || workOrder.isAssignedTo(user));
     }
 }

@@ -70,6 +70,11 @@ public class AssetService {
         // Generate custom ID
         Company company = user.getCompany();
         asset.setCustomId(getAssetNumber(company));
+        if (asset.getParentAsset() != null && asset.getLocation() == null) {
+            asset.setLocation(assetRepository.findById(asset.getParentAsset().getId())
+                    .orElseThrow(() -> new CustomException("Parent asset not found", HttpStatus.NOT_FOUND))
+                    .getLocation());
+        }
         Sanitizer.sanitizeAsset(asset);
 
         Asset savedAsset = assetRepository.saveAndFlush(asset);
