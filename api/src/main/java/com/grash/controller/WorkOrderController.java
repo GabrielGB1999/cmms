@@ -4,9 +4,9 @@ import com.grash.advancedsearch.SearchCriteria;
 import com.grash.dto.*;
 import com.grash.dto.workOrder.WorkOrderPatchDTO;
 import com.grash.dto.workOrder.WorkOrderPostDTO;
+import com.grash.dto.workOrder.WorkOrderSendReportDTO;
 import com.grash.dto.workOrder.WorkOrderShowDTO;
 import com.grash.exception.CustomException;
-import com.grash.factory.StorageServiceFactory;
 import com.grash.mapper.PreventiveMaintenanceMapper;
 import com.grash.mapper.WorkOrderMapper;
 import com.grash.factory.MailServiceFactory;
@@ -16,25 +16,19 @@ import com.grash.model.enums.*;
 import com.grash.model.enums.workflow.WFMainCondition;
 import com.grash.service.*;
 import com.grash.utils.Helper;
-import com.grash.utils.MultipartFileImpl;
 import com.grash.utils.Sanitizer;
 import com.grash.utils.Utils;
-import com.itextpdf.html2pdf.HtmlConverter;
 
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
-import org.springframework.core.env.Environment;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-import org.thymeleaf.context.Context;
-import org.thymeleaf.spring5.SpringTemplateEngine;
 
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.HttpServletRequest;
@@ -44,7 +38,6 @@ import jakarta.transaction.Transactional;
 
 import jakarta.validation.Valid;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -73,20 +66,12 @@ public class WorkOrderController {
     private final NotificationService notificationService;
     private final MailServiceFactory mailServiceFactory;
     private final Utils utils;
-    private final TaskService taskService;
-    private final RelationService relationService;
-    private final AdditionalCostService additionalCostService;
-    private final WorkOrderHistoryService workOrderHistoryService;
-    private final SpringTemplateEngine thymeleafTemplateEngine;
-    private final StorageServiceFactory storageServiceFactory;
     private final WorkflowService workflowService;
-    private final Environment environment;
     private final PreventiveMaintenanceService preventiveMaintenanceService;
     private final EntityManager em;
     private final PreventiveMaintenanceMapper preventiveMaintenanceMapper;
-    private final BrandingService brandingService;
     private final ScheduleService scheduleService;
-    private final WorkOrderDiscrepancyService workOrderDiscrepancyService;
+    private final WorkOrderReportService workOrderReportService;
 
 
     @Value("${frontend.url}")
@@ -373,87 +358,57 @@ public class WorkOrderController {
         } else throw new CustomException("WorkOrder not found", HttpStatus.NOT_FOUND);
     }
 
+    // The report reads company settings (language, colour, logo), so it uses the uncached user: the cached one keeps
+    // settings from before a change until it expires.
     @GetMapping(path = "/report/{id}")
-    @Transactional
     @PreAuthorize("hasRole('ROLE_CLIENT')")
-    public ResponseEntity<?> getPDF(@PathVariable("id") Long id, HttpServletRequest req,
-                                    HttpServletResponse response) throws IOException {
-        OwnUser user = userService.whoami(req);
-        StorageService storageService = storageServiceFactory.getStorageService();
-        Optional<WorkOrder> optionalWorkOrder = workOrderService.findById(id);
-        if (optionalWorkOrder.isPresent()) {
-            WorkOrder savedWorkOrder = optionalWorkOrder.get();
-            if (user.getRole().getViewPermissions().contains(PermissionEntity.WORK_ORDERS) &&
-                    (user.getRole().getViewOtherPermissions().contains(PermissionEntity.WORK_ORDERS) || savedWorkOrder.isCreatedBy(user) || savedWorkOrder.isAssignedTo(user))) {
-                Context thymeleafContext = new Context();
-                thymeleafContext.setLocale(Helper.getLocale(user));
-                Optional<OwnUser> creator = savedWorkOrder.getCreatedBy() == null ? Optional.empty() :
-                        userService.findById(savedWorkOrder.getCreatedBy());
-                List<Task> tasks = taskService.findByWorkOrder(id);
-                Map<Long, String[]> tasksImagesUrls = tasks.stream()
-                        .collect(Collectors.toMap(
-                                Task::getId,
-                                task -> task.getImages().stream()
-                                        .map(image -> storageService.generateSignedUrl(image, 5))
-                                        .toArray(String[]::new)
-                        ));
-                Collection<PartQuantity> partQuantities = partQuantityService.findByWorkOrder(id);
-                Collection<Labor> labors = laborService.findByWorkOrder(id);
-                Collection<Relation> relations = relationService.findByWorkOrder(id);
-                Collection<AdditionalCost> additionalCosts = additionalCostService.findByWorkOrder(id);
-                Collection<WorkOrderHistory> workOrderHistories = workOrderHistoryService.findByWorkOrder(id);
-                Collection<WorkOrderDiscrepancy> discrepancies = workOrderDiscrepancyService.findByWorkOrder(id);
-                Map<String, Object> variables = new HashMap<String, Object>() {{
-                    put("companyName", user.getCompany().getName());
-                    put("companyPhone", user.getCompany().getPhone());
-                    put("companyLogo", user.getCompany().getLogo() == null ? null :
-                            storageService.generateSignedUrl(user.getCompany().getLogo(), 5));
-                    put("signatureUrl", savedWorkOrder.getSignature() == null ?
-                            savedWorkOrder.getLegacySignature() :
-                            storageService.generateSignedUrl(savedWorkOrder.getSignature(), 5));
-                    put("currency",
-                            user.getCompany().getCompanySettings().getGeneralPreferences().getCurrency().getCode());
-                    put("utils", utils);
-                    put("dateFormat", user.getCompany().getCompanySettings().getGeneralPreferences().getDateFormat());
-                    put("timeZone", user.getCompany().getCompanySettings().getGeneralPreferences().getTimeZone());
-                    put("assignedTo",
-                            Helper.enumerate(savedWorkOrder.getAssignedTo().stream().map(OwnUser::getFullName).collect(Collectors.toList())));
-                    put("customers",
-                            Helper.enumerate(savedWorkOrder.getCustomers().stream().map(Customer::getName).collect(Collectors.toList())));
-                    put("workOrder", savedWorkOrder);
-                    put("primaryUserName", savedWorkOrder.getPrimaryUser() == null ? null :
-                            savedWorkOrder.getPrimaryUser().getFullName());
-                    put("createdBy", creator.<Object>map(OwnUser::getFullName).orElse(null));
-                    put("tasks", tasks);
-                    put("labors", labors);
-                    put("relations", relations);
-                    put("additionalCosts", additionalCosts);
-                    put("workOrderHistories", workOrderHistories);
-                    put("discrepancies", discrepancies);
-                    put("partQuantities", partQuantities);
-                    put("environment", environment);
-                    put("tasksImagesUrls", tasksImagesUrls);
-                    put("messageSource", messageSource);
-                    put("locale", Helper.getLocale(user));
-                    put("backgroundColor", brandingService.getMailBackgroundColor());
-                }};
-                thymeleafContext.setVariables(variables);
+    public ResponseEntity<SuccessResponse> getPDF(@PathVariable("id") Long id, HttpServletRequest req) {
+        OwnUser user = userService.whoami(req, false);
+        return ResponseEntity.ok(new SuccessResponse(true,
+                workOrderReportService.generateReport(id, user, new ReportConfig())));
+    }
 
-                String reportHtml = thymeleafTemplateEngine.process("work-order-report.html", thymeleafContext);
+    @PostMapping(path = "/report/{id}")
+    @PreAuthorize("hasRole('ROLE_CLIENT')")
+    public ResponseEntity<SuccessResponse> getPDFWithConfig(@PathVariable("id") Long id,
+                                                            @Valid @RequestBody ReportConfig config,
+                                                            HttpServletRequest req) {
+        OwnUser user = userService.whoami(req, false);
+        return ResponseEntity.ok(new SuccessResponse(true, workOrderReportService.generateReport(id, user, config)));
+    }
 
-                /* Setup Source and target I/O streams */
-                ByteArrayOutputStream target = new ByteArrayOutputStream();
-                /* Call convert method */
-                HtmlConverter.convertToPdf(reportHtml, target);
-                /* extract output as bytes */
-                byte[] bytes = target.toByteArray();
-                MultipartFile file = new MultipartFileImpl(bytes, "Work Order Report.pdf");
-                return ResponseEntity.ok()
-                        .body(new SuccessResponse(true, storageServiceFactory.getStorageService().uploadAndSign(file,
-                                "reports/" + user.getCompany().getId())));
-            } else throw new CustomException("Access denied", HttpStatus.FORBIDDEN);
-        } else throw new CustomException("Not found", HttpStatus.NOT_FOUND);
+    @PostMapping(path = "/report/{id}/stream")
+    @PreAuthorize("hasRole('ROLE_CLIENT')")
+    public void getPDFWithConfigStream(@PathVariable("id") Long id,
+                                       @Valid @RequestBody ReportConfig config,
+                                       HttpServletRequest req,
+                                       HttpServletResponse response) throws IOException {
+        OwnUser user = userService.whoami(req, false);
+        try {
+            response.setContentType("application/pdf");
+            response.setHeader("Content-Disposition", "attachment; filename=\"Work Order Report.pdf\"");
+            workOrderReportService.generatePdfStream(id, user, config, response.getOutputStream());
+        } catch (Error | RuntimeException ex) {
+            response.reset();
+            response.setContentType("application/json");
+            throw ex;
+        }
+    }
 
+    @GetMapping("/report/email-enabled")
+    @PreAuthorize("hasRole('ROLE_CLIENT')")
+    public boolean isReportEmailEnabled() {
+        return workOrderReportService.isEmailEnabled();
+    }
+
+    @PostMapping("/{id}/report/send")
+    @PreAuthorize("hasRole('ROLE_CLIENT')")
+    public ResponseEntity<SuccessResponse> sendReport(@PathVariable("id") Long id,
+                                                      @Valid @RequestBody WorkOrderSendReportDTO request,
+                                                      HttpServletRequest req) {
+        OwnUser user = userService.whoami(req, false);
+        workOrderReportService.sendReport(id, request, user);
+        return ResponseEntity.ok(new SuccessResponse(true, "Report sent successfully"));
     }
 
     @GetMapping("/urgent")

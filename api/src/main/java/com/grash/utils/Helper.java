@@ -123,6 +123,10 @@ public class Helper {
         return new Date(date.getTime() + seconds * 1000);
     }
 
+    public static boolean isRtl(Company company) {
+        return company.getCompanySettings().getGeneralPreferences().getLanguage() == Language.AR;
+    }
+
     public static Locale getLocale(OwnUser user) {
         return getLocale(user.getCompany());
     }

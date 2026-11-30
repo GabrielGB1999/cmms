@@ -1812,7 +1812,16 @@ const ptBRJSON = {
   edit_reading: 'Editar leitura',
   are_you_sure_delete_reading: 'Tem certeza de que deseja excluir esta leitura?',
   readings_over_time: 'Readings over time',
-  no_readings_in_range: 'No readings in this period'
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'O que deve ser incluído neste PDF?',
+  work_order_information: 'Informações da ordem de serviço',
+  brand_color: 'Cor da marca',
+  email_contractors: 'E-mail para contratantes',
+  email_contractors_description: 'Configure o relatório e adicione uma mensagem opcional para enviar aos contratantes.',
+  custom_message_optional: 'Mensagem personalizada (opcional)',
+  send_work_order_as_pdf: 'Enviar ordem de serviço como PDF',
+  report_sent_success: 'Relatório enviado com sucesso',
+  report_copy_to_you: 'You always receive a copy of the email.',
 };
 
 export default ptBRJSON;

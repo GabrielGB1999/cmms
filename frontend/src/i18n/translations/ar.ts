@@ -1673,7 +1673,16 @@ const locale = {
   edit_reading: 'تعديل القراءة',
   are_you_sure_delete_reading: 'هل أنت متأكد أنك تريد حذف هذه القراءة؟',
   readings_over_time: 'Readings over time',
-  no_readings_in_range: 'No readings in this period'
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'ما الذي يجب تضمينه في ملف PDF هذا؟',
+  work_order_information: 'معلومات أمر العمل',
+  brand_color: 'لون العلامة التجارية',
+  email_contractors: 'البريد الإلكتروني للمقاولين',
+  email_contractors_description: 'قم بتكوين التقرير وإضافة رسالة اختيارية لإرسالها إلى المقاولين.',
+  custom_message_optional: 'رسالة مخصصة (اختياري)',
+  send_work_order_as_pdf: 'إرسال أمر العمل كملف PDF',
+  report_sent_success: 'تم إرسال التقرير بنجاح',
+  report_copy_to_you: 'You always receive a copy of the email.',
 };
 
 export default locale;

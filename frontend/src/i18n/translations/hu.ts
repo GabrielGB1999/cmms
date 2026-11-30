@@ -1635,7 +1635,16 @@ const locale = {
   edit_reading: 'Olvasás szerkesztése',
   are_you_sure_delete_reading: 'Biztosan törli ezt az olvasást?',
   readings_over_time: 'Readings over time',
-  no_readings_in_range: 'No readings in this period'
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'Mit tartalmazzon ez a PDF?',
+  work_order_information: 'Munkautasítás információk',
+  brand_color: 'Márkaszín',
+  email_contractors: 'Vállalkozók e-mailben',
+  email_contractors_description: 'Állítsa be a jelentést, és adjon hozzá egy opcionális üzenetet a vállalkozóknak.',
+  custom_message_optional: 'Egyéni üzenet (opcionális)',
+  send_work_order_as_pdf: 'Munkautasítás küldése PDF-ként',
+  report_sent_success: 'Jelentés sikeresen elküldve',
+  report_copy_to_you: 'You always receive a copy of the email.',
 };
 
 export default locale;

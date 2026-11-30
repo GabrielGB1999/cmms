@@ -1784,7 +1784,16 @@ const trJSON = {
   edit_reading: 'Okumayı Düzenle',
   are_you_sure_delete_reading: 'Bu okumayı silmek istediğinizden emin misiniz?',
   readings_over_time: 'Readings over time',
-  no_readings_in_range: 'No readings in this period'
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'Bu PDF\'ye neler dahil edilmeli?',
+  work_order_information: 'İş emri bilgileri',
+  brand_color: 'Marka rengi',
+  email_contractors: 'Yüklenicilere E-posta Gönder',
+  email_contractors_description: 'Raporu yapılandırın ve yüklenicilere göndermek için isteğe bağlı bir mesaj ekleyin.',
+  custom_message_optional: 'Özel mesaj (isteğe bağlı)',
+  send_work_order_as_pdf: 'İş Emrini PDF Olarak Gönder',
+  report_sent_success: 'Rapor başarıyla gönderildi',
+  report_copy_to_you: 'You always receive a copy of the email.',
 };
 
 export default trJSON;

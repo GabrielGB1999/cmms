@@ -1765,7 +1765,17 @@ const locale = {
   edit_reading: 'Edit reading',
   are_you_sure_delete_reading: 'Are you sure you want to delete this reading?',
   readings_over_time: 'Readings over time',
-  no_readings_in_range: 'No readings in this period'
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'What should be included on this PDF?',
+  work_order_information: 'Work order information',
+  brand_color: 'Brand color',
+  email_contractors: 'Email Contractors',
+  email_contractors_description:
+    'Configure the report and add an optional message to send to the contractors.',
+  custom_message_optional: 'Custom message (optional)',
+  send_work_order_as_pdf: 'Send Work Order as PDF',
+  report_sent_success: 'Report sent successfully',
+  report_copy_to_you: 'You always receive a copy of the email.',
 };
 
 export default locale;

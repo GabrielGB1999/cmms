@@ -41,12 +41,15 @@ import Tasks from './Tasks';
 import LinkTwoToneIcon from '@mui/icons-material/LinkTwoTone';
 import ArchiveTwoToneIcon from '@mui/icons-material/ArchiveTwoTone';
 import PictureAsPdfTwoToneIcon from '@mui/icons-material/PictureAsPdfTwoTone';
+import EmailTwoToneIcon from '@mui/icons-material/EmailTwoTone';
+import ReportConfigModal from './ReportConfigModal';
+import SendReportModal from './SendReportModal';
 import PriorityWrapper from '../../components/PriorityWrapper';
 import TimerTwoToneIcon from '@mui/icons-material/TimerTwoTone';
 import {
   changeWorkOrderStatus,
   editWorkOrder,
-  getPDFReport,
+  isReportEmailEnabled,
   removeFileFromWorkOrder
 } from '../../../../slices/workOrder';
 import { useDispatch, useSelector } from '../../../../store';
@@ -183,7 +186,11 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
   const openMenu = Boolean(anchorEl);
   const { companySettings, hasFeature } = useAuth();
   const { workOrderConfiguration, generalPreferences } = companySettings;
-  const [generatingReport, setGeneratingReport] = useState<boolean>(false);
+  const [openReportModal, setOpenReportModal] = useState<boolean>(false);
+  const [openSendReportModal, setOpenSendReportModal] =
+    useState<boolean>(false);
+  // Sending is offered only when the API has email enabled (ENABLE_EMAIL_NOTIFICATIONS)
+  const [reportEmailEnabled, setReportEmailEnabled] = useState<boolean>(false);
   const [openEditPrimaryTime, setOpenEditPrimaryTime] =
     useState<boolean>(false);
   const [primaryTimeHours, setPrimaryTimeHours] = useState<number>();
@@ -226,15 +233,11 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
         .catch(onArchiveFailure);
     }
   };
-  const onGenerateReport = () => {
-    setGeneratingReport(true);
-    dispatch(getPDFReport(workOrder.id))
-      .then((url: string) => {
-        handleCloseMenu();
-        window.open(url);
-      })
-      .finally(() => setGeneratingReport(false));
-  };
+  useEffect(() => {
+    isReportEmailEnabled()
+      .then(setReportEmailEnabled)
+      .catch(() => setReportEmailEnabled(false));
+  }, []);
   useEffect(() => {
     dispatch(getPartQuantitiesByWorkOrder(workOrder.id));
     dispatch(getLabors(workOrder.id));
@@ -1585,6 +1588,17 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
         }}
         onComplete={onCompleteWO}
       />
+      <ReportConfigModal
+        open={openReportModal}
+        onClose={() => setOpenReportModal(false)}
+        workOrderId={workOrder.id}
+      />
+      <SendReportModal
+        open={openSendReportModal}
+        onClose={() => setOpenSendReportModal(false)}
+        workOrderId={workOrder.id}
+        defaultCustomers={workOrder.customers}
+      />
       <Menu anchorEl={anchorEl} open={openMenu} onClose={handleCloseMenu}>
         <MenuItem
           onClick={() => {
@@ -1597,16 +1611,32 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
             <Typography variant="h6">{t('link')}</Typography>
           </Stack>
         </MenuItem>
-        <MenuItem disabled={generatingReport} onClick={onGenerateReport}>
+        <MenuItem
+          onClick={() => {
+            setOpenReportModal(true);
+            handleCloseMenu();
+          }}
+        >
           <Stack spacing={2} direction="row">
-            {generatingReport ? (
-              <CircularProgress size="1rem" />
-            ) : (
-              <PictureAsPdfTwoToneIcon />
-            )}
+            <PictureAsPdfTwoToneIcon />
             <Typography variant="h6">{t('pdf_report')}</Typography>
           </Stack>
         </MenuItem>
+        {reportEmailEnabled && (
+          <MenuItem
+            onClick={() => {
+              setOpenSendReportModal(true);
+              handleCloseMenu();
+            }}
+          >
+            <Stack spacing={2} direction="row">
+              <EmailTwoToneIcon />
+              <Typography variant="h6">
+                {t('send_work_order_as_pdf')}
+              </Typography>
+            </Stack>
+          </MenuItem>
+        )}
         <MenuItem onClick={onArchive}>
           <Stack spacing={2} direction="row">
             <ArchiveTwoToneIcon />
