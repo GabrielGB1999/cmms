@@ -310,6 +310,10 @@ EOL
 
 # Load environment variables
 load_env_file
+# The db container knows the role it was created with; trust it over .env/defaults
+# (.env is only read from the current directory, so running elsewhere fell back to rootUser).
+POSTGRES_USER=$(docker exec atlas_db printenv POSTGRES_USER 2>/dev/null || echo "$POSTGRES_USER")
+POSTGRES_PWD=$(docker exec atlas_db printenv POSTGRES_PASSWORD 2>/dev/null || echo "$POSTGRES_PWD")
 
 # Initialize flags
 SKIP_DB=false
