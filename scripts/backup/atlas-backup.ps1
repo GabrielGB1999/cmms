@@ -54,6 +54,12 @@ if (Test-Path ".env") {
     }
 }
 
+# The db container knows the role it was created with; trust it over .env/defaults
+$containerUser = docker exec atlas_db printenv POSTGRES_USER 2>$null
+if ($LASTEXITCODE -eq 0 -and $containerUser) { $POSTGRES_USER = $containerUser.Trim() }
+$containerPwd = docker exec atlas_db printenv POSTGRES_PASSWORD 2>$null
+if ($LASTEXITCODE -eq 0 -and $containerPwd) { $POSTGRES_PWD = $containerPwd.Trim() }
+
 # Ensure backup directory exists
 if (-not (Test-Path $BACKUP_DIR)) {
     New-Item -ItemType Directory -Path $BACKUP_DIR -Force | Out-Null
