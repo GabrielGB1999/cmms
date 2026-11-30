@@ -2,18 +2,24 @@ package com.grash.service;
 
 import com.grash.advancedsearch.SearchCriteria;
 import com.grash.advancedsearch.SpecificationBuilder;
+import com.grash.dto.RequestApproveDTO;
 import com.grash.dto.RequestPatchDTO;
 import com.grash.dto.RequestShowDTO;
 import com.grash.dto.license.LicenseEntitlement;
 import com.grash.exception.CustomException;
+import com.grash.factory.MailServiceFactory;
 import com.grash.mapper.RequestMapper;
 import com.grash.model.*;
+import com.grash.model.enums.NotificationType;
 import com.grash.model.enums.Priority;
+import com.grash.model.enums.RoleCode;
 import com.grash.model.enums.RoleType;
 import com.grash.repository.RequestRepository;
 import com.grash.utils.Helper;
 import com.grash.utils.Sanitizer;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.MessageSource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -42,6 +48,12 @@ public class RequestService {
     private final EntityManager em;
     private final CustomSequenceService customSequenceService;
     private final LicenseService licenseService;
+    private final NotificationService notificationService;
+    private final MessageSource messageSource;
+    private final MailServiceFactory mailServiceFactory;
+
+    @Value("${frontend.url}")
+    private String frontendUrl;
 
     @Transactional
     public Request create(Request request, Company company) {
@@ -94,6 +106,44 @@ public class RequestService {
         requestRepository.save(request);
 
         return savedWorkOrder;
+    }
+
+    /**
+     * Turns a pending request into a work order and notifies the requester and limited admins. Callers check
+     * permissions and run the REQUEST_APPROVED workflows; this deliberately does neither, so a workflow's
+     * APPROVE action can call it without re-triggering workflows.
+     */
+    public WorkOrder approve(Request request, RequestApproveDTO requestApproveDTO, OwnUser approver) {
+        WorkOrder createdWorkOrder = createWorkOrderFromRequest(request, approver);
+        if (request.getAsset() != null && requestApproveDTO.getAssetStatus() != null) {
+            request.getAsset().setStatus(requestApproveDTO.getAssetStatus());
+            assetService.save(request.getAsset());
+        }
+        OwnUser requester = userService.findById(request.getCreatedBy()).get();
+        String title = messageSource.getMessage("request_approved", null, Helper.getLocale(approver));
+        String message = messageSource.getMessage("request_approved_description",
+                new Object[]{request.getTitle()}, Helper.getLocale(approver));
+        notificationService.createMultiple(Collections.singletonList(new Notification(message, requester,
+                NotificationType.WORK_ORDER, createdWorkOrder.getId())), true, title);
+
+        String message2 = messageSource.getMessage("request_approved_description_limited_admin",
+                new Object[]{approver.getFullName(), request.getTitle()}, Helper.getLocale(approver));
+        notificationService.createMultiple(userService.findByCompany(approver.getCompany().getId()).stream().filter(user1 -> user1.getRole().getCode().equals(RoleCode.LIMITED_ADMIN) && !user1.getId().equals(approver.getId())).map(user1 -> new Notification(message2, user1,
+                NotificationType.WORK_ORDER, createdWorkOrder.getId())).collect(Collectors.toList()), true, title);
+
+        Map<String, Object> mailVariables = new HashMap<String, Object>() {{
+            put("workOrderLink", frontendUrl + "/app/work-orders/" + createdWorkOrder.getId());
+            put("workOrderTitle", createdWorkOrder.getTitle());
+        }};
+        List<OwnUser> usersToMail =
+                userService.findByCompany(approver.getCompany().getId()).stream().filter(user1 -> user1.getRole().getCode().equals(RoleCode.LIMITED_ADMIN))
+                        .filter(user1 -> user1.isEnabled() && user1.getUserSettings().isEmailNotified()).collect(Collectors.toList());
+        usersToMail.add(requester);
+        mailServiceFactory.getMailService().sendMessageUsingThymeleafTemplate(usersToMail.stream().map(OwnUser::getEmail)
+                        .toArray(String[]::new), title, mailVariables, "approved-request.html",
+                Helper.getLocale(approver),
+                null);
+        return createdWorkOrder;
     }
 
     public Request save(Request request) {

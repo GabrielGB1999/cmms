@@ -47,6 +47,7 @@ public class RequestController {
     private final NotificationService notificationService;
     private final MessageSource messageSource;
     private final WorkflowService workflowService;
+    private final LocationFilterService locationFilterService;
     private final MailServiceFactory mailServiceFactory;
     private final AssetService assetService;
 
@@ -67,6 +68,7 @@ public class RequestController {
                 }
             } else throw new CustomException("Access Denied", HttpStatus.FORBIDDEN);
         }
+        locationFilterService.expandLocationFilters(searchCriteria, user.getCompany().getId());
         return ResponseEntity.ok(requestService.findBySearchCriteria(searchCriteria));
     }
 
@@ -166,39 +168,10 @@ public class RequestController {
                     workflowService.findByMainConditionAndCompany(WFMainCondition.REQUEST_APPROVED,
                             user.getCompany().getId());
             workflows.forEach(workflow -> workflowService.runRequest(workflow, savedRequest));
-
-            WorkOrderShowDTO result =
-                    workOrderMapper.toShowDto(requestService.createWorkOrderFromRequest(savedRequest, user));
-            if (savedRequest.getAsset() != null && requestApproveDTO.getAssetStatus() != null) {
-                savedRequest.getAsset().setStatus(requestApproveDTO.getAssetStatus());
-                assetService.save(savedRequest.getAsset());
-            }
-            OwnUser requester = userService.findById(savedRequest.getCreatedBy()).get();
-            String title = messageSource.getMessage("request_approved", null, Helper.getLocale(user));
-            String message = messageSource.getMessage("request_approved_description",
-                    new Object[]{savedRequest.getTitle()}, Helper.getLocale(user));
-            notificationService.createMultiple(Collections.singletonList(new Notification(message, requester,
-                    NotificationType.WORK_ORDER, result.getId())), true, title);
-
-            String message2 = messageSource.getMessage("request_approved_description_limited_admin",
-                    new Object[]{user.getFullName(), savedRequest.getTitle()}, Helper.getLocale(user));
-            notificationService.createMultiple(userService.findByCompany(user.getCompany().getId()).stream().filter(user1 -> user1.getRole().getCode().equals(RoleCode.LIMITED_ADMIN) && !user1.getId().equals(user.getId())).map(user1 -> new Notification(message2, user1,
-                    NotificationType.WORK_ORDER, result.getId())).collect(Collectors.toList()), true, title);
-
-            Map<String, Object> mailVariables = new HashMap<String, Object>() {{
-                put("workOrderLink", frontendUrl + "/app/work-orders/" + result.getId());
-                put("workOrderTitle", result.getTitle());
-            }};
-            List<OwnUser> usersToMail =
-                    userService.findByCompany(user.getCompany().getId()).stream().filter(user1 -> user1.getRole().getCode().equals(RoleCode.LIMITED_ADMIN))
-                            .filter(user1 -> user1.isEnabled() && user1.getUserSettings().isEmailNotified()).collect(Collectors.toList());
-            usersToMail.add(requester);
-            mailServiceFactory.getMailService().sendMessageUsingThymeleafTemplate(usersToMail.stream().map(OwnUser::getEmail)
-                            .toArray(String[]::new), title, mailVariables, "approved-request.html",
-                    Helper.getLocale(user),
-                    null);
-
-            return result;
+            // a REQUEST_APPROVED workflow with an APPROVE action has already created the work order
+            WorkOrder workOrder = savedRequest.getWorkOrder() != null ? savedRequest.getWorkOrder()
+                    : requestService.approve(savedRequest, requestApproveDTO, user);
+            return workOrderMapper.toShowDto(workOrder);
         } else throw new CustomException("Request not found", HttpStatus.NOT_FOUND);
     }
 
