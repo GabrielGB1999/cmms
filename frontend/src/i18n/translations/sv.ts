@@ -1749,7 +1749,11 @@ const locale = {
   'free_cmms.features.join_thousands':
     'Gå med i tusentals underhållsproffs som använder världens mest intuitiva gratis CMMS.',
   'free_cmms.features.get_started_no_card':
-    'Kom igång gratis - Inget kreditkort krävs'
+    'Kom igång gratis - Inget kreditkort krävs',
+  edit_reading: 'Redigera mätning',
+  are_you_sure_delete_reading: 'Är du säker på att du vill ta bort denna mätning?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period'
 };
 
 export default locale;

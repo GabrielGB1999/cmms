@@ -1774,6 +1774,10 @@ const locale = {
   'free_cmms.features.join_thousands':
     'Sluit u aan bij duizenden onderhoudsprofessionals die het meest intuïtieve gratis CMMS ter wereld gebruiken.',
   'free_cmms.features.get_started_no_card':
-    'Start gratis - Geen creditcard nodig'
+    'Start gratis - Geen creditcard nodig',
+  edit_reading: 'Meting bewerken',
+  are_you_sure_delete_reading: 'Weet u zeker dat u deze meting wilt verwijderen?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period'
 };
 export default locale;

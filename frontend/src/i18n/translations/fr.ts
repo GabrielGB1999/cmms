@@ -1868,7 +1868,11 @@ const frJSON = {
   'free_cmms.features.join_thousands':
     'Rejoignez des milliers de professionnels de la maintenance utilisant la GMAO gratuite la plus intuitive au monde.',
   'free_cmms.features.get_started_no_card':
-    'Commencez gratuitement - Aucune carte de crédit requise'
+    'Commencez gratuitement - Aucune carte de crédit requise',
+  edit_reading: 'Modifier la lecture',
+  are_you_sure_delete_reading: 'Êtes-vous sûr de vouloir supprimer cette lecture ?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period'
 };
 
 export default frJSON;

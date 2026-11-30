@@ -1842,7 +1842,11 @@ const ruJSON = {
   'free_cmms.features.join_thousands':
     'Присоединяйтесь к тысячам специалистов по техническому обслуживанию, использующим самую интуитивно понятную бесплатную CMMS в мире.',
   'free_cmms.features.get_started_no_card':
-    'Начать бесплатно - Кредитная карта не требуется'
+    'Начать бесплатно - Кредитная карта не требуется',
+  edit_reading: 'Редактировать показание',
+  are_you_sure_delete_reading: 'Вы уверены, что хотите удалить это показание?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period'
 };
 
 export default ruJSON;

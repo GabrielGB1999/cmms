@@ -1808,7 +1808,11 @@ const ptBRJSON = {
   'free_cmms.features.join_thousands':
     'Junte-se a milhares de profissionais de manutenção que usam o CMMS gratuito mais intuitivo do mundo.',
   'free_cmms.features.get_started_no_card':
-    'Comece de graça - Sem necessidade de cartão de crédito'
+    'Comece de graça - Sem necessidade de cartão de crédito',
+  edit_reading: 'Editar leitura',
+  are_you_sure_delete_reading: 'Tem certeza de que deseja excluir esta leitura?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period'
 };
 
 export default ptBRJSON;

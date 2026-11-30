@@ -1669,7 +1669,11 @@ const locale = {
   'free_cmms.features.join_thousands':
     'انضم إلى آلاف متخصصي الصيانة الذين يستخدمون برنامج CMMS المجاني الأكثر سهولة في العالم.',
   'free_cmms.features.get_started_no_card':
-    'ابدأ مجاناً - لا حاجة لبطاقة ائتمان'
+    'ابدأ مجاناً - لا حاجة لبطاقة ائتمان',
+  edit_reading: 'تعديل القراءة',
+  are_you_sure_delete_reading: 'هل أنت متأكد أنك تريد حذف هذه القراءة؟',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period'
 };
 
 export default locale;

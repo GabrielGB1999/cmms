@@ -67,6 +67,8 @@ export interface IField {
   loading?: boolean;
   excluded?: number;
   relatedFields?: { field: string; value?: any; hide?: boolean }[];
+  // number inputs: 'any' accepts decimals (the browser default step is 1)
+  step?: string;
 }
 
 export interface IHash<E> {

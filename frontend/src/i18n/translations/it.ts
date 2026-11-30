@@ -1782,7 +1782,11 @@ const locale = {
   'free_cmms.features.join_thousands':
     'Unisciti a migliaia di professionisti della manutenzione che utilizzano il CMMS gratuito più intuitivo al mondo.',
   'free_cmms.features.get_started_no_card':
-    'Inizia gratis - Nessuna carta di credito richiesta'
+    'Inizia gratis - Nessuna carta di credito richiesta',
+  edit_reading: 'Modifica lettura',
+  are_you_sure_delete_reading: 'Sei sicuro di voler eliminare questa lettura?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period'
 };
 
 export default locale;

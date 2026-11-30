@@ -1761,7 +1761,11 @@ const locale = {
     "Join thousands of maintenance professionals using the world's most intuitive free CMMS.",
   'free_cmms.features.get_started_no_card':
     'Get started for free - No credit card required',
-  skip_to_content: 'Skip to content'
+  skip_to_content: 'Skip to content',
+  edit_reading: 'Edit reading',
+  are_you_sure_delete_reading: 'Are you sure you want to delete this reading?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period'
 };
 
 export default locale;
