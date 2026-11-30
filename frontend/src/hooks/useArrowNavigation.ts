@@ -5,8 +5,11 @@ type Box = Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom'>;
 
 // Grid cells/headers and menu items sit outside the Tab order (tabindex -1)
 // but are how you enter a data grid or a menu with the arrows.
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), .MuiDataGrid-cell, .MuiDataGrid-columnHeader, [role=menuitem]:not([aria-disabled=true])';
+const GRID_CELLS =
+  '.MuiDataGrid-cell, .MuiDataGrid-columnHeader, .CustomDatagrid2-cell, .CustomDatagrid2-columnHeader';
+// The scrolling body of a data grid (MUI X DataGrid, or CustomDatagrid2)
+const GRID_BODY = '.MuiDataGrid-main, .CustomDatagrid2-main';
+const FOCUSABLE = `a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), ${GRID_CELLS}, [role=menuitem]:not([aria-disabled=true])`;
 
 // Native controls that use the arrow keys without calling preventDefault.
 // MUI widgets (tabs, menus, selects, autocomplete) call it, so the
@@ -56,6 +59,34 @@ export const pickNext = (from: Box, boxes: Box[], key: ArrowKey): number => {
   return best;
 };
 
+// Where a key moves focus inside a grid of `rows` x `cols` cells (the header
+// row is row 0), or null at the grid's edge so focus can carry on out of it.
+export const gridStep = (
+  row: number,
+  col: number,
+  key: string,
+  rows: number,
+  cols: number
+): [number, number] | null => {
+  const to: [number, number] | null =
+    key === 'ArrowUp'
+      ? [row - 1, col]
+      : key === 'ArrowDown'
+      ? [row + 1, col]
+      : key === 'ArrowLeft'
+      ? [row, col - 1]
+      : key === 'ArrowRight'
+      ? [row, col + 1]
+      : key === 'Home'
+      ? [row, 0]
+      : key === 'End'
+      ? [row, cols - 1]
+      : null;
+  if (!to || to[0] < 0 || to[0] >= rows || to[1] < 0 || to[1] >= cols)
+    return null;
+  return to[0] === row && to[1] === col ? null : to; // Home/End already there
+};
+
 const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 const isPlainArrow = (event: KeyboardEvent) =>
   ARROWS.includes(event.key) &&
@@ -67,9 +98,7 @@ const isPlainArrow = (event: KeyboardEvent) =>
 // Grid cells and headers count only while shown: columns scrolled out of a
 // wide grid still have a box, off to the side, that would pull focus there.
 const visibleInGrid = (el: HTMLElement) => {
-  const body = el.matches('.MuiDataGrid-cell, .MuiDataGrid-columnHeader')
-    ? el.closest('.MuiDataGrid-main')
-    : null;
+  const body = el.matches(GRID_CELLS) ? el.closest(GRID_BODY) : null;
   if (!body) return true;
   const r = el.getBoundingClientRect();
   const b = body.getBoundingClientRect();
@@ -214,7 +243,7 @@ export default function useArrowNavigation() {
 
       // A data grid moves between its cells itself; when an arrow didn't move
       // focus, the grid is at its edge, so carry on out of it.
-      const gridBody = active?.closest('.MuiDataGrid-main');
+      const gridBody = active?.closest(GRID_BODY);
       if (gridBody) {
         if (active === focusAtKeyDown && moveFocus(active, key, gridBody))
           event.preventDefault();

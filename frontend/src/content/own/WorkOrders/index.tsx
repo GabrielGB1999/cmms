@@ -34,15 +34,11 @@ import {
   useState
 } from 'react';
 import { TitleContext } from '../../../contexts/TitleContext';
-import { GridEnrichedColDef } from '@mui/x-data-grid/models/colDef/gridColDef';
-import CustomDataGrid, {
-  CustomDatagridColumn
-} from '../components/CustomDatagrid';
-import {
-  GridRenderCellParams,
-  GridToolbar,
-  GridValueGetterParams
-} from '@mui/x-data-grid';
+import CustomDatagrid2, {
+  CustomDatagridColumn2
+} from '../components/CustomDatagrid2';
+import { createColumnHelper } from '@tanstack/react-table';
+import useTableState from '../../../hooks/useTableState';
 import AddTwoToneIcon from '@mui/icons-material/AddTwoTone';
 import Form from '../components/form';
 import UserAvatars from '../components/UserAvatars';
@@ -71,7 +67,6 @@ import { getWOBaseValues } from '../../../utils/woBase';
 import { PermissionEntity } from '../../../models/owns/role';
 import PermissionErrorMessage from '../components/PermissionErrorMessage';
 import ConfirmDialog from '../components/ConfirmDialog';
-import NoRowsMessageWrapper from '../components/NoRowsMessageWrapper';
 import {
   fireGa4Event,
   getImageAndFiles,
@@ -84,8 +79,7 @@ import File from '../../../models/owns/file';
 import { dayDiff } from '../../../utils/dates';
 import {
   FilterField,
-  SearchCriteria,
-  SortDirection
+  SearchCriteria
 } from '../../../models/owns/page';
 import WorkOrderCalendar from './Calendar';
 import {
@@ -108,8 +102,6 @@ import {
   detailDrawerWidth,
   filterDrawerWidth
 } from 'src/utils/responsiveDrawerWidth';
-import { useGridApiRef } from '@mui/x-data-grid-pro';
-import useGridStatePersist from '../../../hooks/useGridStatePersist';
 import Request from '../../../models/owns/request';
 import { getErrorMessage } from '../../../utils/api';
 import SplitButton from '../components/SplitButton';
@@ -159,7 +151,6 @@ function WorkOrders() {
   const { setTitle } = useContext(TitleContext);
   const { workOrderId } = useParams();
   const { showSnackBar } = useContext(CustomSnackBarContext);
-  const [columnOrder, setColumnOrder] = useState([]);
 
   const [currentWorkOrder, setCurrentWorkOrder] = useState<WorkOrder>();
   const [openDelete, setOpenDelete] = useState<boolean>(false);
@@ -341,12 +332,6 @@ function WorkOrders() {
   const onDeleteFailure = (err) =>
     showSnackBar(t('wo_delete_failure'), 'error');
 
-  const onPageSizeChange = (size: number) => {
-    setCriteria({ ...criteria, pageSize: size });
-  };
-  const onPageChange = (number: number) => {
-    setCriteria({ ...criteria, pageNum: number });
-  };
   const onQueryChange = (event) => {
     onSearchQueryChange<WorkOrder>(event, criteria, setCriteria, [
       'title',
@@ -359,173 +344,7 @@ function WorkOrders() {
     dispatch(getWorkOrders(criteria));
   }, [criteria]);
 
-  const columns: CustomDatagridColumn[] = [
-    {
-      field: 'customId',
-      headerName: t('id'),
-      description: t('id')
-    },
-    {
-      field: 'status',
-      headerName: t('status'),
-      description: t('status'),
-      width: 150,
-      renderCell: (params: GridRenderCellParams<string>) => (
-        <Box display="flex" flexDirection="row" justifyContent="center">
-          <CircleTwoToneIcon
-            fontSize="small"
-            color={
-              params.value === 'IN_PROGRESS'
-                ? 'success'
-                : params.value === 'ON_HOLD'
-                ? 'warning'
-                : params.value === 'COMPLETE'
-                ? 'info'
-                : 'secondary'
-            }
-          />
-          <Typography sx={{ ml: 1 }}>{t(params.value)}</Typography>
-        </Box>
-      )
-    },
-    {
-      field: 'title',
-      headerName: t('title'),
-      description: t('title'),
-      width: 150,
-      renderCell: (params: GridRenderCellParams<string>) => (
-        <Box sx={{ fontWeight: 'bold' }}>{params.value}</Box>
-      )
-    },
-
-    {
-      field: 'priority',
-      headerName: t('priority'),
-      description: t('priority'),
-      width: 150,
-      renderCell: (params: GridRenderCellParams<string>) => (
-        <PriorityWrapper priority={params.value} />
-      )
-    },
-    {
-      field: 'description',
-      headerName: t('description'),
-      description: t('description'),
-      width: 300
-    },
-    {
-      field: 'primaryUser',
-      headerName: t('worker'),
-      description: t('worker'),
-      width: 170,
-      renderCell: (params: GridRenderCellParams<UserMiniDTO>) =>
-        params.value ? <UserAvatars users={[params.value]} /> : null
-    },
-    {
-      field: 'assignedTo',
-      headerName: t('assigned_to'),
-      description: t('assigned_to'),
-      width: 170,
-      renderCell: (params: GridRenderCellParams<UserMiniDTO[]>) => (
-        <UserAvatars users={params.value} />
-      )
-    },
-    {
-      field: 'location',
-      headerName: t('location_name'),
-      description: t('location_name'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<LocationMiniDTO>) =>
-        params.value?.name,
-      uiConfigKey: 'locations'
-    },
-    {
-      field: 'locationAddress',
-      headerName: t('location_address'),
-      description: t('location_address'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<null, WorkOrder>) =>
-        params.row.location?.address,
-      uiConfigKey: 'locations'
-    },
-    {
-      field: 'category',
-      headerName: t('category'),
-      description: t('category'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<Category>) =>
-        params.value?.name
-    },
-    {
-      field: 'asset',
-      headerName: t('asset_name'),
-      description: t('asset_name'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<AssetMiniDTO>) =>
-        params.value?.name
-    },
-    {
-      field: 'dueDate',
-      headerName: t('due_date'),
-      description: t('due_date'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<null, WorkOrder>) =>
-        getFormattedDate(params.value)
-    },
-    {
-      field: 'daysSinceCreated',
-      headerName: t('days_since_creation'),
-      description: t('days_since_creation'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<null, WorkOrder>) =>
-        dayDiff(new Date(), new Date(params.row.createdAt))
-    },
-    {
-      field: 'files',
-      headerName: t('files'),
-      description: t('files'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<File[]>) =>
-        params.value.length
-    },
-    {
-      field: 'requestedBy',
-      headerName: t('requested_by'),
-      description: t('requested_by'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<null, WorkOrder>) =>
-        getUserNameById(params.row.parentRequest?.createdBy)
-    },
-    {
-      field: 'completedOn',
-      headerName: t('completed_on'),
-      description: t('completed_on'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<string>) =>
-        getFormattedDate(params.value)
-    },
-    {
-      field: 'updatedAt',
-      headerName: t('updated_at'),
-      description: t('updated_at'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<string>) =>
-        getFormattedDate(params.value)
-    },
-    {
-      field: 'createdAt',
-      headerName: t('created_at'),
-      description: t('created_at'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<string>) =>
-        getFormattedDate(params.value)
-    }
-  ];
-  // dataGrid state
-  const apiRef = useGridApiRef();
-  useGridStatePersist(apiRef, columns, 'workOrder');
-
-  // Mapping for column fields to API field names for sorting
+  // Mapping for column ids to API field names for sorting
   const fieldMapping: Record<string, string> = {
     customId: 'customId',
     status: 'status',
@@ -544,6 +363,121 @@ function WorkOrders() {
     createdAt: 'createdAt',
     dueDate: 'dueDate'
   };
+  const tableState = useTableState({
+    prefix: 'workOrder',
+    initialSorting: [{ id: 'updatedAt', desc: true }],
+    initialPagination: {
+      pageIndex: initialCriteria.pageNum,
+      pageSize: initialCriteria.pageSize
+    },
+    setCriteria,
+    fieldMapping
+  });
+  const columnHelper = createColumnHelper<WorkOrder>();
+  const columns: CustomDatagridColumn2<WorkOrder>[] = [
+    columnHelper.accessor('customId', { header: t('id'), size: 120 }),
+    columnHelper.accessor('status', {
+      header: t('status'),
+      size: 150,
+      cell: (info) => (
+        <Box display="flex" flexDirection="row">
+          <CircleTwoToneIcon
+            fontSize="small"
+            color={
+              info.getValue() === 'IN_PROGRESS'
+                ? 'success'
+                : info.getValue() === 'ON_HOLD'
+                ? 'warning'
+                : info.getValue() === 'COMPLETE'
+                ? 'info'
+                : 'secondary'
+            }
+          />
+          <Typography sx={{ ml: 1 }}>{t(info.getValue())}</Typography>
+        </Box>
+      )
+    }),
+    columnHelper.accessor('title', {
+      header: t('title'),
+      size: 150,
+      cell: (info) => <Box sx={{ fontWeight: 'bold' }}>{info.getValue()}</Box>
+    }),
+    columnHelper.accessor('priority', {
+      header: t('priority'),
+      size: 150,
+      cell: (info) => <PriorityWrapper priority={info.getValue()} />
+    }),
+    columnHelper.accessor('description', {
+      header: t('description'),
+      size: 300
+    }),
+    columnHelper.accessor('primaryUser', {
+      header: t('worker'),
+      size: 170,
+      cell: (info) =>
+        info.getValue() ? <UserAvatars users={[info.getValue()]} /> : null
+    }),
+    columnHelper.accessor('assignedTo', {
+      header: t('assigned_to'),
+      size: 170,
+      cell: (info) => <UserAvatars users={info.getValue() ?? []} />
+    }),
+    columnHelper.accessor((row) => row.location?.name, {
+      id: 'location',
+      header: t('location_name'),
+      size: 150,
+      meta: { uiConfigKey: 'locations' }
+    }),
+    columnHelper.accessor((row) => row.location?.address, {
+      id: 'locationAddress',
+      header: t('location_address'),
+      size: 150,
+      meta: { uiConfigKey: 'locations' }
+    }),
+    columnHelper.accessor((row) => row.category?.name, {
+      id: 'category',
+      header: t('category'),
+      size: 150
+    }),
+    columnHelper.accessor((row) => row.asset?.name, {
+      id: 'asset',
+      header: t('asset_name'),
+      size: 150
+    }),
+    columnHelper.accessor((row) => getFormattedDate(row.dueDate), {
+      id: 'dueDate',
+      header: t('due_date'),
+      size: 150
+    }),
+    columnHelper.accessor(
+      (row) => dayDiff(new Date(), new Date(row.createdAt)),
+      { id: 'daysSinceCreated', header: t('days_since_creation'), size: 150 }
+    ),
+    columnHelper.accessor((row) => row.files?.length ?? 0, {
+      id: 'files',
+      header: t('files'),
+      size: 150
+    }),
+    columnHelper.accessor(
+      (row) => getUserNameById(row.parentRequest?.createdBy),
+      { id: 'requestedBy', header: t('requested_by'), size: 150 }
+    ),
+    columnHelper.accessor((row) => getFormattedDate(row.completedOn), {
+      id: 'completedOn',
+      header: t('completed_on'),
+      size: 150
+    }),
+    columnHelper.accessor((row) => getFormattedDate(row.updatedAt), {
+      id: 'updatedAt',
+      header: t('updated_at'),
+      size: 150
+    }),
+    columnHelper.accessor((row) => getFormattedDate(row.createdAt), {
+      id: 'createdAt',
+      header: t('created_at'),
+      size: 150
+    })
+  ];
 
   const defaultFields: Array<IField> = getWorkOrderFields(t);
   const defaultShape: { [key: string]: any } = getWorkOrderShape(t);
@@ -851,58 +785,16 @@ function WorkOrders() {
           <Divider sx={{ mt: 1 }} />
           <Box sx={{ width: '95%' }}>
             {currentTab === 'list' ? (
-              <CustomDataGrid
-                apiRef={apiRef}
-                pageSize={criteria.pageSize}
-                page={criteria.pageNum}
+              <CustomDatagrid2
                 columns={columns}
-                rows={workOrders.content}
-                rowCount={workOrders.totalElements}
+                data={workOrders.content}
+                tableState={tableState}
+                totalRows={workOrders.totalElements}
                 loading={loadingGet}
-                pagination
-                disableColumnFilter
-                paginationMode="server"
-                sortingMode="server"
-                initialState={{
-                  columns: {
-                    columnVisibilityModel: {}
-                  }
-                }}
-                onSortModelChange={(model) => {
-                  if (model.length === 0) {
-                    setCriteria({
-                      ...criteria,
-                      sortField: undefined,
-                      direction: undefined
-                    });
-                    return;
-                  }
-
-                  const field = model[0].field;
-                  const mappedField = fieldMapping[field];
-
-                  // Only proceed if we have a mapping for this field
-                  if (!mappedField) return;
-
-                  setCriteria({
-                    ...criteria,
-                    sortField: mappedField,
-                    direction: (model[0].sort?.toUpperCase() ||
-                      'ASC') as SortDirection
-                  });
-                }}
-                onPageSizeChange={onPageSizeChange}
-                onPageChange={onPageChange}
-                rowsPerPageOptions={[10, 20, 50]}
-                components={{
-                  NoRowsOverlay: () => (
-                    <NoRowsMessageWrapper
-                      message={t('noRows.wo.message')}
-                      action={t('noRows.wo.action')}
-                    />
-                  )
-                }}
-                onRowClick={(params) => handleOpenDetails(Number(params.id))}
+                pageSizeOptions={[10, 20, 50]}
+                noRowsMessage={t('noRows.wo.message')}
+                noRowsAction={t('noRows.wo.action')}
+                onRowClick={(row) => handleOpenDetails(row.id)}
               />
             ) : (
               <WorkOrderCalendar
