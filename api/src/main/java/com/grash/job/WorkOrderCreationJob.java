@@ -39,13 +39,34 @@ public class WorkOrderCreationJob extends QuartzJobBean {
 
         // We fetch fresh data from DB to ensure validity
         Schedule schedule = scheduleRepository.findById(scheduleId).orElse(null);
-        if (schedule == null || schedule.isDisabled()) {
+        if (schedule == null) {
+            log.warn("Skipping work order creation, schedule {} no longer exists.", scheduleId);
             return;
         }
-        if (!scheduleService.checkIfWeeklyShouldRun(schedule, 0)) return;
-        
-        PreventiveMaintenance preventiveMaintenance = schedule.getPreventiveMaintenance();
+        if (schedule.isDisabled()) {
+            log.info("Skipping work order creation, schedule {} is disabled.", scheduleId);
+            return;
+        }
+        if (!scheduleService.checkIfWeeklyShouldRun(schedule, 0)) {
+            log.info("Skipping work order creation, schedule {} is not on a valid week interval.", scheduleId);
+            return;
+        }
 
+        PreventiveMaintenance preventiveMaintenance = schedule.getPreventiveMaintenance();
+        Long pmId = preventiveMaintenance.getId();
+        try {
+            WorkOrder savedWorkOrder = createWorkOrder(schedule, preventiveMaintenance);
+            log.info("Work order {} generated for preventive maintenance {} (schedule {}).",
+                    savedWorkOrder.getCustomId(), pmId, scheduleId);
+        } catch (RuntimeException e) {
+            // Rethrown so the transaction rolls back; Quartz keeps the trigger for the next firing.
+            log.error("Failed to generate a work order for preventive maintenance " + pmId
+                    + " (schedule " + scheduleId + "), the transaction was rolled back.", e);
+            throw e;
+        }
+    }
+
+    private WorkOrder createWorkOrder(Schedule schedule, PreventiveMaintenance preventiveMaintenance) {
         WorkOrder workOrder = workOrderService.getWorkOrderFromWorkOrderBase(preventiveMaintenance);
         Collection<Task> tasks = taskService.findByPreventiveMaintenance(preventiveMaintenance.getId());
         workOrder.setParentPreventiveMaintenance(preventiveMaintenance);
@@ -61,7 +82,6 @@ public class WorkOrderCreationJob extends QuartzJobBean {
             copiedTask.setCompany(preventiveMaintenance.getCompany());
             taskService.create(copiedTask);
         });
-
-//        log.info("Generated Work Order for Schedule ID: {}", scheduleId);
+        return savedWorkOrder;
     }
 }

@@ -211,7 +211,8 @@ public class ScheduleService {
 
             } catch (SchedulerException e) {
                 log.error("Error scheduling quartz job for schedule " + schedule.getId(), e);
-                // Depending on your error handling policy, you might want to throw a RuntimeException here
+                throw new CustomException("Error scheduling quartz job for schedule " + schedule.getId(),
+                        HttpStatus.INTERNAL_SERVER_ERROR);
             }
         }
     }
@@ -361,6 +362,8 @@ public class ScheduleService {
         // 2. Schedule a "One-Shot" Job for that date
         try {
             JobKey jobKey = new JobKey("wo-job-chained-" + schedule.getId() + "-" + nextRunDate.getTime(), "wo-group");
+            // Already chained for this date (e.g. re-scheduled at startup): don't fail on the duplicate key.
+            if (scheduler.checkExists(jobKey)) return;
 
             JobDetail woJob = JobBuilder.newJob(WorkOrderCreationJob.class)
                     .withIdentity(jobKey)
