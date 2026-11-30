@@ -733,7 +733,14 @@ function CustomDatagrid2<TData extends RowData>({
           rowsPerPageOptions={pageSizeOptions}
           showFirstButton
           showLastButton
-          sx={{ borderTop: `1px solid ${theme.palette.divider}` }}
+          sx={{
+            borderTop: `1px solid ${theme.palette.divider}`,
+            // phones: the page buttons go on a second line instead of past the edge
+            '& .MuiTablePagination-toolbar': {
+              flexWrap: 'wrap',
+              justifyContent: 'flex-end'
+            }
+          }}
         />
       )}
     </Paper>
