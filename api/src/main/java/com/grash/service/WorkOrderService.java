@@ -3,6 +3,9 @@ package com.grash.service;
 import com.grash.advancedsearch.FilterField;
 import com.grash.advancedsearch.SearchCriteria;
 import com.grash.advancedsearch.SpecificationBuilder;
+import com.grash.dto.CalendarEvent;
+import com.grash.dto.DateRange;
+import com.grash.dto.WorkOrderBaseMiniDTO;
 import com.grash.dto.workOrder.WorkOrderPatchDTO;
 import com.grash.dto.imports.WorkOrderImportDTO;
 import com.grash.dto.license.LicenseEntitlement;
@@ -30,6 +33,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.util.Pair;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -339,8 +343,30 @@ public class WorkOrderService {
         }
     }
 
-    public Collection<WorkOrder> findByDueDateBetweenAndCompany(Date date1, Date date2, Long id) {
-        return workOrderRepository.findByDueDateBetweenAndCompany_Id(date1, date2, id);
+    /**
+     * Work orders shown on the calendar: estimated start in range, or no estimated start and due date in range,
+     * narrowed by the same filter fields (and visibility rules) as the list search.
+     */
+    public List<WorkOrder> findCalendarWorkOrders(OwnUser user, DateRange dateRange) {
+        SearchCriteria searchCriteria = new SearchCriteria();
+        if (dateRange.getFilterFields() != null) searchCriteria.getFilterFields().addAll(dateRange.getFilterFields());
+        SpecificationBuilder<WorkOrder> builder = new SpecificationBuilder<>();
+        getSearchCriteria(user, searchCriteria).getFilterFields().forEach(builder::with);
+        Date start = dateRange.getStart();
+        Date end = dateRange.getEnd();
+        builder.with((Specification<WorkOrder>) (root, query, cb) -> cb.or(
+                cb.between(root.get("estimatedStartDate"), start, end),
+                cb.and(cb.isNull(root.get("estimatedStartDate")), cb.between(root.get("dueDate"), start, end))));
+        return workOrderRepository.findAll(builder.build());
+    }
+
+    public static CalendarEvent<WorkOrderBaseMiniDTO> toCalendarEvent(WorkOrder workOrder,
+                                                                      WorkOrderBaseMiniDTO miniDTO) {
+        return workOrder.getEstimatedStartDate() != null
+                ? CalendarEvent.startingAt("WORK_ORDER", miniDTO, workOrder.getEstimatedStartDate(),
+                workOrder.getEstimatedDuration())
+                : CalendarEvent.endingAt("WORK_ORDER", miniDTO, workOrder.getDueDate(),
+                workOrder.getEstimatedDuration());
     }
 
     public void importWorkOrder(WorkOrder workOrder, WorkOrderImportDTO dto, Company company) {

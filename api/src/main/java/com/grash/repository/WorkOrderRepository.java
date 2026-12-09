@@ -34,7 +34,6 @@ public interface WorkOrderRepository extends JpaRepository<WorkOrder, Long>, Jpa
 
     Collection<WorkOrder> findByCreatedBy(Long id);
 
-    Collection<WorkOrder> findByDueDateBetweenAndCompany_Id(Date date1, Date date2, Long id);
 
     Optional<WorkOrder> findByIdAndCompany_Id(Long id, Long companyId);
 
