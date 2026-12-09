@@ -1,4 +1,4 @@
-import { Box, Grid, Link, Stack, Typography, useTheme } from '@mui/material';
+import { Box, CircularProgress, Grid, Link, Stack, Typography, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import React, { useContext, useEffect, useState } from 'react';
 import { getWorkOrderUrl } from '../../../utils/urlPaths';
@@ -15,6 +15,7 @@ const RecentWorkOrders = ({ pmId }: { pmId: number }) => {
   const navigate = useNavigate();
   const { getFormattedDate } = useContext(CompanySettingsContext);
   const [workOrders, setWorkOrders] = useState<WorkOrderMini[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
     const fetchRecentWorkOrders = async () => {
@@ -25,13 +26,24 @@ const RecentWorkOrders = ({ pmId }: { pmId: number }) => {
         setWorkOrders(response);
       } catch (error) {
         console.error('Failed to fetch recent work orders:', error);
+      } finally {
+        setLoading(false);
       }
     };
 
     if (pmId) {
+      setLoading(true);
       fetchRecentWorkOrders();
     }
   }, [pmId]);
+
+  if (loading) {
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" py={4}>
+        <CircularProgress />
+      </Box>
+    );
+  }
 
   return (
     <Grid container mt={2}>

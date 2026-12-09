@@ -1,5 +1,6 @@
 import {
   Box,
+  CircularProgress,
   Divider,
   Grid,
   IconButton,
@@ -55,6 +56,8 @@ export default function PartDetails(props: PartDetailsProps) {
   );
   const dispatch = useDispatch();
   const [currentTab, setCurrentTab] = useState<string>('details');
+  const [loadingAssets, setLoadingAssets] = useState<boolean>(false);
+  const [loadingWorkOrders, setLoadingWorkOrders] = useState<boolean>(false);
   const [isImageViewerOpen, setIsImageViewerOpen] = useState<boolean>(false);
   const theme = useTheme();
   const { assetsByPart } = useSelector((state) => state.assets);
@@ -72,9 +75,13 @@ export default function PartDetails(props: PartDetailsProps) {
   const handleTabsChange = (_event: ChangeEvent<{}>, value: string): void => {
     setCurrentTab(value);
     if (value === 'assets' && !assets.length) {
-      dispatch(getAssetsByPart(part.id));
+      setLoadingAssets(true);
+      dispatch(getAssetsByPart(part.id)).finally(() => setLoadingAssets(false));
     } else if (value === 'workOrders' && !workOrders.length) {
-      dispatch(getWorkOrdersByPart(part.id));
+      setLoadingWorkOrders(true);
+      dispatch(getWorkOrdersByPart(part.id)).finally(() =>
+        setLoadingWorkOrders(false)
+      );
     }
   };
   const BasicField = ({
@@ -318,7 +325,16 @@ export default function PartDetails(props: PartDetailsProps) {
         )}
         {currentTab === 'assets' && (
           <Box>
-            {assets.length ? (
+            {loadingAssets ? (
+              <Box
+                display="flex"
+                justifyContent="center"
+                alignItems="center"
+                py={4}
+              >
+                <CircularProgress />
+              </Box>
+            ) : assets.length ? (
               <List sx={{ width: '100%' }}>
                 {assets.map((asset) => (
                   <ListItemButton
@@ -389,7 +405,16 @@ export default function PartDetails(props: PartDetailsProps) {
         )}
         {currentTab === 'workOrders' && (
           <Box>
-            {workOrders.length ? (
+            {loadingWorkOrders ? (
+              <Box
+                display="flex"
+                justifyContent="center"
+                alignItems="center"
+                py={4}
+              >
+                <CircularProgress />
+              </Box>
+            ) : workOrders.length ? (
               <List sx={{ width: '100%' }}>
                 {workOrders.map((workOrder) => (
                   <ListItemButton
