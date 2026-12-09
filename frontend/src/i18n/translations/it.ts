@@ -1800,6 +1800,10 @@ const locale = {
   send_work_order_as_pdf: 'Invia ordine di lavoro come PDF',
   report_sent_success: 'Report inviato con successo',
   report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Annulla le modifiche',
+  discard_changes_question: 'Annullare le modifiche non salvate?\n Se esci ora, perderai le modifiche non salvate',
+  edit_time: 'Modifica tempo',
+  edit_cost: 'Modifica costo'
 };
 
 export default locale;

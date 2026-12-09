@@ -45,6 +45,7 @@ import {
   AssetRow
 } from '../../../models/owns/asset';
 import Form from '../components/form';
+import useDiscardGuard from '../../../hooks/useDiscardGuard';
 import * as Yup from 'yup';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { formatAssetValues } from '../../../utils/formatters';
@@ -95,6 +96,7 @@ function Assets() {
     hasFeature
   } = useAuth();
   const [openAddModal, setOpenAddModal] = useState<boolean>(false);
+  const addGuard = useDiscardGuard(() => setOpenAddModal(false));
   const dispatch = useDispatch();
   const { assetsHierarchy, loadingGet, loadingHierarchy, assets } = useSelector(
     (state) => state.assets
@@ -589,8 +591,9 @@ function Assets() {
       fullWidth
       maxWidth="md"
       open={openAddModal}
-      onClose={() => setOpenAddModal(false)}
+      onClose={addGuard.requestClose}
     >
+      {addGuard.discardDialog}
       <DialogTitle
         sx={{
           p: 3
@@ -625,6 +628,7 @@ function Assets() {
                 : null
             }}
             onChange={({ field, e }) => {}}
+            onDirtyChange={addGuard.onDirtyChange}
             onSubmit={async (values) => {
               if (assetsHierarchy.length === 0)
                 fireGa4Event('first_asset_creation');

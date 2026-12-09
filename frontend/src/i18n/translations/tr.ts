@@ -1798,6 +1798,10 @@ const trJSON = {
   send_work_order_as_pdf: 'İş Emrini PDF Olarak Gönder',
   report_sent_success: 'Rapor başarıyla gönderildi',
   report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Değişiklikleri İptal Et',
+  discard_changes_question: 'Kaydedilmemiş değişiklikler iptal edilsin mi?\n Şimdi ayrılırsanız, kaydedilmemiş değişiklikleri kaybedersiniz',
+  edit_time: 'Süreyi Düzenle',
+  edit_cost: 'Maliyeti Düzenle'
 };
 
 export default trJSON;

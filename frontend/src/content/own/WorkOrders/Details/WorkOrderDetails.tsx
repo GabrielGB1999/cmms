@@ -62,6 +62,7 @@ import {
   getPartQuantitiesByWorkOrder
 } from '../../../../slices/partQuantity';
 import Labor, { hasRecordedTime } from '../../../../models/owns/labor';
+import AdditionalCost from '../../../../models/owns/additionalCost';
 import {
   controlTimer,
   deleteLabor,
@@ -140,6 +141,8 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
   const [openAddTimeModal, setOpenAddTimeModal] = useState<boolean>(false);
   const [openAddFileModal, setOpenAddFileModal] = useState<boolean>(false);
   const [openAddCostModal, setOpenAddCostModal] = useState<boolean>(false);
+  const [editedLabor, setEditedLabor] = useState<Labor>(null);
+  const [editedCost, setEditedCost] = useState<AdditionalCost>(null);
   const [openLinkModal, setOpenLinkModal] = useState<boolean>(false);
   const [openDiscrepancyModal, setOpenDiscrepancyModal] =
     useState<boolean>(false);
@@ -999,17 +1002,35 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
                               PermissionEntity.WORK_ORDERS,
                               workOrder
                             ) && (
-                              <IconButton
-                                sx={{ ml: 1 }}
-                                onClick={() =>
-                                  dispatch(deleteLabor(workOrder.id, labor.id))
-                                }
-                              >
-                                <DeleteTwoToneIcon
-                                  fontSize="small"
-                                  color="error"
-                                />
-                              </IconButton>
+                              <>
+                                <IconButton
+                                  sx={{ ml: 1 }}
+                                  aria-label={t('edit_time')}
+                                  onClick={() => {
+                                    setEditedLabor(labor);
+                                    setOpenAddTimeModal(true);
+                                  }}
+                                >
+                                  <EditTwoToneIcon
+                                    fontSize="small"
+                                    color="primary"
+                                  />
+                                </IconButton>
+                                <IconButton
+                                  sx={{ ml: 1 }}
+                                  aria-label={t('delete')}
+                                  onClick={() =>
+                                    dispatch(
+                                      deleteLabor(workOrder.id, labor.id)
+                                    )
+                                  }
+                                >
+                                  <DeleteTwoToneIcon
+                                    fontSize="small"
+                                    color="error"
+                                  />
+                                </IconButton>
+                              </>
                             )}
                           </Box>
                         }
@@ -1112,22 +1133,38 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
                                 PermissionEntity.WORK_ORDERS,
                                 workOrder
                               ) && (
-                                <IconButton
-                                  sx={{ ml: 1 }}
-                                  onClick={() =>
-                                    dispatch(
-                                      deleteAdditionalCost(
-                                        workOrder.id,
-                                        additionalCost.id
+                                <>
+                                  <IconButton
+                                    sx={{ ml: 1 }}
+                                    aria-label={t('edit_cost')}
+                                    onClick={() => {
+                                      setEditedCost(additionalCost);
+                                      setOpenAddCostModal(true);
+                                    }}
+                                  >
+                                    <EditTwoToneIcon
+                                      fontSize="small"
+                                      color="primary"
+                                    />
+                                  </IconButton>
+                                  <IconButton
+                                    sx={{ ml: 1 }}
+                                    aria-label={t('delete')}
+                                    onClick={() =>
+                                      dispatch(
+                                        deleteAdditionalCost(
+                                          workOrder.id,
+                                          additionalCost.id
+                                        )
                                       )
-                                    )
-                                  }
-                                >
-                                  <DeleteTwoToneIcon
-                                    fontSize="small"
-                                    color="error"
-                                  />
-                                </IconButton>
+                                    }
+                                  >
+                                    <DeleteTwoToneIcon
+                                      fontSize="small"
+                                      color="error"
+                                    />
+                                  </IconButton>
+                                </>
                               )}
                             </Box>
                           }
@@ -1528,8 +1565,12 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
       </Grid>
       <AddTimeModal
         open={openAddTimeModal}
-        onClose={() => setOpenAddTimeModal(false)}
+        onClose={() => {
+          setOpenAddTimeModal(false);
+          setEditedLabor(null);
+        }}
         workOrderId={workOrder.id}
+        labor={editedLabor}
       />
       <AddFileModal
         open={openAddFileModal}
@@ -1538,8 +1579,12 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
       />
       <AddCostModal
         open={openAddCostModal}
-        onClose={() => setOpenAddCostModal(false)}
+        onClose={() => {
+          setOpenAddCostModal(false);
+          setEditedCost(null);
+        }}
         workOrderId={workOrder.id}
+        additionalCost={editedCost}
       />
       <LinkModal
         open={openLinkModal}

@@ -67,6 +67,7 @@ import { getWOBaseValues } from '../../../utils/woBase';
 import { PermissionEntity } from '../../../models/owns/role';
 import PermissionErrorMessage from '../components/PermissionErrorMessage';
 import ConfirmDialog from '../components/ConfirmDialog';
+import useDiscardGuard from '../../../hooks/useDiscardGuard';
 import {
   fireGa4Event,
   getImageAndFiles,
@@ -146,6 +147,8 @@ function WorkOrders() {
   };
   const [openAddModal, setOpenAddModal] = useState<boolean>(false);
   const [openUpdateModal, setOpenUpdateModal] = useState<boolean>(false);
+  const addGuard = useDiscardGuard(() => setOpenAddModal(false));
+  const updateGuard = useDiscardGuard(() => setOpenUpdateModal(false));
   const [openDrawer, setOpenDrawer] = useState<boolean>(false);
   const [openFilterDrawer, setOpenFilterDrawer] = useState<boolean>(false);
   const { setTitle } = useContext(TitleContext);
@@ -489,8 +492,9 @@ function WorkOrders() {
       fullWidth
       maxWidth="md"
       open={openAddModal}
-      onClose={() => setOpenAddModal(false)}
+      onClose={addGuard.requestClose}
     >
+      {addGuard.discardDialog}
       <DialogTitle
         sx={{
           p: 3
@@ -526,6 +530,7 @@ function WorkOrders() {
                 : null
             }}
             onChange={({ field, e }) => {}}
+            onDirtyChange={addGuard.onDirtyChange}
             onSubmit={async (values) => {
               if (workOrders.totalElements === 0)
                 fireGa4Event('first_wo_creation');
@@ -560,8 +565,9 @@ function WorkOrders() {
       fullWidth
       maxWidth="md"
       open={openUpdateModal}
-      onClose={() => setOpenUpdateModal(false)}
+      onClose={updateGuard.requestClose}
     >
+      {updateGuard.discardDialog}
       <DialogTitle
         sx={{
           p: 3
@@ -591,6 +597,7 @@ function WorkOrders() {
               ...getWOBaseValues(t, currentWorkOrder)
             }}
             onChange={({ field, e }) => {}}
+            onDirtyChange={updateGuard.onDirtyChange}
             onSubmit={async (values) => {
               let formattedValues = formatValues(values);
               try {

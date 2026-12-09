@@ -1649,6 +1649,11 @@ const locale = {
   send_work_order_as_pdf: 'Munkautasítás küldése PDF-ként',
   report_sent_success: 'Jelentés sikeresen elküldve',
   report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Változtatások elvetése',
+  discard_changes_question: 'Elveti a nem mentett módosításokat?\n Ha most elmegy, elveszíti a nem mentett módosításokat',
+  edit_time: 'Idő szerkesztése',
+  edit_cost: 'Költség szerkesztése',
+  create: 'Create'
 };
 
 export default locale;

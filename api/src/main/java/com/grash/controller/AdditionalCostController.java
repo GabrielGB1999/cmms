@@ -8,6 +8,7 @@ import com.grash.model.OwnUser;
 import com.grash.model.WorkOrder;
 import com.grash.model.enums.PlanFeatures;
 import com.grash.service.AdditionalCostService;
+import com.grash.service.CostCategoryService;
 import com.grash.service.UserService;
 import com.grash.service.WorkOrderService;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -35,6 +36,7 @@ public class AdditionalCostController {
     private final AdditionalCostService additionalCostService;
     private final UserService userService;
     private final WorkOrderService workOrderService;
+    private final CostCategoryService costCategoryService;
 
 
     @GetMapping("/{id}")
@@ -82,7 +84,9 @@ public class AdditionalCostController {
         Optional<AdditionalCost> optionalAdditionalCost = additionalCostService.findById(id).filter(ac -> ac.getWorkOrder().getCompany().getId().equals(user.getCompany().getId()));
 
         if (optionalAdditionalCost.isPresent()) {
-            AdditionalCost savedAdditionalCost = optionalAdditionalCost.get();
+            if (additionalCost.getCategory() != null && costCategoryService.findById(additionalCost.getCategory().getId())
+                    .filter(category -> category.belongsTo(user)).isEmpty())
+                throw new CustomException("Category not found", HttpStatus.NOT_FOUND);
             return additionalCostService.update(id, additionalCost);
         } else throw new CustomException("AdditionalCost not found", HttpStatus.NOT_FOUND);
     }

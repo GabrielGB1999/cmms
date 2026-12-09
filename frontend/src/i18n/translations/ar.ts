@@ -1687,6 +1687,10 @@ const locale = {
   send_work_order_as_pdf: 'إرسال أمر العمل كملف PDF',
   report_sent_success: 'تم إرسال التقرير بنجاح',
   report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'تجاهل التغييرات',
+  discard_changes_question: 'تجاهل التغييرات غير المحفوظة؟\n إذا غادرت الآن، ستفقد التغييرات غير المحفوظة',
+  edit_time: 'تعديل الوقت',
+  edit_cost: 'تعديل التكلفة'
 };
 
 export default locale;

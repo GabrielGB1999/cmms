@@ -36,7 +36,8 @@ public class LaborService {
     private final LicenseService licenseService;
 
     @Transactional
-    public Labor create(Labor labor) {
+    public Labor create(Labor labor, Long companyId) {
+        updateHourlyRateIfNeeded(labor, companyId);
         Labor savedLabor = laborRepository.saveAndFlush(labor);
         em.refresh(savedLabor);
         return savedLabor;
@@ -46,10 +47,20 @@ public class LaborService {
     public Labor update(Long id, LaborPatchDTO labor) {
         if (laborRepository.existsById(id)) {
             Labor savedLabor = laborRepository.findById(id).get();
-            Labor updatedLabor = laborRepository.saveAndFlush(laborMapper.updateLabor(savedLabor, labor));
+            Labor updatedLabor = laborMapper.updateLabor(savedLabor, labor);
+            updateHourlyRateIfNeeded(updatedLabor, savedLabor.getCompany().getId());
+            updatedLabor = laborRepository.saveAndFlush(updatedLabor);
             em.refresh(updatedLabor);
             return updatedLabor;
         } else throw new CustomException("Not found", HttpStatus.NOT_FOUND);
+    }
+
+    // No rate given: use the assignee's, looked up within the caller's company only.
+    void updateHourlyRateIfNeeded(Labor labor, Long companyId) {
+        if (labor.getHourlyRate() > 0 || labor.getAssignedTo() == null) return;
+        userService.findByIdAndCompany(labor.getAssignedTo().getId(), companyId)
+                .filter(user -> user.getRate() > 0)
+                .ifPresent(user -> labor.setHourlyRate(user.getRate()));
     }
 
     public Labor save(Labor labor) {

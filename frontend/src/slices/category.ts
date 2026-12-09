@@ -88,6 +88,7 @@ export const addCategory =
     dispatch(
       slice.actions.addCategory({ category: categoryResponse, basePath })
     );
+    return categoryResponse.id;
   };
 export const editCategory =
   (id: number, category, basePath): AppThunk =>
