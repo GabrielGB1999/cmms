@@ -497,7 +497,12 @@ function PMs() {
     )
   };
   const getFieldsAndShapes = (): [Array<IField>, { [key: string]: any }] => {
-    return getWOFieldsAndShapes(defaultFields, defaultShape);
+    const [fields, shape] = getWOFieldsAndShapes(defaultFields, defaultShape);
+    // a PM's dates come from its schedule; its calendar events ignore estimatedStartDate
+    return [
+      fields.filter((field) => field.name !== 'estimatedStartDate'),
+      shape
+    ];
   };
   const renderAddModal = () => (
     <Dialog

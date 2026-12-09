@@ -103,16 +103,20 @@ public class WorkOrderController {
         OwnUser user = userService.whoami(req);
         if (user.getRole().getViewPermissions().contains(PermissionEntity.WORK_ORDERS)) {
             List<CalendarEvent<WorkOrderBaseMiniDTO>> result = new ArrayList<>();
-            result.addAll(preventiveMaintenanceService.getEvents(dateRange.getEnd(), user.getCompany().getId()).stream()
+            // runs first: it also expands location filters in place, which the PM query below then reuses
+            workOrderService.findCalendarWorkOrders(user, dateRange).stream()
+                    .filter(workOrder -> canViewWorkOrderBase(user, workOrder))
+                    .map(workOrder -> WorkOrderService.toCalendarEvent(workOrder,
+                            workOrderMapper.toBaseMiniDto(workOrder)))
+                    .forEach(result::add);
+            preventiveMaintenanceService.getEvents(dateRange.getEnd(), user.getCompany().getId(),
+                            dateRange.getFilterFields()).stream()
                     .filter(calendarEvent -> calendarEvent.getDate().after(new Date()))
                     .filter(calendarEvent -> canViewWorkOrderBase(user, calendarEvent.getEvent()))
                     .map(calendarEvent -> new CalendarEvent<>(calendarEvent.getType(),
                             preventiveMaintenanceMapper.toBaseMiniDto(calendarEvent.getEvent()),
-                            calendarEvent.getDate()))
-                    .collect(Collectors.toList()));
-            result.addAll(workOrderService.findByDueDateBetweenAndCompany(dateRange.getStart(), dateRange.getEnd(),
-                    user.getCompany().getId()).stream().filter(workOrder -> canViewWorkOrderBase(user, workOrder)).map(workOrderMapper::toBaseMiniDto).map(workOrderMiniDTO -> new CalendarEvent<>("WORK_ORDER",
-                    workOrderMiniDTO, workOrderMiniDTO.getDueDate())).collect(Collectors.toList()));
+                            calendarEvent.getDate(), calendarEvent.getEndDate()))
+                    .forEach(result::add);
             return result;
         } else throw new CustomException("Access Denied", HttpStatus.FORBIDDEN);
     }

@@ -26,7 +26,6 @@ import { CalendarEvent, getWorkOrderEvents } from 'src/slices/workOrder';
 import Actions from './Actions';
 import i18n from 'i18next';
 import PreventiveMaintenance from 'src/models/owns/preventiveMaintenance';
-import { usePrevious } from '../../../../hooks/usePrevious';
 import {
   getCalendarLocale,
   getDateLocale,
@@ -36,6 +35,7 @@ import {
 import { Locale as DateLocale } from 'date-fns';
 import enGb from '@fullcalendar/core/locales/en-gb';
 import { useTranslation } from 'react-i18next';
+import { FilterField } from 'src/models/owns/page';
 
 const FullCalendarWrapper = styled(Box)(
   ({ theme }) => `
@@ -141,11 +141,16 @@ interface Event {
 interface OwnProps {
   handleAddWorkOrder: (date: Date) => void;
   handleOpenDetails: (id: number, type: string) => void;
+  filterFields: FilterField[];
+  // bump to refetch the visible range after a work order changes
+  eventsRefreshTrigger: number;
 }
 
 function ApplicationsCalendar({
   handleAddWorkOrder,
-  handleOpenDetails
+  handleOpenDetails,
+  filterFields,
+  eventsRefreshTrigger
 }: OwnProps) {
   const theme = useTheme();
   const { i18n } = useTranslation();
@@ -155,6 +160,9 @@ function ApplicationsCalendar({
   const { calendar, loadingGet } = useSelector((state) => state.workOrders);
   const [date, setDate] = useState<Date>(new Date());
   const [view, setView] = useState<View>('timeGridWeek');
+  const [visibleRange, setVisibleRange] = useState<{ start: Date; end: Date }>(
+    null
+  );
   const getLanguage = i18n.language;
   const [calendarLocale, setCalendarLocale] = useState<LocaleSingularArg>(enGb);
 
@@ -162,13 +170,6 @@ function ApplicationsCalendar({
     getCalendarLocale(i18n.language).then(setCalendarLocale);
   }, [i18n.language]);
 
-  const viewsOrder: View[] = [
-    'dayGridMonth',
-    'timeGridWeek',
-    'listWeek',
-    'timeGridDay'
-  ];
-  const previousView = usePrevious(view);
   const getColor = (priority: Priority) => {
     switch (priority) {
       case 'HIGH':
@@ -191,7 +192,7 @@ function ApplicationsCalendar({
       allDay: false,
       color: getColor(eventPayload.event.priority),
       description: eventPayload.event?.description,
-      end: new Date(eventPayload.date),
+      end: new Date(eventPayload.endDate),
       start: new Date(eventPayload.date),
       title: eventPayload.event.title,
       extendedProps: { type: eventPayload.type }
@@ -208,20 +209,11 @@ function ApplicationsCalendar({
     }
   };
   useEffect(() => {
-    const calItem = calendarRef.current;
-    const newView = calItem.getApi().view;
-    if (
-      previousView &&
-      previousView !== view &&
-      viewsOrder.findIndex((v) => v === previousView) <
-        viewsOrder.findIndex((v) => v === view)
-    ) {
-      return;
-    }
-    const start = newView.activeStart;
-    const end = newView.activeEnd;
-    dispatch(getWorkOrderEvents(start, end));
-  }, [date, view]);
+    if (visibleRange)
+      dispatch(
+        getWorkOrderEvents(visibleRange.start, visibleRange.end, filterFields)
+      );
+  }, [visibleRange, filterFields, eventsRefreshTrigger]);
   const changeView = (changedView: View): void => {
     const calItem = calendarRef.current;
 
@@ -304,6 +296,7 @@ function ApplicationsCalendar({
           }}
           dateClick={(event) => handleAddWorkOrder(event.date)}
           dayMaxEventRows={4}
+          datesSet={({ start, end }) => setVisibleRange({ start, end })}
           events={calendar.events.map((eventPayload) =>
             getEventFromWO(eventPayload)
           )}

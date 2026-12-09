@@ -78,10 +78,7 @@ import { getSingleAsset } from '../../../slices/asset';
 import Category from '../../../models/owns/category';
 import File from '../../../models/owns/file';
 import { dayDiff } from '../../../utils/dates';
-import {
-  FilterField,
-  SearchCriteria
-} from '../../../models/owns/page';
+import { FilterField, SearchCriteria } from '../../../models/owns/page';
 import WorkOrderCalendar from './Calendar';
 import {
   formatWorkOrderValues,
@@ -151,6 +148,8 @@ function WorkOrders() {
   const updateGuard = useDiscardGuard(() => setOpenUpdateModal(false));
   const [openDrawer, setOpenDrawer] = useState<boolean>(false);
   const [openFilterDrawer, setOpenFilterDrawer] = useState<boolean>(false);
+  const [calendarRefreshTrigger, setCalendarRefreshTrigger] =
+    useState<number>(0);
   const { setTitle } = useContext(TitleContext);
   const { workOrderId } = useParams();
   const { showSnackBar } = useContext(CustomSnackBarContext);
@@ -282,7 +281,7 @@ function WorkOrders() {
         (workOrder) => workOrder.id === currentWorkOrder?.id
       );
       const updatedWorkOrder = openDrawerForSingleWO
-        ? singleWorkOrder ?? currentInContent
+        ? (singleWorkOrder ?? currentInContent)
         : currentInContent;
       if (updatedWorkOrder) {
         if (openDrawerFromUrl) {
@@ -319,17 +318,20 @@ function WorkOrders() {
 
   const formatValues = formatWorkOrderValues;
   const onCreationSuccess = () => {
+    setCalendarRefreshTrigger((trigger) => trigger + 1);
     setOpenAddModal(false);
     showSnackBar(t('wo_create_success'), 'success');
   };
   const onCreationFailure = (err) =>
     showSnackBar(getErrorMessage(err, t('wo_create_failure')), 'error');
   const onEditSuccess = () => {
+    setCalendarRefreshTrigger((trigger) => trigger + 1);
     setOpenUpdateModal(false);
     showSnackBar(t('changes_saved_success'), 'success');
   };
   const onEditFailure = (err) => showSnackBar(t('wo_update_failure'), 'error');
   const onDeleteSuccess = () => {
+    setCalendarRefreshTrigger((trigger) => trigger + 1);
     showSnackBar(t('wo_delete_success'), 'success');
   };
   const onDeleteFailure = (err) =>
@@ -390,10 +392,10 @@ function WorkOrders() {
               info.getValue() === 'IN_PROGRESS'
                 ? 'success'
                 : info.getValue() === 'ON_HOLD'
-                ? 'warning'
-                : info.getValue() === 'COMPLETE'
-                ? 'info'
-                : 'secondary'
+                  ? 'warning'
+                  : info.getValue() === 'COMPLETE'
+                    ? 'info'
+                    : 'secondary'
             }
           />
           <Typography sx={{ ml: 1 }}>{t(info.getValue())}</Typography>
@@ -751,44 +753,42 @@ function WorkOrders() {
             alignItems: 'center'
           }}
         >
-          {currentTab !== 'calendar' && (
-            <Stack
-              sx={{ ml: 1 }}
-              direction="row"
-              spacing={1}
-              justifyContent={'flex-start'}
-              width={'95%'}
-            >
-              <Button
-                onClick={() => setOpenFilterDrawer(true)}
-                sx={{
-                  '& .MuiButton-startIcon': { margin: '0px' },
-                  minWidth: 0
-                }}
-                variant={
-                  _.isEqual(criteria.filterFields, initialCriteria.filterFields)
-                    ? 'outlined'
-                    : 'contained'
-                }
-                startIcon={<FilterAltTwoToneIcon />}
-              />
-              <EnumFilter
-                filterFields={criteria.filterFields}
-                onChange={onFilterChange}
-                completeOptions={['NONE', 'LOW', 'MEDIUM', 'HIGH']}
-                fieldName="priority"
-                icon={<SignalCellularAltTwoToneIcon />}
-              />
-              <EnumFilter
-                filterFields={criteria.filterFields}
-                onChange={onFilterChange}
-                completeOptions={['OPEN', 'IN_PROGRESS', 'ON_HOLD', 'COMPLETE']}
-                fieldName="status"
-                icon={<CircleTwoToneIcon />}
-              />
-              <SearchInput onChange={debouncedQueryChange} />
-            </Stack>
-          )}
+          <Stack
+            sx={{ ml: 1 }}
+            direction="row"
+            spacing={1}
+            justifyContent={'flex-start'}
+            width={'95%'}
+          >
+            <Button
+              onClick={() => setOpenFilterDrawer(true)}
+              sx={{
+                '& .MuiButton-startIcon': { margin: '0px' },
+                minWidth: 0
+              }}
+              variant={
+                _.isEqual(criteria.filterFields, initialCriteria.filterFields)
+                  ? 'outlined'
+                  : 'contained'
+              }
+              startIcon={<FilterAltTwoToneIcon />}
+            />
+            <EnumFilter
+              filterFields={criteria.filterFields}
+              onChange={onFilterChange}
+              completeOptions={['NONE', 'LOW', 'MEDIUM', 'HIGH']}
+              fieldName="priority"
+              icon={<SignalCellularAltTwoToneIcon />}
+            />
+            <EnumFilter
+              filterFields={criteria.filterFields}
+              onChange={onFilterChange}
+              completeOptions={['OPEN', 'IN_PROGRESS', 'ON_HOLD', 'COMPLETE']}
+              fieldName="status"
+              icon={<CircleTwoToneIcon />}
+            />
+            <SearchInput onChange={debouncedQueryChange} />
+          </Stack>
           <Divider sx={{ mt: 1 }} />
           <Box sx={{ width: '95%' }}>
             {currentTab === 'list' ? (
@@ -813,6 +813,8 @@ function WorkOrders() {
                   if (type === 'WORK_ORDER') handleOpenDetails(id);
                   else navigate(getPreventiveMaintenanceUrl(id));
                 }}
+                filterFields={criteria.filterFields}
+                eventsRefreshTrigger={calendarRefreshTrigger}
               />
             )}
           </Box>

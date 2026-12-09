@@ -4,7 +4,12 @@ import type { AppThunk } from 'src/store';
 import WorkOrder from '../models/owns/workOrder';
 import api from '../utils/api';
 import { Task } from '../models/owns/tasks';
-import { getInitialPage, Page, SearchCriteria } from '../models/owns/page';
+import {
+  FilterField,
+  getInitialPage,
+  Page,
+  SearchCriteria
+} from '../models/owns/page';
 import {
   WorkOrderBase,
   WorkOrderBaseMiniDTO
@@ -17,7 +22,8 @@ const basePath = 'work-orders';
 
 export interface CalendarEvent<T extends WorkOrderBase> {
   type: string;
-  date: Date;
+  date: string;
+  endDate: string;
   event: T;
 }
 
@@ -398,14 +404,15 @@ export const isReportEmailEnabled = (): Promise<boolean> =>
   api.get<boolean>(`${basePath}/report/email-enabled`);
 
 export const getWorkOrderEvents =
-  (start: Date, end: Date): AppThunk =>
+  (start: Date, end: Date, filterFields: FilterField[] = null): AppThunk =>
   async (dispatch) => {
     dispatch(slice.actions.setLoadingGet({ loading: true }));
     const response = await api.post<
       CalendarEvent<WorkOrder | PreventiveMaintenance>[]
     >(`${basePath}/events`, {
       start,
-      end
+      end,
+      filterFields
     });
     dispatch(
       slice.actions.getEvents({
