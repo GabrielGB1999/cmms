@@ -12,6 +12,7 @@ import {
   SearchCriteria
 } from 'src/models/owns/page';
 import { revertAll } from 'src/utils/redux';
+import { cancellableFetch } from 'src/utils/cancellableRequest';
 
 const basePath = 'assets';
 interface AssetState {
@@ -151,29 +152,27 @@ export const reducer = slice.reducer;
 export const getAssets =
   (criteria: SearchCriteria): AppThunk =>
   async (dispatch) => {
-    try {
-      dispatch(slice.actions.setLoadingGet({ loading: true }));
-      const assets = await api.post<Page<AssetDTO>>(
-        `${basePath}/search`,
-        criteria
-      );
-      dispatch(slice.actions.getAssets({ assets }));
-    } finally {
-      dispatch(slice.actions.setLoadingGet({ loading: false }));
-    }
+    await cancellableFetch(
+      'getAssets',
+      (signal) =>
+        api.post<Page<AssetDTO>>(`${basePath}/search`, criteria, { signal }),
+      (assets) => dispatch(slice.actions.getAssets({ assets })),
+      (loading) => dispatch(slice.actions.setLoadingGet({ loading }))
+    );
   };
 export const getAssetsMini =
   (locationId?: number): AppThunk =>
   async (dispatch) => {
-    try {
-      dispatch(slice.actions.setLoadingGet({ loading: true }));
-      const assets = await api.get<AssetMiniDTO[]>(
-        `${basePath}/mini?locationId=${locationId ?? ''}`
-      );
-      dispatch(slice.actions.getAssetsMini({ assets }));
-    } finally {
-      dispatch(slice.actions.setLoadingGet({ loading: false }));
-    }
+    await cancellableFetch(
+      'getAssetsMini',
+      (signal) =>
+        api.get<AssetMiniDTO[]>(
+          `${basePath}/mini?locationId=${locationId ?? ''}`,
+          { signal }
+        ),
+      (assets) => dispatch(slice.actions.getAssetsMini({ assets })),
+      (loading) => dispatch(slice.actions.setLoadingGet({ loading }))
+    );
   };
 export const addAsset =
   (asset): AppThunk =>
