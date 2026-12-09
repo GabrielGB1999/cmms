@@ -1823,6 +1823,8 @@ const deJSON = {
   send_work_order_as_pdf: 'Arbeitsauftrag als PDF senden',
   report_sent_success: 'Bericht erfolgreich gesendet',
   report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Änderungen verwerfen',
+  discard_changes_question: 'Nicht gespeicherte Änderungen verwerfen?\n Wenn Sie jetzt gehen, verlieren Sie nicht gespeicherte Änderungen'
 };
 
 export default deJSON;

@@ -38,7 +38,7 @@ import { getTeamsMini } from '../../../../slices/team';
 import AssignmentTwoToneIcon from '@mui/icons-material/AssignmentTwoTone';
 import EditTwoToneIcon from '@mui/icons-material/EditTwoTone';
 import AddCircleTwoToneIcon from '@mui/icons-material/AddCircleTwoTone';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getPriorityLabel } from '../../../../utils/formatters';
 import { getCategories } from '../../../../slices/category';
 import SelectPartQuantities from './SelectPartQuantities';
@@ -58,11 +58,23 @@ interface PropsType {
   onSubmit?: (values: IHash<any>) => Promise<any>;
   onCanceled?: () => void;
   onChange?: any;
+  onDirtyChange?: (dirty: boolean) => void;
   submitText?: string;
   validation?: ObjectSchema<any>;
   isLoading?: boolean;
   isButtonEnabled?: (values: IHash<any>, ...props: any[]) => boolean;
 }
+
+const DirtyListener = ({
+  dirty,
+  onChange
+}: {
+  dirty: boolean;
+  onChange: (dirty: boolean) => void;
+}) => {
+  useEffect(() => onChange(dirty), [dirty]);
+  return null;
+};
 
 export default (props: PropsType) => {
   const { t }: { t: any } = useTranslation();
@@ -138,6 +150,12 @@ export default (props: PropsType) => {
       >
         {(formik) => (
           <Grid container spacing={2}>
+            {props.onDirtyChange && (
+              <DirtyListener
+                dirty={formik.dirty}
+                onChange={props.onDirtyChange}
+              />
+            )}
             {filterRelatedFields(props.fields, formik).map((field, index) => {
               return (
                 <Grid

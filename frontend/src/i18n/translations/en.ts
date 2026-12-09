@@ -1780,6 +1780,8 @@ const locale = {
   send_work_order_as_pdf: 'Send Work Order as PDF',
   report_sent_success: 'Report sent successfully',
   report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Discard changes',
+  discard_changes_question: "Discard unsaved changes?\n If you leave now, you'll lose unsaved changes"
 };
 
 export default locale;

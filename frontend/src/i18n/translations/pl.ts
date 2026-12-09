@@ -1796,6 +1796,8 @@ const plJSON = {
   send_work_order_as_pdf: 'Wyślij zlecenie jako PDF',
   report_sent_success: 'Raport wysłany pomyślnie',
   report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Odrzuć zmiany',
+  discard_changes_question: 'Odrzucić niezapisane zmiany?\n Jeśli opuścisz teraz, stracisz niezapisane zmiany'
 };
 
 export default plJSON;

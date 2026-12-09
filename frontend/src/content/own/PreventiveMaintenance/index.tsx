@@ -32,6 +32,7 @@ import {
 } from '../../../slices/preventiveMaintenance';
 import { useDispatch, useSelector } from '../../../store';
 import ConfirmDialog from '../components/ConfirmDialog';
+import useDiscardGuard from '../../../hooks/useDiscardGuard';
 import { detailDrawerWidth } from '../../../utils/responsiveDrawerWidth';
 import { GridEnrichedColDef } from '@mui/x-data-grid/models/colDef/gridColDef';
 import CustomDataGrid, {
@@ -96,6 +97,8 @@ function PMs() {
   const { setTitle } = useContext(TitleContext);
   const [openAddModal, setOpenAddModal] = useState<boolean>(false);
   const [openUpdateModal, setOpenUpdateModal] = useState<boolean>(false);
+  const addGuard = useDiscardGuard(() => setOpenAddModal(false));
+  const updateGuard = useDiscardGuard(() => setOpenUpdateModal(false));
   const [openDrawer, setOpenDrawer] = useState<boolean>(false);
   const getLanguage = i18n.language;
   const dateLocale = useDateLocale();
@@ -501,8 +504,9 @@ function PMs() {
       fullWidth
       maxWidth="md"
       open={openAddModal}
-      onClose={() => setOpenAddModal(false)}
+      onClose={addGuard.requestClose}
     >
+      {addGuard.discardDialog}
       <DialogTitle
         sx={{
           p: 3
@@ -534,6 +538,7 @@ function PMs() {
               recurrenceType: recurrenceTypes[0]
             }}
             onChange={({ field, e }) => {}}
+            onDirtyChange={addGuard.onDirtyChange}
             onSubmit={async (values) => {
               let formattedValues = formatValues(values);
               try {
@@ -566,8 +571,9 @@ function PMs() {
       fullWidth
       maxWidth="md"
       open={openUpdateModal}
-      onClose={() => setOpenUpdateModal(false)}
+      onClose={updateGuard.requestClose}
     >
+      {updateGuard.discardDialog}
       <DialogTitle
         sx={{
           p: 3
@@ -618,6 +624,7 @@ function PMs() {
               tasks
             }}
             onChange={({ field, e }) => {}}
+            onDirtyChange={updateGuard.onDirtyChange}
             onSubmit={async (values) => {
               try {
                 let formattedValues = formatValues(values);

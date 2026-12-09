@@ -1792,5 +1792,7 @@ const locale = {
   send_work_order_as_pdf: 'Werkorder als PDF verzenden',
   report_sent_success: 'Rapport succesvol verzonden',
   report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Wijzigingen annuleren',
+  discard_changes_question: 'Niet-opgeslagen wijzigingen annuleren?\n Als u nu weggaat, verliest u niet-opgeslagen wijzigingen'
 };
 export default locale;

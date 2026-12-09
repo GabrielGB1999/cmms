@@ -1826,6 +1826,8 @@ const ptBRJSON = {
   send_work_order_as_pdf: 'Enviar ordem de serviço como PDF',
   report_sent_success: 'Relatório enviado com sucesso',
   report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Descartar alterações',
+  discard_changes_question: 'Descartar alterações não salvas?\n Se você sair agora, perderá as alterações não salvas'
 };
 
 export default ptBRJSON;

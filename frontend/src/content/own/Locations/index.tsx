@@ -34,6 +34,7 @@ import {
   resetLocationsHierarchy
 } from '../../../slices/location';
 import ConfirmDialog from '../components/ConfirmDialog';
+import useDiscardGuard from '../../../hooks/useDiscardGuard';
 import { useDispatch, useSelector } from '../../../store';
 import DeleteTwoToneIcon from '@mui/icons-material/DeleteTwoTone';
 import EditTwoToneIcon from '@mui/icons-material/EditTwoTone';
@@ -100,6 +101,8 @@ function Locations() {
   };
   const [openAddModal, setOpenAddModal] = useState<boolean>(false);
   const [openUpdateModal, setOpenUpdateModal] = useState<boolean>(false);
+  const addGuard = useDiscardGuard(() => setOpenAddModal(false));
+  const updateGuard = useDiscardGuard(() => setOpenUpdateModal(false));
   const [openDrawer, setOpenDrawer] = useState<boolean>(false);
   const { setTitle } = useContext(TitleContext);
   const { locationId } = useParams();
@@ -417,8 +420,9 @@ function Locations() {
       fullWidth
       maxWidth="md"
       open={openAddModal}
-      onClose={() => setOpenAddModal(false)}
+      onClose={addGuard.requestClose}
     >
+      {addGuard.discardDialog}
       <DialogTitle
         sx={{
           p: 3
@@ -444,6 +448,7 @@ function Locations() {
             submitText={t('add')}
             values={{}}
             onChange={({ field, e }) => {}}
+            onDirtyChange={addGuard.onDirtyChange}
             onSubmit={async (values) => {
               let formattedValues = formatValues(values);
               try {
@@ -512,8 +517,9 @@ function Locations() {
       fullWidth
       maxWidth="md"
       open={openUpdateModal}
-      onClose={() => setOpenUpdateModal(false)}
+      onClose={updateGuard.requestClose}
     >
+      {updateGuard.discardDialog}
       <DialogTitle
         sx={{
           p: 3
@@ -578,6 +584,7 @@ function Locations() {
                 : null
             }}
             onChange={({ field, e }) => {}}
+            onDirtyChange={updateGuard.onDirtyChange}
             onSubmit={async (values) => {
               let formattedValues = formatValues(values);
               try {

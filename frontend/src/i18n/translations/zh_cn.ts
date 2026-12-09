@@ -1466,6 +1466,8 @@ const locale = {
   send_work_order_as_pdf: '以PDF形式发送工作单',
   report_sent_success: '报告已成功发送',
   report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: '放弃更改',
+  discard_changes_question: '放弃未保存的更改？\n 如果现在离开，您将丢失未保存的更改'
 };
 
 export default locale;

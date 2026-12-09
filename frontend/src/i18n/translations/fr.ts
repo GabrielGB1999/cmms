@@ -1887,6 +1887,8 @@ const frJSON = {
   send_work_order_as_pdf: "Envoyer l'ordre de travail en PDF",
   report_sent_success: 'Rapport envoyé avec succès',
   report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Annuler les modifications',
+  discard_changes_question: 'Annuler les modifications non enregistrées ?\n Si vous quittez maintenant, vous perdrez les modifications non enregistrées'
 };
 
 export default frJSON;

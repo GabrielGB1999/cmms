@@ -1767,6 +1767,8 @@ const locale = {
   send_work_order_as_pdf: 'Skicka arbetsorder som PDF',
   report_sent_success: 'Rapport skickad framgångsrikt',
   report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Kasta ändringar',
+  discard_changes_question: 'Kasta osparade ändringar?\n Om du lämnar nu förlorar du osparade ändringar'
 };
 
 export default locale;

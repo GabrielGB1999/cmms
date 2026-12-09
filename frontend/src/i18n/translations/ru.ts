@@ -1860,6 +1860,8 @@ const ruJSON = {
   send_work_order_as_pdf: 'Отправить заказ как PDF',
   report_sent_success: 'Отчет успешно отправлен',
   report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Отменить изменения',
+  discard_changes_question: 'Отменить несохраненные изменения?\n Если вы уйдете сейчас, вы потеряете несохраненные изменения'
 };
 
 export default ruJSON;
