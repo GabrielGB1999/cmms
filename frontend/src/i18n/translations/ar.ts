@@ -1689,7 +1689,6 @@ const locale = {
   report_copy_to_you: 'You always receive a copy of the email.',
   discard_changes: 'تجاهل التغييرات',
   discard_changes_question: 'تجاهل التغييرات غير المحفوظة؟\n إذا غادرت الآن، ستفقد التغييرات غير المحفوظة',
-  discard_changes_question: 'تجاهل التغييرات غير المحفوظة؟\n إذا غادرت الآن، ستفقد التغييرات غير المحفوظة',
   edit_time: 'تعديل الوقت',
   edit_cost: 'تعديل التكلفة'
 };

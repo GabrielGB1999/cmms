@@ -17,7 +17,7 @@ import UserRoleCardList from '../UserRoleCardList';
 import { EmailOutlined } from '@mui/icons-material';
 import { inviteUsers } from '../../../../slices/user';
 import * as React from 'react';
-import { useContext, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useMobile from 'src/hooks/useMobile';
 import { emailRegExp } from '../../../../utils/validators';
@@ -30,11 +30,13 @@ import { Simulate } from 'react-dom/test-utils';
 export default function InviteUserDialog({
   open,
   onClose,
-  onRefreshUsers
+  onRefreshUsers,
+  initialEmail
 }: {
   open: boolean;
   onClose: () => void;
   onRefreshUsers: () => void;
+  initialEmail?: string;
 }) {
   const [isInviteSubmitting, setIsInviteSubmitting] = useState(false);
   const [roleId, setRoleId] = useState<number>();
@@ -46,6 +48,9 @@ export default function InviteUserDialog({
   const { showSnackBar } = useContext(CustomSnackBarContext);
   const { users, loadingGet, singleUser } = useSelector((state) => state.users);
   const dispatch = useDispatch();
+  useEffect(() => {
+    if (open && initialEmail) setCurrentEmail(initialEmail);
+  }, [open]);
 
   const onRoleChange = (id: number) => {
     setRoleId(id);

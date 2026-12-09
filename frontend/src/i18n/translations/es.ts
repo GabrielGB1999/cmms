@@ -1848,7 +1848,6 @@ const esJSON = {
   report_copy_to_you: 'You always receive a copy of the email.',
   discard_changes: 'Descartar cambios',
   discard_changes_question: '¿Descartar cambios no guardados?\n Si sale ahora, perderá los cambios no guardados',
-  discard_changes_question: '¿Descartar cambios no guardados?\n Si sale ahora, perderá los cambios no guardados',
   edit_time: 'Editar tiempo',
   edit_cost: 'Editar costo'
 };

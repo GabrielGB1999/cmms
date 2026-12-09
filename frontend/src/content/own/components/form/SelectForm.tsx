@@ -1,4 +1,4 @@
-import { Autocomplete, TextField } from '@mui/material';
+import { Autocomplete, AutocompleteProps, TextField } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 
 interface PropsType {
@@ -18,6 +18,12 @@ interface PropsType {
   onOpen?: () => void;
   onChange: (event: any, values: { label: string; value: string }[]) => void;
   loading?: boolean;
+  filterOptions?: AutocompleteProps<
+    any,
+    boolean,
+    boolean,
+    boolean
+  >['filterOptions'];
   //   defaultValue: any;
   //   variant?: 'outlined' | any;
 }
@@ -36,7 +42,9 @@ export default (props: PropsType) => {
       loading={props.loading}
       // @ts-ignore
       isOptionEqualToValue={(option, value) => option.value == value.value}
-      defaultValue={props.value || (props.multiple ? [] : null)}
+      // Controlled, so an item created inline shows up as selected
+      value={props.value || (props.multiple ? [] : null)}
+      filterOptions={props.filterOptions}
       options={props.options}
       // @ts-ignore
       getOptionLabel={(option) => option.label}

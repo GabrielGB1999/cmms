@@ -1828,7 +1828,6 @@ const ptBRJSON = {
   report_copy_to_you: 'You always receive a copy of the email.',
   discard_changes: 'Descartar alterações',
   discard_changes_question: 'Descartar alterações não salvas?\n Se você sair agora, perderá as alterações não salvas',
-  discard_changes_question: 'Descartar alterações não salvas?\n Se você sair agora, perderá as alterações não salvas',
   edit_time: 'Editar tempo',
   edit_cost: 'Editar custo'
 };

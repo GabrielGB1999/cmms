@@ -1798,7 +1798,6 @@ const plJSON = {
   report_copy_to_you: 'You always receive a copy of the email.',
   discard_changes: 'Odrzuć zmiany',
   discard_changes_question: 'Odrzucić niezapisane zmiany?\n Jeśli opuścisz teraz, stracisz niezapisane zmiany',
-  discard_changes_question: 'Odrzucić niezapisane zmiany?\n Jeśli opuścisz teraz, stracisz niezapisane zmiany',
   edit_time: 'Edytuj czas',
   edit_cost: 'Edytuj koszt'
 };

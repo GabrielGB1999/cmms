@@ -1825,7 +1825,6 @@ const deJSON = {
   report_copy_to_you: 'You always receive a copy of the email.',
   discard_changes: 'Änderungen verwerfen',
   discard_changes_question: 'Nicht gespeicherte Änderungen verwerfen?\n Wenn Sie jetzt gehen, verlieren Sie nicht gespeicherte Änderungen',
-  discard_changes_question: 'Nicht gespeicherte Änderungen verwerfen?\n Wenn Sie jetzt gehen, verlieren Sie nicht gespeicherte Änderungen',
   edit_time: 'Zeit bearbeiten',
   edit_cost: 'Kosten bearbeiten'
 };

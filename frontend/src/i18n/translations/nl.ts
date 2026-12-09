@@ -1794,7 +1794,6 @@ const locale = {
   report_copy_to_you: 'You always receive a copy of the email.',
   discard_changes: 'Wijzigingen annuleren',
   discard_changes_question: 'Niet-opgeslagen wijzigingen annuleren?\n Als u nu weggaat, verliest u niet-opgeslagen wijzigingen',
-  discard_changes_question: 'Niet-opgeslagen wijzigingen annuleren?\n Als u nu weggaat, verliest u niet-opgeslagen wijzigingen',
   edit_time: 'Tijd bewerken',
   edit_cost: 'Kosten bewerken'
 };

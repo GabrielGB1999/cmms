@@ -1782,7 +1782,6 @@ const locale = {
   report_copy_to_you: 'You always receive a copy of the email.',
   discard_changes: 'Discard changes',
   discard_changes_question: "Discard unsaved changes?\n If you leave now, you'll lose unsaved changes",
-  discard_changes_question: "Discard unsaved changes?\n If you leave now, you'll lose unsaved changes",
   edit_time: 'Edit time',
   edit_cost: 'Edit cost'
 };
