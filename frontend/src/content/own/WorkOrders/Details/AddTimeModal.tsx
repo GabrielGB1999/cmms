@@ -4,26 +4,32 @@ import useMobile from 'src/hooks/useMobile';
 import Form from '../../components/form';
 import * as Yup from 'yup';
 import { IField } from '../../type';
-import { formatSelect } from '../../../../utils/formatters';
+import {
+  formatSelect,
+  getHoursAndMinutesAndSeconds
+} from '../../../../utils/formatters';
 import { useDispatch } from '../../../../store';
-import { createLabor } from '../../../../slices/labor';
+import { createLabor, editLabor } from '../../../../slices/labor';
 import useAuth from '../../../../hooks/useAuth';
 import FeatureErrorMessage from '../../components/FeatureErrorMessage';
 import { PlanFeature } from '../../../../models/owns/subscriptionPlan';
 import { getErrorMessage } from '../../../../utils/api';
 import { useContext } from 'react';
 import { CustomSnackBarContext } from '../../../../contexts/CustomSnackBarContext';
+import Labor from '../../../../models/owns/labor';
 
 interface AddTimeProps {
   open: boolean;
   onClose: () => void;
   workOrderId: number;
+  labor?: Labor;
 }
 
 export default function AddTimeModal({
   open,
   onClose,
-  workOrderId
+  workOrderId,
+  labor
 }: AddTimeProps) {
   const { t }: { t: any } = useTranslation();
   const isMobile = useMobile();
@@ -87,15 +93,39 @@ export default function AddTimeModal({
     minutes: Yup.number().required(t('required_minutes')),
     startedAt: Yup.date().required(t('required_field'))
   };
+  const [hours, minutes] = getHoursAndMinutesAndSeconds(labor?.duration ?? 0);
+  const values = labor
+    ? {
+        ...labor,
+        assignedTo: labor.assignedTo
+          ? {
+              label: `${labor.assignedTo.firstName} ${labor.assignedTo.lastName}`,
+              value: labor.assignedTo.id
+            }
+          : null,
+        timeCategory: labor.timeCategory
+          ? { label: labor.timeCategory.name, value: labor.timeCategory.id }
+          : null,
+        startedAt: labor.startedAt ? new Date(labor.startedAt) : null,
+        hours,
+        minutes
+      }
+    : { includeToTotalTime: true };
   return (
-    <Dialog fullWidth maxWidth="sm" open={open} onClose={onClose} fullScreen={isMobile}>
+    <Dialog
+      fullWidth
+      maxWidth="sm"
+      open={open}
+      onClose={onClose}
+      fullScreen={isMobile}
+    >
       <DialogTitle
         sx={{
           p: 3
         }}
       >
         <Typography variant="h4" gutterBottom>
-          {t('add_time')}
+          {labor ? t('edit_time') : t('add_time')}
         </Typography>
         <Typography variant="subtitle2">{t('add_time_description')}</Typography>
       </DialogTitle>
@@ -109,8 +139,8 @@ export default function AddTimeModal({
           <Form
             fields={fields}
             validation={Yup.object().shape(shape)}
-            submitText={t('add')}
-            values={{ includeToTotalTime: true }}
+            submitText={labor ? t('save') : t('add')}
+            values={values}
             onChange={({ field, e }) => {}}
             onSubmit={async (values) => {
               const formattedValues = { ...values };
@@ -122,7 +152,12 @@ export default function AddTimeModal({
               );
               formattedValues.duration =
                 values.hours * 3600 + values.minutes * 60;
-              return dispatch(createLabor(workOrderId, formattedValues))
+              // PATCH replaces the whole record, so the full form is sent
+              return dispatch(
+                labor
+                  ? editLabor(labor.id, workOrderId, formattedValues)
+                  : createLabor(workOrderId, formattedValues)
+              )
                 .catch((err) => showSnackBar(getErrorMessage(err), 'error'))
                 .then(() => onClose());
             }}

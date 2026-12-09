@@ -1467,7 +1467,10 @@ const locale = {
   report_sent_success: '报告已成功发送',
   report_copy_to_you: 'You always receive a copy of the email.',
   discard_changes: '放弃更改',
-  discard_changes_question: '放弃未保存的更改？\n 如果现在离开，您将丢失未保存的更改'
+  discard_changes_question: '放弃未保存的更改？\n 如果现在离开，您将丢失未保存的更改',
+  discard_changes_question: '放弃未保存的更改？\n 如果现在离开，您将丢失未保存的更改',
+  edit_time: '编辑时间',
+  edit_cost: '编辑成本'
 };
 
 export default locale;
