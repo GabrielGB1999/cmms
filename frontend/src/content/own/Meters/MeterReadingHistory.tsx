@@ -1,4 +1,6 @@
 import {
+  Box,
+  CircularProgress,
   Dialog,
   DialogContent,
   DialogTitle,
@@ -40,7 +42,9 @@ export default function MeterReadingHistory({
   const { hasEditPermission } = useAuth();
   const { getFormattedDate } = useContext(CompanySettingsContext);
   const { showSnackBar } = useContext(CustomSnackBarContext);
-  const { readingsByMeter } = useSelector((state) => state.readings);
+  const { readingsByMeter, loadingGet } = useSelector(
+    (state) => state.readings
+  );
   const readings = readingsByMeter[meter.id] ?? [];
   const canEdit = hasEditPermission(PermissionEntity.METERS, meter);
 
@@ -74,37 +78,43 @@ export default function MeterReadingHistory({
 
   return (
     <>
-      <List>
-        {[...readings].reverse().map((reading) => (
-          <ListItem
-            key={reading.id}
-            divider
-            secondaryAction={
-              canEdit && (
-                <Stack spacing={1} direction="row">
-                  <IconButton
-                    aria-label={t('edit_reading')}
-                    onClick={() => setEditingReading(reading)}
-                  >
-                    <EditTwoToneIcon color="primary" />
-                  </IconButton>
-                  <IconButton
-                    aria-label={t('delete')}
-                    onClick={() => setDeletingReading(reading)}
-                  >
-                    <DeleteTwoToneIcon color="error" />
-                  </IconButton>
-                </Stack>
-              )
-            }
-          >
-            <ListItemText
-              primary={`${reading.value} ${meter.unit}`}
-              secondary={getFormattedDate(reading.createdAt)}
-            />
-          </ListItem>
-        ))}
-      </List>
+      {loadingGet ? (
+        <Box display="flex" justifyContent="center" alignItems="center" py={4}>
+          <CircularProgress />
+        </Box>
+      ) : (
+        <List>
+          {[...readings].reverse().map((reading) => (
+            <ListItem
+              key={reading.id}
+              divider
+              secondaryAction={
+                canEdit && (
+                  <Stack spacing={1} direction="row">
+                    <IconButton
+                      aria-label={t('edit_reading')}
+                      onClick={() => setEditingReading(reading)}
+                    >
+                      <EditTwoToneIcon color="primary" />
+                    </IconButton>
+                    <IconButton
+                      aria-label={t('delete')}
+                      onClick={() => setDeletingReading(reading)}
+                    >
+                      <DeleteTwoToneIcon color="error" />
+                    </IconButton>
+                  </Stack>
+                )
+              }
+            >
+              <ListItemText
+                primary={`${reading.value} ${meter.unit}`}
+                secondary={getFormattedDate(reading.createdAt)}
+              />
+            </ListItem>
+          ))}
+        </List>
+      )}
       <Dialog
         fullWidth
         maxWidth="sm"

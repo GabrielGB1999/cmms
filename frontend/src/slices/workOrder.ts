@@ -16,6 +16,7 @@ import {
 } from 'src/models/owns/workOrderBase';
 import PreventiveMaintenance from 'src/models/owns/preventiveMaintenance';
 import { revertAll } from 'src/utils/redux';
+import { cancellableFetch } from 'src/utils/cancellableRequest';
 import File from '../models/owns/file';
 
 const basePath = 'work-orders';
@@ -207,29 +208,28 @@ export const reducer = slice.reducer;
 export const getWorkOrders =
   (criteria: SearchCriteria): AppThunk =>
   async (dispatch) => {
-    try {
-      dispatch(slice.actions.setLoadingGet({ loading: true }));
-      const workOrders = await api.post<Page<WorkOrder>>(
-        `${basePath}/search`,
-        criteria
-      );
-      dispatch(slice.actions.getWorkOrders({ workOrders }));
-    } finally {
-      dispatch(slice.actions.setLoadingGet({ loading: false }));
-    }
+    await cancellableFetch(
+      'getWorkOrders',
+      (signal) =>
+        api.post<Page<WorkOrder>>(`${basePath}/search`, criteria, { signal }),
+      (workOrders) => dispatch(slice.actions.getWorkOrders({ workOrders })),
+      (loading) => dispatch(slice.actions.setLoadingGet({ loading }))
+    );
   };
 
 export const getWorkOrdersMini =
   (criteria: SearchCriteria): AppThunk =>
   async (dispatch) => {
-    try {
-      const workOrders = await api.post<Page<WorkOrderBaseMiniDTO>>(
-        `${basePath}/search/mini`,
-        criteria
-      );
-      dispatch(slice.actions.getWorkOrdersMini({ workOrders }));
-    } finally {
-    }
+    await cancellableFetch(
+      'getWorkOrdersMini',
+      (signal) =>
+        api.post<Page<WorkOrderBaseMiniDTO>>(
+          `${basePath}/search/mini`,
+          criteria,
+          { signal }
+        ),
+      (workOrders) => dispatch(slice.actions.getWorkOrdersMini({ workOrders }))
+    );
   };
 export const getSingleWorkOrder =
   (id: number): AppThunk =>
