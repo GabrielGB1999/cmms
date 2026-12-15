@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 
@@ -39,12 +40,16 @@ public class BackupController {
     @Value("${backup.script:/app/backup/atlas-backup.sh}")
     private String scriptPath;
 
+    @Value("${allowed-organization-admins}")
+    private String[] allowedOrganizationAdmins;
+
     @PostMapping("")
     @PreAuthorize("hasRole('ROLE_CLIENT')")
     public SuccessResponse backup(@RequestBody BackupRequest body, HttpServletRequest req) {
         OwnUser user = userService.whoami(req);
-        if (user.getRole().getCode() != RoleCode.ADMIN) {
-            throw new CustomException("Access denied", HttpStatus.FORBIDDEN);
+        if (!canBackup(user, allowedOrganizationAdmins)) {
+            throw new CustomException("Backups are limited to admins listed in ALLOWED_ORGANIZATION_ADMINS",
+                    HttpStatus.FORBIDDEN);
         }
         String path = body.getPath();
         if (!isSafePath(path)) {
@@ -84,6 +89,14 @@ public class BackupController {
     @Data
     public static class BackupRequest {
         private String path;
+    }
+
+    // Sign-up is open by default and makes every new user ADMIN of their own company, so the role alone
+    // isn't enough: the operator must also list the email (empty list = nobody). The super admin can't
+    // use the web app (its login only accepts client accounts), so it can't be the gate.
+    static boolean canBackup(OwnUser user, String[] allowedAdmins) {
+        return user.getRole().getCode() == RoleCode.ADMIN
+                && Arrays.stream(allowedAdmins).anyMatch(email -> email.trim().equalsIgnoreCase(user.getEmail()));
     }
 
     static boolean isSafePath(String path) {

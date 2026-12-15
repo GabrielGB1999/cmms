@@ -329,7 +329,7 @@ while [ "$#" -gt 0 ]; do
             ;;
         --output)
             shift
-            BACKUP_DIR="$1"
+            BACKUP_DIR="${1:?--output needs a folder}"
             ;;
         --help)
             show_usage
