@@ -1497,7 +1497,7 @@ const locale = {
   delete_account: 'Delete account',
   system_backup: 'System backup',
   system_backup_description:
-    'Back up the database and all uploaded files with the backup script. Administrators only.',
+    'Back up the database and all uploaded files with the backup script. Only admins listed in ALLOWED_ORGANIZATION_ADMINS can run it.',
   backup_path: 'Backup folder',
   backup_path_description:
     'Absolute folder on the server host where the backup archive is written, e.g. /var/backups/atlas',

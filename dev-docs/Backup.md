@@ -195,6 +195,9 @@ If your Atlas CMMS network is not named `atlas-cmms_default`, you'll need to upd
 ## Backing up from the web app
 
 Users with the **Administrator** role see a **System backup** card on their **My profile** page.
+Only admins whose email is listed in `ALLOWED_ORGANIZATION_ADMINS` (in `.env`, comma-separated) can
+run it; with that list empty, nobody can. Sign-up is open by default and every new sign-up becomes the
+admin of its own company, so the role alone is not enough.
 Enter an absolute folder on the server host (e.g. `/var/backups/atlas`) and press **Back up now**.
 The API runs `scripts/backup/atlas-backup.sh backup --output <folder>` and the archive
 (`atlas_backup_YYYYMMDD_HHMMSS.tar.gz`) is written to that folder on the host. Restore is still
