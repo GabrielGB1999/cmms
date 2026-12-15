@@ -32,8 +32,11 @@ $MINIO_USER = "minio"
 $MINIO_PASSWORD = "minio123"
 
 # Try to load environment variables from .env file
-if (Test-Path ".env") {
-    Get-Content ".env" | ForEach-Object {
+# Prefer .\.env, else the repo root (this script lives in <repo>\scripts\backup)
+$envFile = ".env"
+if (-not (Test-Path $envFile)) { $envFile = Join-Path $PSScriptRoot "..\..\.env" }
+if (Test-Path $envFile) {
+    Get-Content $envFile | ForEach-Object {
         if ($_ -match '^\s*([^#][^=]+)=(.*)$') {
             $key = $Matches[1].Trim()
             $value = $Matches[2].Trim()
