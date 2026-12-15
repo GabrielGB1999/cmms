@@ -5,21 +5,19 @@ import {
   DialogContent,
   DialogTitle,
   Drawer,
+  IconButton,
   Stack,
   Switch,
+  Tooltip,
   Typography,
   useTheme
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import CustomDataGrid from '../components/CustomDatagrid';
-import {
-  GridActionsCellItem,
-  GridEnrichedColDef,
-  GridRenderCellParams,
-  GridRowParams,
-  GridToolbar,
-  GridValueGetterParams
-} from '@mui/x-data-grid';
+import CustomDatagrid2, {
+  CustomDatagridColumn2
+} from '../components/CustomDatagrid2';
+import { createColumnHelper } from '@tanstack/react-table';
+import useTableState from '../../../hooks/useTableState';
 import * as React from 'react';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import UserDetailsDrawer from './UserDetailsDrawer';
@@ -37,7 +35,7 @@ import {
   getUsers
 } from '../../../slices/user';
 import { OwnUser } from '../../../models/user';
-import { PermissionEntity, Role } from '../../../models/owns/role';
+import { PermissionEntity } from '../../../models/owns/role';
 import EditTwoToneIcon from '@mui/icons-material/EditTwoTone';
 import useAuth from '../../../hooks/useAuth';
 import Form from '../components/form';
@@ -45,13 +43,11 @@ import * as Yup from 'yup';
 import { IField } from '../type';
 import { formatSelect } from '../../../utils/formatters';
 import { CompanySettingsContext } from '../../../contexts/CompanySettingsContext';
-import { SearchCriteria, SortDirection } from '../../../models/owns/page';
+import { SearchCriteria } from '../../../models/owns/page';
 import { onSearchQueryChange } from '../../../utils/overall';
 import SearchInput from '../components/SearchInput';
 import CancelIcon from '@mui/icons-material/Cancel';
 import ConfirmDialog from '../components/ConfirmDialog';
-import { useGridApiRef } from '@mui/x-data-grid-pro';
-import useGridStatePersist from '../../../hooks/useGridStatePersist';
 import InviteUserDialog from './components/InviteUserDialog';
 import { isEmailVerificationEnabled } from '../../../config';
 
@@ -268,163 +264,114 @@ const People = ({ openModal, handleCloseModal }: PropsType) => {
     };
   }, [singleUser, users]);
 
-  const onPageSizeChange = (size: number) => {
-    setCriteria({ ...criteria, pageSize: size });
-  };
-  const onPageChange = (number: number) => {
-    setCriteria({ ...criteria, pageNum: number });
-  };
+  const tableState = useTableState({
+    prefix: 'users',
+    setCriteria,
+    fieldMapping: {
+      name: 'firstName',
+      email: 'email',
+      phone: 'phone',
+      jobTitle: 'jobTitle',
+      role: 'role.name',
+      rate: 'rate',
+      lastLogin: 'lastLogin'
+    }
+  });
 
   // let fields: Array<IField> = [];
 
   // const shape = {};
 
-  const columns: GridEnrichedColDef<OwnUser>[] = [
-    {
-      field: 'name',
-      headerName: t('name'),
-      width: 150,
-      valueGetter: (params) =>
-        `${params.row.firstName} ${params.row.lastName}${
-          params.row.enabled ? '' : ` (${t('disabled')})`
+  const columnHelper = createColumnHelper<OwnUser>();
+  const columns: CustomDatagridColumn2<OwnUser>[] = [
+    columnHelper.accessor(
+      (row) =>
+        `${row.firstName} ${row.lastName}${
+          row.enabled ? '' : ` (${t('disabled')})`
         }`,
-      renderCell: (params: GridRenderCellParams<string>) => (
-        <Box
-          sx={{
-            fontWeight: 'bold',
-            color: params.row.enabled ? 'inherit' : 'gray'
-          }}
-        >
-          {params.value}
-        </Box>
-      )
-    },
-    {
-      field: 'email',
-      headerName: t('email'),
-      width: 150
-    },
-    {
-      field: 'phone',
-      headerName: t('phone'),
-      width: 150
-    },
-    {
-      field: 'jobTitle',
-      headerName: t('job_title'),
-      width: 150
-    },
-    {
-      field: 'role',
-      headerName: t('role'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<Role>) =>
-        params.value.code === 'USER_CREATED'
-          ? params.value.name
-          : t(`${params.value.code}_name`)
-    },
-    {
-      field: 'rate',
-      headerName: t('hourly_rate'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<number>) =>
-        getFormattedCurrency(params.value)
-    },
-    {
-      field: 'lastLogin',
-      headerName: t('last_login'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<string>) =>
-        getFormattedDate(params.value)
-    },
-    {
-      field: 'actions',
-      type: 'actions',
-      headerName: t('actions'),
-      description: t('actions'),
-      getActions: (params: GridRowParams<OwnUser>) => {
-        let actions = [
-          <GridActionsCellItem
-            key="edit"
-            icon={<EditTwoToneIcon fontSize="small" color={'primary'} />}
-            onClick={() => handleOpenUpdate(Number(params.id))}
-            label={t('edit')}
-          />,
-          ...(params.row.enabled && !params.row.ownsCompany
-            ? [
-                <GridActionsCellItem
-                  key="disable"
-                  icon={<CancelIcon fontSize="small" color={'error'} />}
-                  onClick={() => handleOpenDisable(Number(params.id))}
-                  label={t('disable')}
-                />
-              ]
-            : [])
-        ];
-        if (!hasEditPermission(PermissionEntity.PEOPLE_AND_TEAMS, params.row))
-          actions = [];
-        return actions;
+      {
+        id: 'name',
+        header: t('name'),
+        size: 180,
+        cell: (info) => (
+          <Box
+            sx={{
+              fontWeight: 'bold',
+              color: info.row.original.enabled ? 'inherit' : 'gray'
+            }}
+          >
+            {info.getValue()}
+          </Box>
+        )
       }
-    }
+    ),
+    columnHelper.accessor('email', { header: t('email'), size: 200 }),
+    columnHelper.accessor('phone', { header: t('phone'), size: 150 }),
+    columnHelper.accessor('jobTitle', { header: t('job_title'), size: 150 }),
+    columnHelper.accessor(
+      (row) =>
+        row.role.code === 'USER_CREATED'
+          ? row.role.name
+          : t(`${row.role.code}_name`),
+      { id: 'role', header: t('role'), size: 150 }
+    ),
+    columnHelper.accessor((row) => getFormattedCurrency(row.rate), {
+      id: 'rate',
+      header: t('hourly_rate'),
+      size: 150
+    }),
+    columnHelper.accessor((row) => getFormattedDate(row.lastLogin), {
+      id: 'lastLogin',
+      header: t('last_login'),
+      size: 150
+    }),
+    columnHelper.display({
+      id: 'actions',
+      header: t('actions'),
+      size: 120,
+      enableSorting: false,
+      cell: ({ row }) =>
+        hasEditPermission(PermissionEntity.PEOPLE_AND_TEAMS, row.original) && (
+          <>
+            <Tooltip title={t('edit')}>
+              <IconButton
+                size="small"
+                aria-label={t('edit')}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleOpenUpdate(row.original.id);
+                }}
+              >
+                <EditTwoToneIcon fontSize="small" color="primary" />
+              </IconButton>
+            </Tooltip>
+            {row.original.enabled && !row.original.ownsCompany && (
+              <Tooltip title={t('disable')}>
+                <IconButton
+                  size="small"
+                  aria-label={t('disable')}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    handleOpenDisable(row.original.id);
+                  }}
+                >
+                  <CancelIcon fontSize="small" color="error" />
+                </IconButton>
+              </Tooltip>
+            )}
+          </>
+        )
+    })
   ];
-  const apiRef = useGridApiRef();
-  useGridStatePersist(apiRef, columns, 'users');
   const RenderPeopleList = () => (
-    <CustomDataGrid
-      apiRef={apiRef}
-      pageSize={criteria.pageSize}
-      page={criteria.pageNum}
-      rows={users.content}
-      rowCount={users.totalElements}
-      pagination
-      paginationMode="server"
-      sortingMode="server"
-      onPageSizeChange={onPageSizeChange}
-      onPageChange={onPageChange}
-      rowsPerPageOptions={[10, 20, 50]}
-      loading={loadingGet}
-      onSortModelChange={(model) => {
-        if (model.length === 0) {
-          setCriteria({
-            ...criteria,
-            sortField: undefined,
-            direction: undefined
-          });
-          return;
-        }
-
-        const fieldMapping = {
-          firstName: 'firstName',
-          lastName: 'lastName',
-          email: 'email',
-          rate: 'rate',
-          role: 'role.name'
-        };
-
-        const field = model[0].field;
-        const mappedField = fieldMapping[field];
-
-        if (!mappedField) return;
-
-        setCriteria({
-          ...criteria,
-          sortField: mappedField,
-          direction: (model[0].sort?.toUpperCase() || 'ASC') as SortDirection
-        });
-      }}
+    <CustomDatagrid2
       columns={columns}
-      components={{
-        Toolbar: GridToolbar
-      }}
-      initialState={{
-        columns: {
-          columnVisibilityModel: {}
-        }
-      }}
-      onRowClick={(params) => {
-        // setCurrentUser(users.find((user) => user.id === params.id));
-        handleOpenDetails(Number(params.id));
-      }}
+      data={users.content}
+      tableState={tableState}
+      totalRows={users.totalElements}
+      pageSizeOptions={[10, 20, 50]}
+      loading={loadingGet}
+      onRowClick={(row) => handleOpenDetails(row.id)}
     />
   );
 

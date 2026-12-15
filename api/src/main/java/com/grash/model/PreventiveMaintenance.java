@@ -28,7 +28,7 @@ public class PreventiveMaintenance extends WorkOrderBase {
 
     public boolean canBeEditedBy(OwnUser user) {
         return user.getRole().getEditOtherPermissions().contains(PermissionEntity.PREVENTIVE_MAINTENANCES)
-                || this.getCreatedBy().equals(user.getId());
+                || this.isCreatedBy(user);
     }
 
 }

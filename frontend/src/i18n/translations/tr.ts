@@ -1184,6 +1184,10 @@ const trJSON = {
   menu: 'Menü',
   show_columns: 'Sütunları göster',
   hide: 'Sakla',
+  pin: 'Sabitle',
+  unpin: 'Sabitlemeyi kaldır',
+  toggle_columns: 'Sütunları göster/gizle',
+  select_date_range: 'Tarih aralığı seçin',
   unsort: 'Sıralamayı kaldır',
   sort_by_ASC: 'Artana göre sırala',
   sort_by_DESC: 'Azalana göre sırala',
@@ -1780,7 +1784,24 @@ const trJSON = {
   'free_cmms.features.join_thousands':
     'Dünyanın en sezgisel ücretsiz CMMS\'sini kullanan binlerce bakım uzmanına katılın.',
   'free_cmms.features.get_started_no_card':
-    'Ücretsiz başlayın - Kredi kartı gerekmez'
+    'Ücretsiz başlayın - Kredi kartı gerekmez',
+  edit_reading: 'Okumayı Düzenle',
+  are_you_sure_delete_reading: 'Bu okumayı silmek istediğinizden emin misiniz?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'Bu PDF\'ye neler dahil edilmeli?',
+  work_order_information: 'İş emri bilgileri',
+  brand_color: 'Marka rengi',
+  email_contractors: 'Yüklenicilere E-posta Gönder',
+  email_contractors_description: 'Raporu yapılandırın ve yüklenicilere göndermek için isteğe bağlı bir mesaj ekleyin.',
+  custom_message_optional: 'Özel mesaj (isteğe bağlı)',
+  send_work_order_as_pdf: 'İş Emrini PDF Olarak Gönder',
+  report_sent_success: 'Rapor başarıyla gönderildi',
+  report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Değişiklikleri İptal Et',
+  discard_changes_question: 'Kaydedilmemiş değişiklikler iptal edilsin mi?\n Şimdi ayrılırsanız, kaydedilmemiş değişiklikleri kaybedersiniz',
+  edit_time: 'Süreyi Düzenle',
+  edit_cost: 'Maliyeti Düzenle'
 };
 
 export default trJSON;

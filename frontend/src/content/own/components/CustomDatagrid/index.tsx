@@ -1,9 +1,4 @@
-import {
-  DataGridPro,
-  DataGridProProps,
-  GridRowParams
-} from '@mui/x-data-grid-pro';
-import { DataGrid } from '@mui/x-data-grid';
+import { DataGrid, DataGridProps, GridRowParams } from '@mui/x-data-grid';
 import { useTranslation } from 'react-i18next';
 import { Stack, Typography, useTheme } from '@mui/material';
 import gridLocaleText from './GridLocaleText';
@@ -19,9 +14,8 @@ import useAuth from '../../../../hooks/useAuth';
 export type CustomDatagridColumn = GridEnrichedColDef & {
   uiConfigKey?: keyof Omit<UiConfiguration, 'id'>;
 };
-interface CustomDatagridProps extends DataGridProProps {
+interface CustomDatagridProps extends DataGridProps {
   notClickable?: boolean;
-  pro?: boolean;
   columns: CustomDatagridColumn[];
 }
 
@@ -49,7 +43,8 @@ function CustomDataGrid(props: CustomDatagridProps) {
 
   const translatedGridLocaleText = Object.fromEntries(
     Object.entries(gridLocaleText).map(([key, value]) => {
-      if (typeof value === 'function') {
+      // functions and component props (MuiTablePagination) pass through
+      if (typeof value !== 'string') {
         return [key, value];
       }
       return [key, t(value)];
@@ -57,8 +52,7 @@ function CustomDataGrid(props: CustomDatagridProps) {
   );
   return (
     <div ref={tableRef} style={{ height: tableHeight, width: '100%' }}>
-      {/*@ts-ignore*/}
-      <DataGridPro
+      <DataGrid
         sx={{
           ' .MuiDataGrid-columnHeader': {
             fontWeight: 'bold',

@@ -9,6 +9,7 @@ import Schedule from '../models/owns/schedule';
 import { getInitialPage, Page, SearchCriteria } from '../models/owns/page';
 import { Task } from '../models/owns/tasks';
 import { revertAll } from 'src/utils/redux';
+import { cancellableFetch } from 'src/utils/cancellableRequest';
 
 interface PreventiveMaintenanceState {
   preventiveMaintenances: Page<PreventiveMaintenance>;
@@ -127,17 +128,20 @@ export const reducer = slice.reducer;
 export const getPreventiveMaintenances =
   (criteria: SearchCriteria): AppThunk =>
     async (dispatch) => {
-      try {
-        dispatch(slice.actions.setLoadingGet({ loading: true }));
-        const preventiveMaintenances = await api.post<
-          Page<PreventiveMaintenance>
-        >(`${basePath}/search`, criteria);
-        dispatch(
-          slice.actions.getPreventiveMaintenances({ preventiveMaintenances })
-        );
-      } finally {
-        dispatch(slice.actions.setLoadingGet({ loading: false }));
-      }
+      await cancellableFetch(
+        'getPreventiveMaintenances',
+        (signal) =>
+          api.post<Page<PreventiveMaintenance>>(
+            `${basePath}/search`,
+            criteria,
+            { signal }
+          ),
+        (preventiveMaintenances) =>
+          dispatch(
+            slice.actions.getPreventiveMaintenances({ preventiveMaintenances })
+          ),
+        (loading) => dispatch(slice.actions.setLoadingGet({ loading }))
+      );
     };
 
 export const getSinglePreventiveMaintenance =

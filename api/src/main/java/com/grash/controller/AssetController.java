@@ -104,7 +104,7 @@ public class AssetController {
         if (optionalAsset.isPresent()) {
             Asset savedAsset = optionalAsset.get();
             if (user.getRole().getViewPermissions().contains(PermissionEntity.ASSETS) &&
-                    (user.getRole().getViewOtherPermissions().contains(PermissionEntity.ASSETS) || savedAsset.getCreatedBy().equals(user.getId()))) {
+                    (user.getRole().getViewOtherPermissions().contains(PermissionEntity.ASSETS) || savedAsset.isCreatedBy(user))) {
                 return assetMapper.toShowDto(savedAsset, assetService);
             } else throw new CustomException("Access denied", HttpStatus.FORBIDDEN);
         } else throw new CustomException("Not found", HttpStatus.NOT_FOUND);
@@ -190,7 +190,7 @@ public class AssetController {
         if (optionalAsset.isPresent()) {
             Asset savedAsset = optionalAsset.get();
             em.detach(savedAsset);
-            if (user.getRole().getEditOtherPermissions().contains(PermissionEntity.ASSETS) || savedAsset.getCreatedBy().equals(user.getId())
+            if (user.getRole().getEditOtherPermissions().contains(PermissionEntity.ASSETS) || savedAsset.isCreatedBy(user)
             ) {
                 if (!asset.getStatus().isReallyDown() && savedAsset.getStatus().isReallyDown()) {
                     assetService.stopDownTime(savedAsset.getId(), Helper.getLocale(user));
@@ -241,7 +241,7 @@ public class AssetController {
         Optional<Asset> optionalAsset = assetService.findById(id);
         if (optionalAsset.isPresent()) {
             Asset savedAsset = optionalAsset.get();
-            if (user.getId().equals(savedAsset.getCreatedBy()) ||
+            if (savedAsset.isCreatedBy(user) ||
                     user.getRole().getDeleteOtherPermissions().contains(PermissionEntity.ASSETS)) {
                 assetService.delete(id);
                 return new ResponseEntity<>(new SuccessResponse(true, "Deleted successfully"),

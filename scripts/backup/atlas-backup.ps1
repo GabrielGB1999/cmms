@@ -32,8 +32,11 @@ $MINIO_USER = "minio"
 $MINIO_PASSWORD = "minio123"
 
 # Try to load environment variables from .env file
-if (Test-Path ".env") {
-    Get-Content ".env" | ForEach-Object {
+# Prefer .\.env, else the repo root (this script lives in <repo>\scripts\backup)
+$envFile = ".env"
+if (-not (Test-Path $envFile)) { $envFile = Join-Path $PSScriptRoot "..\..\.env" }
+if (Test-Path $envFile) {
+    Get-Content $envFile | ForEach-Object {
         if ($_ -match '^\s*([^#][^=]+)=(.*)$') {
             $key = $Matches[1].Trim()
             $value = $Matches[2].Trim()
@@ -53,6 +56,12 @@ if (Test-Path ".env") {
         }
     }
 }
+
+# The db container knows the role it was created with; trust it over .env/defaults
+$containerUser = docker exec atlas_db printenv POSTGRES_USER 2>$null
+if ($LASTEXITCODE -eq 0 -and $containerUser) { $POSTGRES_USER = $containerUser.Trim() }
+$containerPwd = docker exec atlas_db printenv POSTGRES_PASSWORD 2>$null
+if ($LASTEXITCODE -eq 0 -and $containerPwd) { $POSTGRES_PWD = $containerPwd.Trim() }
 
 # Ensure backup directory exists
 if (-not (Test-Path $BACKUP_DIR)) {

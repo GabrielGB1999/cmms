@@ -1266,6 +1266,10 @@ const esJSON = {
   menu: 'Menú',
   show_columns: 'Mostrar columnas',
   hide: 'Ocultar',
+  pin: 'Fijar',
+  unpin: 'Desfijar',
+  toggle_columns: 'Mostrar/ocultar columnas',
+  select_date_range: 'Seleccionar rango de fechas',
   unsort: 'Desclasificar',
   sort_by_ASC: 'Ordenar por ASC',
   sort_by_DESC: 'Ordenar por DESC',
@@ -1828,7 +1832,24 @@ const esJSON = {
   'free_cmms.features.join_thousands':
     'Únase a miles de profesionales del mantenimiento que utilizan el GMAO gratuito más intuitivo del mundo.',
   'free_cmms.features.get_started_no_card':
-    'Comience gratis - No se requiere tarjeta de crédito'
+    'Comience gratis - No se requiere tarjeta de crédito',
+  edit_reading: 'Editar lectura',
+  are_you_sure_delete_reading: '¿Está seguro de que desea eliminar esta lectura?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: '¿Qué debe incluirse en este PDF?',
+  work_order_information: 'Información de la orden de trabajo',
+  brand_color: 'Color de marca',
+  email_contractors: 'Enviar correo a contratistas',
+  email_contractors_description: 'Configure el informe y agregue un mensaje opcional para enviar a los contratistas.',
+  custom_message_optional: 'Mensaje personalizado (opcional)',
+  send_work_order_as_pdf: 'Enviar orden de trabajo como PDF',
+  report_sent_success: 'Informe enviado con éxito',
+  report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Descartar cambios',
+  discard_changes_question: '¿Descartar cambios no guardados?\n Si sale ahora, perderá los cambios no guardados',
+  edit_time: 'Editar tiempo',
+  edit_cost: 'Editar costo'
 };
 
 export default esJSON;

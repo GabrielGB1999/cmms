@@ -19,13 +19,11 @@ import {
   useTheme
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import CustomDataGrid from '../components/CustomDatagrid';
-import {
-  GridRenderCellParams,
-  GridToolbar,
-  GridValueGetterParams
-} from '@mui/x-data-grid';
-import { GridEnrichedColDef } from '@mui/x-data-grid/models/colDef/gridColDef';
+import CustomDatagrid2, {
+  CustomDatagridColumn2
+} from '../components/CustomDatagrid2';
+import { createColumnHelper } from '@tanstack/react-table';
+import useTableState from '../../../hooks/useTableState';
 import Part from '../../../models/owns/part';
 import {
   addPart,
@@ -51,22 +49,17 @@ import {
   formatSelectMultiple,
   getFormattedCostPerUnit
 } from '../../../utils/formatters';
-import { UserMiniDTO } from '../../../models/user';
 import UserAvatars from '../components/UserAvatars';
 import { CustomSnackBarContext } from '../../../contexts/CustomSnackBarContext';
 import { CompanySettingsContext } from '../../../contexts/CompanySettingsContext';
 import useAuth from '../../../hooks/useAuth';
-import NoRowsMessageWrapper from '../components/NoRowsMessageWrapper';
 import { getImageAndFiles, onSearchQueryChange } from '../../../utils/overall';
-import { SearchCriteria, SortDirection } from '../../../models/owns/page';
+import { SearchCriteria } from '../../../models/owns/page';
 import { exportEntity } from '../../../slices/exports';
 import MoreVertTwoToneIcon from '@mui/icons-material/MoreVertTwoTone';
 import { PermissionEntity } from '../../../models/owns/role';
 import SearchInput from '../components/SearchInput';
 import { PlanFeature } from '../../../models/owns/subscriptionPlan';
-import { useGridApiRef } from '@mui/x-data-grid-pro';
-import useGridStatePersist from '../../../hooks/useGridStatePersist';
-import { CategoryMiniDTO } from '../../../models/owns/category';
 import { getErrorMessage } from '../../../utils/api';
 import { clickable } from '../../../utils/a11y';
 
@@ -203,12 +196,6 @@ const Parts = ({ setAction }: PropsType) => {
     };
   }, [singlePart, parts]);
 
-  const onPageSizeChange = (size: number) => {
-    setCriteria({ ...criteria, pageSize: size });
-  };
-  const onPageChange = (number: number) => {
-    setCriteria({ ...criteria, pageNum: number });
-  };
 
   const handleTabsChange = (_event: ChangeEvent<{}>, value: string): void => {
     setCurrentTab(value);
@@ -234,89 +221,72 @@ const Parts = ({ setAction }: PropsType) => {
     // values.files = formatSelect(values.files);
     return newValues;
   };
-  const columns: GridEnrichedColDef<Part>[] = [
-    {
-      field: 'name',
-      headerName: t('name'),
-      description: t('name'),
-      width: 150,
-      renderCell: (params: GridRenderCellParams<string>) => (
-        <Box sx={{ fontWeight: 'bold' }}>{params.value}</Box>
-      )
-    },
-    {
-      field: 'cost',
-      headerName: t('cost'),
-      description: t('cost'),
-      valueGetter: (params) =>
-        getFormattedCostPerUnit(
-          params.value,
-          params.row.unit,
-          getFormattedCurrency
-        ),
-      width: 150
-    },
-    {
-      field: 'quantity',
-      headerName: t('quantity'),
-      description: t('quantity'),
-      width: 150,
-      renderCell: (params: GridRenderCellParams<number, Part>) => (
-        <Box sx={params.value < params.row.minQuantity ? { color: 'red' } : {}}>
-          {getFormattedQuantityWithUnit(params.value, params.row.unit)}{' '}
-          {params.value < params.row.minQuantity && t('(Running Low !)')}
-        </Box>
-      )
-    },
-    {
-      field: 'barcode',
-      headerName: t('barcode'),
-      description: t('barcode'),
-      width: 150
-    },
-    {
-      field: 'area',
-      headerName: t('area'),
-      description: t('area'),
-      width: 150
-    },
-    {
-      field: 'category',
-      headerName: t('category'),
-      description: t('category'),
-      valueGetter: (params: GridValueGetterParams<CategoryMiniDTO>) =>
-        params.value?.name,
-      width: 150
-    },
-    {
-      field: 'description',
-      headerName: t('description'),
-      description: t('description'),
-      width: 300
-    },
-    {
-      field: 'assignedTo',
-      headerName: t('assigned_to'),
-      description: t('assigned_to'),
-      width: 170,
-      renderCell: (params: GridRenderCellParams<UserMiniDTO[]>) => (
-        <UserAvatars users={params.value} />
-      )
-    },
-    {
-      field: 'createdAt',
-      headerName: t('created_at'),
-      description: t('created_at'),
-      width: 150,
-      valueGetter: (params: GridValueGetterParams<string>) =>
-        getFormattedDate(params.value)
-    },
-    {
-      field: 'openWorkOrders',
-      headerName: t('open_wo'),
-      description: t('open_wo'),
-      width: 150
+  const tableState = useTableState({
+    prefix: 'part',
+    setCriteria,
+    fieldMapping: {
+      name: 'name',
+      cost: 'cost',
+      category: 'category',
+      quantity: 'quantity',
+      description: 'description',
+      minQuantity: 'minQuantity',
+      customId: 'customId'
     }
+  });
+  const columnHelper = createColumnHelper<Part>();
+  const columns: CustomDatagridColumn2<Part>[] = [
+    columnHelper.accessor('name', {
+      header: t('name'),
+      size: 150,
+      cell: (info) => <Box sx={{ fontWeight: 'bold' }}>{info.getValue()}</Box>
+    }),
+    columnHelper.accessor(
+      (row) =>
+        getFormattedCostPerUnit(row.cost, row.unit, getFormattedCurrency),
+      { id: 'cost', header: t('cost'), size: 150 }
+    ),
+    columnHelper.accessor('quantity', {
+      header: t('quantity'),
+      size: 150,
+      cell: (info) => {
+        const low = info.getValue() < info.row.original.minQuantity;
+        return (
+          <Box sx={low ? { color: 'red' } : {}}>
+            {getFormattedQuantityWithUnit(
+              info.getValue(),
+              info.row.original.unit
+            )}{' '}
+            {low && t('(Running Low !)')}
+          </Box>
+        );
+      }
+    }),
+    columnHelper.accessor('barcode', { header: t('barcode'), size: 150 }),
+    columnHelper.accessor('area', { header: t('area'), size: 150 }),
+    columnHelper.accessor((row) => row.category?.name, {
+      id: 'category',
+      header: t('category'),
+      size: 150
+    }),
+    columnHelper.accessor('description', {
+      header: t('description'),
+      size: 300
+    }),
+    columnHelper.accessor('assignedTo', {
+      header: t('assigned_to'),
+      size: 170,
+      cell: (info) => <UserAvatars users={info.getValue() ?? []} />
+    }),
+    columnHelper.accessor((row) => getFormattedDate(row.createdAt), {
+      id: 'createdAt',
+      header: t('created_at'),
+      size: 150
+    }),
+    columnHelper.accessor('openWorkOrders', {
+      header: t('open_wo'),
+      size: 150
+    })
   ];
   const fields: Array<IField> = [
     {
@@ -434,8 +404,6 @@ const Parts = ({ setAction }: PropsType) => {
       label: t('files')
     }
   ];
-  const apiRef = useGridApiRef();
-  useGridStatePersist(apiRef, columns, 'part');
   const shape = {
     name: Yup.string().required(t('required_part_name'))
   };
@@ -705,68 +673,16 @@ const Parts = ({ setAction }: PropsType) => {
         </IconButton>
       </Stack>
       {currentTab === 'list' && (
-        <CustomDataGrid
-          apiRef={apiRef}
+        <CustomDatagrid2
           columns={columns}
-          pageSize={criteria.pageSize}
-          page={criteria.pageNum}
-          rows={parts.content}
-          rowCount={parts.totalElements}
-          pagination
-          paginationMode="server"
-          sortingMode="server"
-          onPageSizeChange={onPageSizeChange}
-          onPageChange={onPageChange}
-          rowsPerPageOptions={[10, 20, 50]}
+          data={parts.content}
+          tableState={tableState}
+          totalRows={parts.totalElements}
+          pageSizeOptions={[10, 20, 50]}
           loading={loadingGet}
-          onSortModelChange={(model) => {
-            if (model.length === 0) {
-              setCriteria({
-                ...criteria,
-                sortField: undefined,
-                direction: undefined
-              });
-              return;
-            }
-
-            const fieldMapping = {
-              name: 'name',
-              cost: 'cost',
-              category: 'category',
-              quantity: 'quantity',
-              description: 'description',
-              minQuantity: 'minQuantity',
-              customId: 'customId'
-            };
-
-            const field = model[0].field;
-            const mappedField = fieldMapping[field];
-
-            if (!mappedField) return;
-
-            setCriteria({
-              ...criteria,
-              sortField: mappedField,
-              direction: (model[0].sort?.toUpperCase() ||
-                'ASC') as SortDirection
-            });
-          }}
-          components={{
-            NoRowsOverlay: () => (
-              <NoRowsMessageWrapper
-                message={t('noRows.part.message')}
-                action={t('noRows.part.action')}
-              />
-            )
-          }}
-          onRowClick={(params) => {
-            handleOpenDetails(Number(params.id));
-          }}
-          initialState={{
-            columns: {
-              columnVisibilityModel: {}
-            }
-          }}
+          noRowsMessage={t('noRows.part.message')}
+          noRowsAction={t('noRows.part.action')}
+          onRowClick={(row) => handleOpenDetails(row.id)}
         />
       )}
       {currentTab === 'card' && (

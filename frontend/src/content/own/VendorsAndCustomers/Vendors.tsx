@@ -47,7 +47,6 @@ import NoRowsMessageWrapper from '../components/NoRowsMessageWrapper';
 import { SearchCriteria, SortDirection } from '../../../models/owns/page';
 import { onSearchQueryChange } from '../../../utils/overall';
 import SearchInput from '../components/SearchInput';
-import { useGridApiRef } from '@mui/x-data-grid-pro';
 import useGridStatePersist from '../../../hooks/useGridStatePersist';
 import { useBrand } from '../../../hooks/useBrand';
 import { getErrorMessage } from '../../../utils/api';
@@ -308,8 +307,7 @@ const Vendors = ({ openModal, handleCloseModal }: PropsType) => {
       width: 150
     }
   ];
-  const apiRef = useGridApiRef();
-  useGridStatePersist(apiRef, columns, 'vendor');
+  const gridState = useGridStatePersist('vendor');
 
   // const searchFilterProperties = ['name', 'companyName', 'vendorType', 'email'];
   const fieldsToRender = [
@@ -394,7 +392,7 @@ const Vendors = ({ openModal, handleCloseModal }: PropsType) => {
       }}
     >
       <CustomDataGrid
-        apiRef={apiRef}
+        {...gridState}
         pageSize={criteria.pageSize}
         page={criteria.pageNum}
         rows={vendors.content}
@@ -445,11 +443,6 @@ const Vendors = ({ openModal, handleCloseModal }: PropsType) => {
               action={t('noRows.vendor.action')}
             />
           )
-        }}
-        initialState={{
-          columns: {
-            columnVisibilityModel: {}
-          }
         }}
         onRowClick={(params) => handleOpenDetails(Number(params.id))}
       />

@@ -10,6 +10,8 @@ export interface GeneralPreferences {
   timeZone: string;
   daysBeforePrevMaintNotification: number;
   csvSeparator: string;
+  // company colour used on the PDF report; null falls back to the brand default
+  color?: string;
 
   autoAssignWorkOrders: boolean;
 

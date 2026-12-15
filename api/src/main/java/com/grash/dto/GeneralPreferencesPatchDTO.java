@@ -34,6 +34,7 @@ public class GeneralPreferencesPatchDTO {
     private boolean simplifiedWorkOrder;
     private int daysBeforePrevMaintNotification;
     private String csvSeparator;
+    private String color;
 
     public void setDaysBeforePrevMaintNotification(int daysBeforePrevMaintNotification) {
         if (daysBeforePrevMaintNotification < 0)

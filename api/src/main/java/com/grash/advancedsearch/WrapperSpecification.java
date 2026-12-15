@@ -9,7 +9,6 @@ import org.springframework.data.jpa.domain.Specification;
 import jakarta.persistence.criteria.*;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class WrapperSpecification<T> implements Specification<T> {
@@ -23,10 +22,30 @@ public class WrapperSpecification<T> implements Specification<T> {
 
     @Override
     public Predicate toPredicate(Root<T> root, CriteriaQuery<?> query, CriteriaBuilder cb) {
+        try {
+            SearchFieldPolicy.validate(root.getModel().getJavaType(), filterField.getField());
+            return buildPredicate(root, query, cb, getOperationOrThrow());
+        } catch (IllegalArgumentException e) {
+            // unknown attribute or unsupported path: a client error, not a 500
+            throw new InvalidSearchFieldException(filterField.getField());
+        }
+    }
 
-        String strToSearch = filterField.getValue().toString().toLowerCase();
+    private SearchOperation getOperationOrThrow() {
+        SearchOperation operation = filterField.getOperation() == null ? null :
+                SearchOperation.getSimpleOperation(filterField.getOperation());
+        if (operation == null) {
+            throw new InvalidSearchFieldException(filterField.getField());
+        }
+        return operation;
+    }
+
+    // query may be null (e.g. Specification used for a delete), see grashjs/cmms c6582646
+    private Predicate buildPredicate(Root<T> root, CriteriaQuery<?> query, CriteriaBuilder cb,
+                                     SearchOperation operation) {
+        String strToSearch = String.valueOf(filterField.getValue()).toLowerCase();
         Predicate result = null;
-        switch (Objects.requireNonNull(SearchOperation.getSimpleOperation(filterField.getOperation()))) {
+        switch (operation) {
             case CONTAINS:
                 result = cb.like(cb.lower(root.get(filterField.getField())), "%" + strToSearch + "%");
                 break;
@@ -109,13 +128,15 @@ public class WrapperSpecification<T> implements Specification<T> {
                 result = inClause;
                 break;
             }
-            case IN_MANY_TO_MANY:
-                Join<Object, Object> join = root.join(filterField.getField(), filterField.getJoinType());
+            case IN_MANY_TO_MANY: {
+                JoinType joinType = filterField.getJoinType() != null ? filterField.getJoinType() : JoinType.LEFT;
+                Join<Object, Object> join = root.join(filterField.getField(), joinType);
                 CriteriaBuilder.In<Object> inClause1 = cb.in(join.get("id"));
                 filterField.getValues().forEach(value -> inClause1.value(getRealValue(filterField.getEnumName(),
                         value)));
                 result = inClause1;
                 break;
+            }
         }
         return wrapAlternatives(result, root, query, cb);
     }

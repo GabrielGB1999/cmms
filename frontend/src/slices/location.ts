@@ -7,6 +7,7 @@ import Location, {
 } from '../models/owns/location';
 import api from '../utils/api';
 import { revertAll } from 'src/utils/redux';
+import { cancellableFetch } from 'src/utils/cancellableRequest';
 import { Pageable, pageableToQueryParams } from '../models/owns/page';
 
 interface LocationState {
@@ -112,24 +113,26 @@ const slice = createSlice({
 export const reducer = slice.reducer;
 
 export const getLocations = (): AppThunk => async (dispatch) => {
-  const locations = await api.get<Location[]>('locations');
-  dispatch(slice.actions.getLocations({ locations }));
+  await cancellableFetch(
+    'getLocations',
+    (signal) => api.get<Location[]>('locations', { signal }),
+    (locations) => dispatch(slice.actions.getLocations({ locations }))
+  );
 };
 export const getLocationsMini = (): AppThunk => async (dispatch) => {
-  try {
-    dispatch(slice.actions.setLoadingGet({ loading: true }));
-    const locations = await api.get<LocationMiniDTO[]>('locations/mini');
-
-    dispatch(slice.actions.getLocationsMini({ locations }));
-  } finally {
-    dispatch(slice.actions.setLoadingGet({ loading: false }));
-  }
+  await cancellableFetch(
+    'getLocationsMini',
+    (signal) => api.get<LocationMiniDTO[]>('locations/mini', { signal }),
+    (locations) => dispatch(slice.actions.getLocationsMini({ locations })),
+    (loading) => dispatch(slice.actions.setLoadingGet({ loading }))
+  );
 };
 export const addLocation =
   (location): AppThunk =>
   async (dispatch) => {
     const locationResponse = await api.post<Location>('locations', location);
     dispatch(slice.actions.addLocation({ location: locationResponse }));
+    return locationResponse.id;
   };
 export const editLocation =
   (id: number, location): AppThunk =>

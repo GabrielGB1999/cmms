@@ -17,7 +17,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -121,8 +120,7 @@ public class TeamService {
     public Page<TeamShowDTO> findBySearchCriteria(SearchCriteria searchCriteria) {
         SpecificationBuilder<Team> builder = new SpecificationBuilder<>();
         searchCriteria.getFilterFields().forEach(builder::with);
-        Pageable page = PageRequest.of(searchCriteria.getPageNum(), searchCriteria.getPageSize(),
-                searchCriteria.getDirection(), searchCriteria.getSortField());
+        Pageable page = searchCriteria.getPageable(Team.class);
         return teamRepository.findAll(builder.build(), page).map(teamMapper::toShowDto);
     }
 

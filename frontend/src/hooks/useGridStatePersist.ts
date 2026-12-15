@@ -1,85 +1,49 @@
-import React, {
-  useState,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef
-} from 'react';
-import { GridApiPro } from '@mui/x-data-grid-pro/models/gridApiPro';
-import { GridColDef } from '@mui/x-data-grid';
+import { useRef, useState } from 'react';
+import {
+  GridColumnVisibilityModel,
+  GridInitialState,
+  GridState
+} from '@mui/x-data-grid';
 
-const useGridStatePersist = (
-  apiRef: React.MutableRefObject<GridApiPro>,
-  columns: GridColDef[],
-  prefix: string
-) => {
+// Remembers which columns of an MUI DataGrid are hidden, per screen. The
+// free grid can't resize or reorder columns, and sorting and paging live in
+// the screen's search criteria, so visibility is all there is to keep.
+// Spread the result on the grid: <CustomDataGrid {...gridState} />
+const useGridStatePersist = (prefix: string) => {
   const stateItem = `${prefix}DataGridState`;
-  const hasRestoredSortingRef = useRef(false);
-  const hasRestoredPaginationRef = useRef(false);
-  const columnAttemptCountRef = useRef(0);
-  const MAX_COLUMN_ATTEMPTS = 20;
-
-  const saveSnapshot = useCallback(() => {
-    if (apiRef?.current?.exportState && localStorage) {
-      const currentState = apiRef.current.exportState();
-      localStorage.setItem(stateItem, JSON.stringify(currentState));
+  const [initialState] = useState<GridInitialState>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(stateItem));
+      return {
+        columns: {
+          columnVisibilityModel: saved?.columns?.columnVisibilityModel ?? {}
+        }
+      };
+    } catch (error) {
+      return { columns: { columnVisibilityModel: {} } };
     }
-  }, [apiRef, stateItem]);
+  });
+  const lastSaved = useRef<string>(
+    JSON.stringify(initialState.columns.columnVisibilityModel)
+  );
 
-  useLayoutEffect(() => {
-    const handleBeforeUnload = () => {
-      saveSnapshot();
-    };
-
-    window.addEventListener('beforeunload', handleBeforeUnload);
-
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-      saveSnapshot();
-    };
-  }, [saveSnapshot]);
-
-  useEffect(() => {
-    // Only proceed if we have columns and API reference
-    if (
-      columns?.length > 0 &&
-      apiRef?.current?.restoreState &&
-      localStorage?.getItem(stateItem)
-    ) {
-      try {
-        const state = JSON.parse(localStorage.getItem(stateItem));
-
-        // Restore columns
-        if (
-          columnAttemptCountRef.current < MAX_COLUMN_ATTEMPTS &&
-          state.columns
-        ) {
-          apiRef.current.restoreState({
-            columns: state.columns
-          });
-          columnAttemptCountRef.current += 1;
-        }
-
-        // Restore sorting only once
-        if (!hasRestoredSortingRef.current && state.sorting) {
-          apiRef.current.restoreState({
-            sorting: state.sorting
-          });
-          hasRestoredSortingRef.current = true;
-        }
-
-        // Restore pagination only once
-        if (!hasRestoredPaginationRef.current && state.pagination) {
-          apiRef.current.restoreState({
-            pagination: state.pagination
-          });
-          hasRestoredPaginationRef.current = true;
-        }
-      } catch (error) {
-        console.error('Error restoring grid state:', error);
-      }
+  const onStateChange = (state: GridState) => {
+    const model: GridColumnVisibilityModel =
+      state.columns?.columnVisibilityModel ?? {};
+    const json = JSON.stringify(model);
+    if (json === lastSaved.current) return;
+    lastSaved.current = json;
+    try {
+      localStorage.setItem(
+        stateItem,
+        JSON.stringify({ columns: { columnVisibilityModel: model } })
+      );
+    } catch (error) {
+      // storage blocked or full: the grid still works, it just won't remember
     }
-  }, [apiRef, columns, stateItem]);
+  };
+
+  return { initialState, onStateChange };
 };
 
 export default useGridStatePersist;

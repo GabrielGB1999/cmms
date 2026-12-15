@@ -53,7 +53,10 @@ check_container_running() {
 
 # Function to load environment variables from .env file
 load_env_file() {
-    if [ -f .env ]; then
+    # Prefer ./.env, else the repo root (this script lives in <repo>/scripts/backup)
+    ENV_FILE=.env
+    [ -f "$ENV_FILE" ] || ENV_FILE="$(dirname "$0")/../../.env"
+    if [ -f "$ENV_FILE" ]; then
         while IFS= read -r line || [ -n "$line" ]; do
             # Skip comments and empty lines
             [[ "$line" =~ ^#.*$ || -z "$line" ]] && continue
@@ -77,7 +80,7 @@ load_env_file() {
                     "MINIO_PASSWORD") MINIO_PASSWORD="$value" ;;
                 esac
             fi
-        done < .env
+        done < "$ENV_FILE"
     fi
 }
 
@@ -310,6 +313,9 @@ EOL
 
 # Load environment variables
 load_env_file
+# The db container knows the role it was created with; trust it over .env/defaults
+POSTGRES_USER=$(docker exec atlas_db printenv POSTGRES_USER 2>/dev/null || echo "$POSTGRES_USER")
+POSTGRES_PWD=$(docker exec atlas_db printenv POSTGRES_PASSWORD 2>/dev/null || echo "$POSTGRES_PWD")
 
 # Initialize flags
 SKIP_DB=false

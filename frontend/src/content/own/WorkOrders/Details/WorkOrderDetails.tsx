@@ -41,12 +41,15 @@ import Tasks from './Tasks';
 import LinkTwoToneIcon from '@mui/icons-material/LinkTwoTone';
 import ArchiveTwoToneIcon from '@mui/icons-material/ArchiveTwoTone';
 import PictureAsPdfTwoToneIcon from '@mui/icons-material/PictureAsPdfTwoTone';
+import EmailTwoToneIcon from '@mui/icons-material/EmailTwoTone';
+import ReportConfigModal from './ReportConfigModal';
+import SendReportModal from './SendReportModal';
 import PriorityWrapper from '../../components/PriorityWrapper';
 import TimerTwoToneIcon from '@mui/icons-material/TimerTwoTone';
 import {
   changeWorkOrderStatus,
   editWorkOrder,
-  getPDFReport,
+  isReportEmailEnabled,
   removeFileFromWorkOrder
 } from '../../../../slices/workOrder';
 import { useDispatch, useSelector } from '../../../../store';
@@ -58,7 +61,8 @@ import {
   editWOPartQuantities,
   getPartQuantitiesByWorkOrder
 } from '../../../../slices/partQuantity';
-import Labor from '../../../../models/owns/labor';
+import Labor, { hasRecordedTime } from '../../../../models/owns/labor';
+import AdditionalCost from '../../../../models/owns/additionalCost';
 import {
   controlTimer,
   deleteLabor,
@@ -137,6 +141,8 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
   const [openAddTimeModal, setOpenAddTimeModal] = useState<boolean>(false);
   const [openAddFileModal, setOpenAddFileModal] = useState<boolean>(false);
   const [openAddCostModal, setOpenAddCostModal] = useState<boolean>(false);
+  const [editedLabor, setEditedLabor] = useState<Labor>(null);
+  const [editedCost, setEditedCost] = useState<AdditionalCost>(null);
   const [openLinkModal, setOpenLinkModal] = useState<boolean>(false);
   const [openDiscrepancyModal, setOpenDiscrepancyModal] =
     useState<boolean>(false);
@@ -183,7 +189,11 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
   const openMenu = Boolean(anchorEl);
   const { companySettings, hasFeature } = useAuth();
   const { workOrderConfiguration, generalPreferences } = companySettings;
-  const [generatingReport, setGeneratingReport] = useState<boolean>(false);
+  const [openReportModal, setOpenReportModal] = useState<boolean>(false);
+  const [openSendReportModal, setOpenSendReportModal] =
+    useState<boolean>(false);
+  // Sending is offered only when the API has email enabled (ENABLE_EMAIL_NOTIFICATIONS)
+  const [reportEmailEnabled, setReportEmailEnabled] = useState<boolean>(false);
   const [openEditPrimaryTime, setOpenEditPrimaryTime] =
     useState<boolean>(false);
   const [primaryTimeHours, setPrimaryTimeHours] = useState<number>();
@@ -226,15 +236,11 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
         .catch(onArchiveFailure);
     }
   };
-  const onGenerateReport = () => {
-    setGeneratingReport(true);
-    dispatch(getPDFReport(workOrder.id))
-      .then((url: string) => {
-        handleCloseMenu();
-        window.open(url);
-      })
-      .finally(() => setGeneratingReport(false));
-  };
+  useEffect(() => {
+    isReportEmailEnabled()
+      .then(setReportEmailEnabled)
+      .catch(() => setReportEmailEnabled(false));
+  }, []);
   useEffect(() => {
     dispatch(getPartQuantitiesByWorkOrder(workOrder.id));
     dispatch(getLabors(workOrder.id));
@@ -271,10 +277,7 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
       },
       {
         name: 'completeTime',
-        condition:
-          labors
-            .filter((labor) => labor.logged)
-            .filter((labor) => labor.duration).length === 0,
+        condition: !hasRecordedTime(labors),
         message: 'required_labor_on_completion'
       },
       {
@@ -999,17 +1002,35 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
                               PermissionEntity.WORK_ORDERS,
                               workOrder
                             ) && (
-                              <IconButton
-                                sx={{ ml: 1 }}
-                                onClick={() =>
-                                  dispatch(deleteLabor(workOrder.id, labor.id))
-                                }
-                              >
-                                <DeleteTwoToneIcon
-                                  fontSize="small"
-                                  color="error"
-                                />
-                              </IconButton>
+                              <>
+                                <IconButton
+                                  sx={{ ml: 1 }}
+                                  aria-label={t('edit_time')}
+                                  onClick={() => {
+                                    setEditedLabor(labor);
+                                    setOpenAddTimeModal(true);
+                                  }}
+                                >
+                                  <EditTwoToneIcon
+                                    fontSize="small"
+                                    color="primary"
+                                  />
+                                </IconButton>
+                                <IconButton
+                                  sx={{ ml: 1 }}
+                                  aria-label={t('delete')}
+                                  onClick={() =>
+                                    dispatch(
+                                      deleteLabor(workOrder.id, labor.id)
+                                    )
+                                  }
+                                >
+                                  <DeleteTwoToneIcon
+                                    fontSize="small"
+                                    color="error"
+                                  />
+                                </IconButton>
+                              </>
                             )}
                           </Box>
                         }
@@ -1112,22 +1133,38 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
                                 PermissionEntity.WORK_ORDERS,
                                 workOrder
                               ) && (
-                                <IconButton
-                                  sx={{ ml: 1 }}
-                                  onClick={() =>
-                                    dispatch(
-                                      deleteAdditionalCost(
-                                        workOrder.id,
-                                        additionalCost.id
+                                <>
+                                  <IconButton
+                                    sx={{ ml: 1 }}
+                                    aria-label={t('edit_cost')}
+                                    onClick={() => {
+                                      setEditedCost(additionalCost);
+                                      setOpenAddCostModal(true);
+                                    }}
+                                  >
+                                    <EditTwoToneIcon
+                                      fontSize="small"
+                                      color="primary"
+                                    />
+                                  </IconButton>
+                                  <IconButton
+                                    sx={{ ml: 1 }}
+                                    aria-label={t('delete')}
+                                    onClick={() =>
+                                      dispatch(
+                                        deleteAdditionalCost(
+                                          workOrder.id,
+                                          additionalCost.id
+                                        )
                                       )
-                                    )
-                                  }
-                                >
-                                  <DeleteTwoToneIcon
-                                    fontSize="small"
-                                    color="error"
-                                  />
-                                </IconButton>
+                                    }
+                                  >
+                                    <DeleteTwoToneIcon
+                                      fontSize="small"
+                                      color="error"
+                                    />
+                                  </IconButton>
+                                </>
                               )}
                             </Box>
                           }
@@ -1528,8 +1565,12 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
       </Grid>
       <AddTimeModal
         open={openAddTimeModal}
-        onClose={() => setOpenAddTimeModal(false)}
+        onClose={() => {
+          setOpenAddTimeModal(false);
+          setEditedLabor(null);
+        }}
         workOrderId={workOrder.id}
+        labor={editedLabor}
       />
       <AddFileModal
         open={openAddFileModal}
@@ -1538,8 +1579,12 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
       />
       <AddCostModal
         open={openAddCostModal}
-        onClose={() => setOpenAddCostModal(false)}
+        onClose={() => {
+          setOpenAddCostModal(false);
+          setEditedCost(null);
+        }}
         workOrderId={workOrder.id}
+        additionalCost={editedCost}
       />
       <LinkModal
         open={openLinkModal}
@@ -1588,6 +1633,17 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
         }}
         onComplete={onCompleteWO}
       />
+      <ReportConfigModal
+        open={openReportModal}
+        onClose={() => setOpenReportModal(false)}
+        workOrderId={workOrder.id}
+      />
+      <SendReportModal
+        open={openSendReportModal}
+        onClose={() => setOpenSendReportModal(false)}
+        workOrderId={workOrder.id}
+        defaultCustomers={workOrder.customers}
+      />
       <Menu anchorEl={anchorEl} open={openMenu} onClose={handleCloseMenu}>
         <MenuItem
           onClick={() => {
@@ -1600,16 +1656,32 @@ export default function WorkOrderDetails(props: WorkOrderDetailsProps) {
             <Typography variant="h6">{t('link')}</Typography>
           </Stack>
         </MenuItem>
-        <MenuItem disabled={generatingReport} onClick={onGenerateReport}>
+        <MenuItem
+          onClick={() => {
+            setOpenReportModal(true);
+            handleCloseMenu();
+          }}
+        >
           <Stack spacing={2} direction="row">
-            {generatingReport ? (
-              <CircularProgress size="1rem" />
-            ) : (
-              <PictureAsPdfTwoToneIcon />
-            )}
+            <PictureAsPdfTwoToneIcon />
             <Typography variant="h6">{t('pdf_report')}</Typography>
           </Stack>
         </MenuItem>
+        {reportEmailEnabled && (
+          <MenuItem
+            onClick={() => {
+              setOpenSendReportModal(true);
+              handleCloseMenu();
+            }}
+          >
+            <Stack spacing={2} direction="row">
+              <EmailTwoToneIcon />
+              <Typography variant="h6">
+                {t('send_work_order_as_pdf')}
+              </Typography>
+            </Stack>
+          </MenuItem>
+        )}
         <MenuItem onClick={onArchive}>
           <Stack spacing={2} direction="row">
             <ArchiveTwoToneIcon />

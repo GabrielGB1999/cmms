@@ -1348,6 +1348,10 @@ const frJSON = {
   menu: 'Menu',
   show_columns: 'Afficher les colonnes',
   hide: 'Cacher',
+  pin: 'Épingler',
+  unpin: 'Désépingler',
+  toggle_columns: 'Afficher/masquer les colonnes',
+  select_date_range: 'Sélectionner une période',
   unsort: 'Détrier',
   sort_by_ASC: 'Trier par ASC',
   sort_by_DESC: 'Trier par DESC',
@@ -1868,7 +1872,25 @@ const frJSON = {
   'free_cmms.features.join_thousands':
     'Rejoignez des milliers de professionnels de la maintenance utilisant la GMAO gratuite la plus intuitive au monde.',
   'free_cmms.features.get_started_no_card':
-    'Commencez gratuitement - Aucune carte de crédit requise'
+    'Commencez gratuitement - Aucune carte de crédit requise',
+  edit_reading: 'Modifier la lecture',
+  are_you_sure_delete_reading: 'Êtes-vous sûr de vouloir supprimer cette lecture ?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'Que doit contenir ce PDF ?',
+  work_order_information: "Informations de l'ordre de travail",
+  brand_color: 'Couleur de marque',
+  email_contractors: 'Envoyer un email aux prestataires',
+  email_contractors_description:
+    'Configurez le rapport et ajoutez un message optionnel à envoyer aux prestataires.',
+  custom_message_optional: 'Message personnalisé (optionnel)',
+  send_work_order_as_pdf: "Envoyer l'ordre de travail en PDF",
+  report_sent_success: 'Rapport envoyé avec succès',
+  report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Annuler les modifications',
+  discard_changes_question: 'Annuler les modifications non enregistrées ?\n Si vous quittez maintenant, vous perdrez les modifications non enregistrées',
+  edit_time: 'Modifier le temps',
+  edit_cost: 'Modifier le coût'
 };
 
 export default frJSON;

@@ -1,6 +1,7 @@
 package com.grash.model.abstracts;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.grash.model.OwnUser;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -29,5 +30,9 @@ public abstract class Audit extends DateAudit {
     @LastModifiedBy
     private Long updatedBy;
 
+    /** Null-safe: rows created by the system (imports, scheduled jobs) have no createdBy. */
+    public boolean isCreatedBy(OwnUser user) {
+        return user != null && user.getId() != null && user.getId().equals(createdBy);
+    }
 }
 

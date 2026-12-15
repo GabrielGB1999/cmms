@@ -28,6 +28,7 @@ import {
 } from '../../../slices/meter';
 import { useDispatch, useSelector } from '../../../store';
 import ConfirmDialog from '../components/ConfirmDialog';
+import useDiscardGuard from '../../../hooks/useDiscardGuard';
 import { detailDrawerWidth } from '../../../utils/responsiveDrawerWidth';
 import { useTranslation } from 'react-i18next';
 import * as React from 'react';
@@ -68,7 +69,6 @@ import {
   onSearchQueryChange
 } from '../../../utils/overall';
 import SearchInput from '../components/SearchInput';
-import { useGridApiRef } from '@mui/x-data-grid-pro';
 import useGridStatePersist from '../../../hooks/useGridStatePersist';
 import { getErrorMessage } from '../../../utils/api';
 import SplitButton from '../components/SplitButton';
@@ -89,6 +89,8 @@ function Meters() {
   const { setTitle } = useContext(TitleContext);
   const [openAddModal, setOpenAddModal] = useState<boolean>(false);
   const [openUpdateModal, setOpenUpdateModal] = useState<boolean>(false);
+  const addGuard = useDiscardGuard(() => setOpenAddModal(false));
+  const updateGuard = useDiscardGuard(() => setOpenUpdateModal(false));
   const [openDrawer, setOpenDrawer] = useState<boolean>(false);
   const [currentMeter, setCurrentMeter] = useState<Meter>();
   const { meterId } = useParams();
@@ -305,8 +307,7 @@ function Meters() {
         getFormattedDate(params.value)
     }
   ];
-  const apiRef = useGridApiRef();
-  useGridStatePersist(apiRef, columns, 'meter');
+  const gridState = useGridStatePersist('meter');
   const fields: Array<IField> = [
     {
       name: 'name',
@@ -378,8 +379,9 @@ function Meters() {
       fullWidth
       maxWidth="md"
       open={openAddModal}
-      onClose={() => setOpenAddModal(false)}
+      onClose={addGuard.requestClose}
     >
+      {addGuard.discardDialog}
       <DialogTitle
         sx={{
           p: 3
@@ -405,6 +407,7 @@ function Meters() {
             submitText={t('add')}
             values={{}}
             onChange={({ field, e }) => {}}
+            onDirtyChange={addGuard.onDirtyChange}
             onSubmit={async (values) => {
               let formattedValues = formatValues(values);
               try {
@@ -432,8 +435,9 @@ function Meters() {
       fullWidth
       maxWidth="md"
       open={openUpdateModal}
-      onClose={() => setOpenUpdateModal(false)}
+      onClose={updateGuard.requestClose}
     >
+      {updateGuard.discardDialog}
       <DialogTitle
         sx={{
           p: 3
@@ -483,6 +487,7 @@ function Meters() {
                 : null
             }}
             onChange={({ field, e }) => {}}
+            onDirtyChange={updateGuard.onDirtyChange}
             onSubmit={async (values) => {
               let formattedValues = formatValues(values);
               try {
@@ -595,7 +600,7 @@ function Meters() {
             >
               <Box sx={{ width: '95%' }}>
                 <CustomDataGrid
-                  apiRef={apiRef}
+                  {...gridState}
                   columns={columns}
                   loading={loadingGet}
                   pageSize={criteria.pageSize}
@@ -648,11 +653,6 @@ function Meters() {
                         action={t('')}
                       />
                     )
-                  }}
-                  initialState={{
-                    columns: {
-                      columnVisibilityModel: {}
-                    }
                   }}
                 />
               </Box>

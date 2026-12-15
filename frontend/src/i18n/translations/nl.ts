@@ -1229,6 +1229,10 @@ const locale = {
   menu: 'Menu',
   show_columns: 'Toon kolommen',
   hide: 'Verbergen',
+  pin: 'Vastzetten',
+  unpin: 'Losmaken',
+  toggle_columns: 'Kolommen tonen/verbergen',
+  select_date_range: 'Datumbereik selecteren',
   unsort: 'Sorteer niet',
   sort_by_ASC: 'Sorteer oplopend',
   sort_by_DESC: 'Sorteren op DESC',
@@ -1774,6 +1778,23 @@ const locale = {
   'free_cmms.features.join_thousands':
     'Sluit u aan bij duizenden onderhoudsprofessionals die het meest intuïtieve gratis CMMS ter wereld gebruiken.',
   'free_cmms.features.get_started_no_card':
-    'Start gratis - Geen creditcard nodig'
+    'Start gratis - Geen creditcard nodig',
+  edit_reading: 'Meting bewerken',
+  are_you_sure_delete_reading: 'Weet u zeker dat u deze meting wilt verwijderen?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'Wat moet er in deze PDF worden opgenomen?',
+  work_order_information: 'Werkorderinformatie',
+  brand_color: 'Merkkleur',
+  email_contractors: 'E-mail aannemers',
+  email_contractors_description: 'Configureer het rapport en voeg een optioneel bericht toe om naar de aannemers te sturen.',
+  custom_message_optional: 'Aangepast bericht (optioneel)',
+  send_work_order_as_pdf: 'Werkorder als PDF verzenden',
+  report_sent_success: 'Rapport succesvol verzonden',
+  report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Wijzigingen annuleren',
+  discard_changes_question: 'Niet-opgeslagen wijzigingen annuleren?\n Als u nu weggaat, verliest u niet-opgeslagen wijzigingen',
+  edit_time: 'Tijd bewerken',
+  edit_cost: 'Kosten bewerken'
 };
 export default locale;

@@ -1030,6 +1030,10 @@ const locale = {
   menu: 'Menü',
   show_columns: 'Oszlopok megjelenítése',
   hide: 'Elrejtés',
+  pin: 'Rögzítés',
+  unpin: 'Rögzítés feloldása',
+  toggle_columns: 'Oszlopok be/ki',
+  select_date_range: 'Időszak kiválasztása',
   unsort: 'Rendezés megszüntetése',
   sort_by_ASC: 'Rendezés ASC szerint',
   sort_by_DESC: 'Rendezés DESC szerint',
@@ -1631,7 +1635,25 @@ const locale = {
   'free_cmms.features.join_thousands':
     'Csatlakozzon a világ legintuitívabb ingyenes GMAO-ját használó karbantartási szakemberek ezreihez.',
   'free_cmms.features.get_started_no_card':
-    'Kezdés ingyenesen - Nincs szükség hitelkártyára'
+    'Kezdés ingyenesen - Nincs szükség hitelkártyára',
+  edit_reading: 'Olvasás szerkesztése',
+  are_you_sure_delete_reading: 'Biztosan törli ezt az olvasást?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'Mit tartalmazzon ez a PDF?',
+  work_order_information: 'Munkautasítás információk',
+  brand_color: 'Márkaszín',
+  email_contractors: 'Vállalkozók e-mailben',
+  email_contractors_description: 'Állítsa be a jelentést, és adjon hozzá egy opcionális üzenetet a vállalkozóknak.',
+  custom_message_optional: 'Egyéni üzenet (opcionális)',
+  send_work_order_as_pdf: 'Munkautasítás küldése PDF-ként',
+  report_sent_success: 'Jelentés sikeresen elküldve',
+  report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Változtatások elvetése',
+  discard_changes_question: 'Elveti a nem mentett módosításokat?\n Ha most elmegy, elveszíti a nem mentett módosításokat',
+  edit_time: 'Idő szerkesztése',
+  edit_cost: 'Költség szerkesztése',
+  create: 'Create'
 };
 
 export default locale;

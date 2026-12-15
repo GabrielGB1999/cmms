@@ -926,6 +926,10 @@ const locale = {
   menu: '菜单',
   show_columns: '显示列',
   hide: '隐藏',
+  pin: '固定',
+  unpin: '取消固定',
+  toggle_columns: '显示/隐藏列',
+  select_date_range: '选择日期范围',
   unsort: '取消排序',
   sort_by_ASC: '按ASC排序',
   sort_by_DESC: '按DESC排序',
@@ -1448,7 +1452,25 @@ const locale = {
   'free_cmms.features.get_started_free': '免费开始',
   'free_cmms.features.ready_to_optimize': '准备好优化您的维护了吗？',
   'free_cmms.features.join_thousands': '加入成千上万使用全球最直观的免费 CMMS 的维护专业人士。',
-  'free_cmms.features.get_started_no_card': '免费开始 - 无需信用卡'
+  'free_cmms.features.get_started_no_card': '免费开始 - 无需信用卡',
+  edit_reading: '编辑读数',
+  are_you_sure_delete_reading: '确定要删除此读数吗？',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: '此PDF应包含哪些内容？',
+  work_order_information: '工单信息',
+  brand_color: '品牌颜色',
+  email_contractors: '发送邮件给承包商',
+  email_contractors_description: '配置报告并添加可选消息以发送给承包商。',
+  custom_message_optional: '自定义消息（可选）',
+  send_work_order_as_pdf: '以PDF形式发送工作单',
+  report_sent_success: '报告已成功发送',
+  report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: '放弃更改',
+  discard_changes_question: '放弃未保存的更改？\n 如果现在离开，您将丢失未保存的更改',
+  edit_time: '编辑时间',
+  edit_cost: '编辑成本',
+  create: 'Create'
 };
 
 export default locale;

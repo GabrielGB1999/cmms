@@ -60,6 +60,7 @@ const AssetDowntimes = ({ asset }: PropsType) => {
   const { assetDowntimesByAsset } = useSelector((state) => state.downtimes);
   const downtimes = assetDowntimesByAsset[asset?.id] ?? [];
   const { hasEditPermission, hasDeletePermission } = useAuth();
+  const [loading, setLoading] = useState<boolean>(true);
   const [openAddModal, setOpenAddModal] = useState<boolean>(false);
   const [openEditModal, setOpenEditModal] = useState<boolean>(false);
   const [currentDowntime, setCurrentDowntime] = useState<AssetDowntime>();
@@ -67,7 +68,10 @@ const AssetDowntimes = ({ asset }: PropsType) => {
   const { getFormattedDate } = useContext(CompanySettingsContext);
 
   useEffect(() => {
-    if (asset) dispatch(getAssetDowntimes(asset.id));
+    if (asset) {
+      setLoading(true);
+      dispatch(getAssetDowntimes(asset.id)).finally(() => setLoading(false));
+    }
   }, [asset]);
   const handleDelete = (id: number) => {
     if (window.confirm(t('confirm_delete_asset_downtime'))) {
@@ -308,6 +312,7 @@ const AssetDowntimes = ({ asset }: PropsType) => {
               <CustomDataGrid
                 columns={columns}
                 rows={downtimes.filter((downtime) => downtime.duration)}
+                loading={loading}
                 components={{
                   Toolbar: GridToolbar
                 }}

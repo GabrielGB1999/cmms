@@ -1257,6 +1257,10 @@ const ruJSON = {
   menu: 'Меню',
   show_columns: 'Показать столбцы',
   hide: 'Скрыть',
+  pin: 'Закрепить',
+  unpin: 'Открепить',
+  toggle_columns: 'Показать/скрыть столбцы',
+  select_date_range: 'Выберите диапазон дат',
   unsort: 'Сбросить сортировку',
   sort_by_ASC: 'Сортировать по возрастанию',
   sort_by_DESC: 'Сортировать по убыванию',
@@ -1842,7 +1846,24 @@ const ruJSON = {
   'free_cmms.features.join_thousands':
     'Присоединяйтесь к тысячам специалистов по техническому обслуживанию, использующим самую интуитивно понятную бесплатную CMMS в мире.',
   'free_cmms.features.get_started_no_card':
-    'Начать бесплатно - Кредитная карта не требуется'
+    'Начать бесплатно - Кредитная карта не требуется',
+  edit_reading: 'Редактировать показание',
+  are_you_sure_delete_reading: 'Вы уверены, что хотите удалить это показание?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'Что должно быть включено в этот PDF?',
+  work_order_information: 'Информация о заявке',
+  brand_color: 'Цвет бренда',
+  email_contractors: 'Отправить email подрядчикам',
+  email_contractors_description: 'Настройте отчет и добавьте необязательное сообщение для отправки подрядчикам.',
+  custom_message_optional: 'Пользовательское сообщение (необязательно)',
+  send_work_order_as_pdf: 'Отправить заказ как PDF',
+  report_sent_success: 'Отчет успешно отправлен',
+  report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Отменить изменения',
+  discard_changes_question: 'Отменить несохраненные изменения?\n Если вы уйдете сейчас, вы потеряете несохраненные изменения',
+  edit_time: 'Редактировать время',
+  edit_cost: 'Редактировать стоимость'
 };
 
 export default ruJSON;

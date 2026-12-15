@@ -1209,6 +1209,10 @@ const locale = {
   menu: 'Menu',
   show_columns: 'Show columns',
   hide: 'Hide',
+  pin: 'Pin',
+  unpin: 'Unpin',
+  toggle_columns: 'Toggle columns',
+  select_date_range: 'Select date range',
   unsort: 'Unsort',
   sort_by_ASC: 'Sort by ASC',
   sort_by_DESC: 'Sort by DESC',
@@ -1761,7 +1765,25 @@ const locale = {
     "Join thousands of maintenance professionals using the world's most intuitive free CMMS.",
   'free_cmms.features.get_started_no_card':
     'Get started for free - No credit card required',
-  skip_to_content: 'Skip to content'
+  skip_to_content: 'Skip to content',
+  edit_reading: 'Edit reading',
+  are_you_sure_delete_reading: 'Are you sure you want to delete this reading?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'What should be included on this PDF?',
+  work_order_information: 'Work order information',
+  brand_color: 'Brand color',
+  email_contractors: 'Email Contractors',
+  email_contractors_description:
+    'Configure the report and add an optional message to send to the contractors.',
+  custom_message_optional: 'Custom message (optional)',
+  send_work_order_as_pdf: 'Send Work Order as PDF',
+  report_sent_success: 'Report sent successfully',
+  report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Discard changes',
+  discard_changes_question: "Discard unsaved changes?\n If you leave now, you'll lose unsaved changes",
+  edit_time: 'Edit time',
+  edit_cost: 'Edit cost'
 };
 
 export default locale;

@@ -1255,6 +1255,10 @@ const ptBRJSON = {
   menu: 'Menu',
   show_columns: 'Mostrar colunas',
   hide: 'Ocultar',
+  pin: 'Fixar',
+  unpin: 'Desafixar',
+  toggle_columns: 'Mostrar/ocultar colunas',
+  select_date_range: 'Selecionar intervalo de datas',
   unsort: 'Desordenar',
   sort_by_ASC: 'Ordenar por ASC',
   sort_by_DESC: 'Ordenar por DESC',
@@ -1808,7 +1812,24 @@ const ptBRJSON = {
   'free_cmms.features.join_thousands':
     'Junte-se a milhares de profissionais de manutenção que usam o CMMS gratuito mais intuitivo do mundo.',
   'free_cmms.features.get_started_no_card':
-    'Comece de graça - Sem necessidade de cartão de crédito'
+    'Comece de graça - Sem necessidade de cartão de crédito',
+  edit_reading: 'Editar leitura',
+  are_you_sure_delete_reading: 'Tem certeza de que deseja excluir esta leitura?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'O que deve ser incluído neste PDF?',
+  work_order_information: 'Informações da ordem de serviço',
+  brand_color: 'Cor da marca',
+  email_contractors: 'E-mail para contratantes',
+  email_contractors_description: 'Configure o relatório e adicione uma mensagem opcional para enviar aos contratantes.',
+  custom_message_optional: 'Mensagem personalizada (opcional)',
+  send_work_order_as_pdf: 'Enviar ordem de serviço como PDF',
+  report_sent_success: 'Relatório enviado com sucesso',
+  report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Descartar alterações',
+  discard_changes_question: 'Descartar alterações não salvas?\n Se você sair agora, perderá as alterações não salvas',
+  edit_time: 'Editar tempo',
+  edit_cost: 'Editar custo'
 };
 
 export default ptBRJSON;

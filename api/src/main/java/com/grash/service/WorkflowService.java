@@ -1,23 +1,28 @@
 package com.grash.service;
 
+import com.grash.dto.RequestApproveDTO;
 import com.grash.dto.WorkflowPatchDTO;
 import com.grash.exception.CustomException;
 import com.grash.mapper.WorkflowMapper;
 import com.grash.model.*;
 import com.grash.model.enums.ApprovalStatus;
+import com.grash.model.enums.AssetStatus;
 import com.grash.model.enums.workflow.WFMainCondition;
 import com.grash.repository.WorkflowRepository;
 import com.grash.utils.AuditComparator;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Optional;
+import java.util.function.BiPredicate;
 import java.util.stream.Collectors;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class WorkflowService {
     private final WorkflowRepository workflowRepository;
@@ -26,6 +31,8 @@ public class WorkflowService {
     private final RequestService requestService;
     private final AssetService assetService;
     private final PurchaseOrderService purchaseOrderService;
+    private final UserService userService;
+    private final LocationFilterService locationFilterService;
 
     public Workflow create(Workflow Workflow) {
         return workflowRepository.save(Workflow);
@@ -59,7 +66,7 @@ public class WorkflowService {
     }
 
     public void runWorkOrder(Workflow workflow, WorkOrder workOrder) {
-        if (workflow.getSecondaryConditions().stream().allMatch(workflowCondition -> workflowCondition.isMetForWorkOrder(workOrder))) {
+        if (workflow.getSecondaryConditions().stream().allMatch(workflowCondition -> workflowCondition.isMetForWorkOrder(workOrder, isSameOrDescendant(workflow)))) {
             WorkflowAction action = workflow.getAction();
             switch (action.getWorkOrderAction()) {
                 case ADD_CHECKLIST:
@@ -94,7 +101,7 @@ public class WorkflowService {
     }
 
     public void runRequest(Workflow workflow, Request request) {
-        if (workflow.getSecondaryConditions().stream().allMatch(workflowCondition -> workflowCondition.isMetForRequest(request))) {
+        if (workflow.getSecondaryConditions().stream().allMatch(workflowCondition -> workflowCondition.isMetForRequest(request, isSameOrDescendant(workflow)))) {
             WorkflowAction action = workflow.getAction();
             switch (action.getRequestAction()) {
                 case ADD_CHECKLIST:
@@ -121,11 +128,40 @@ public class WorkflowService {
                 case ASSIGN_PRIORITY:
                     request.setPriority(action.getPriority());
                     break;
+                case APPROVE:
+                    approve(workflow, request);
+                    break;
                 default:
                     break;
             }
             requestService.save(request);
         }
+    }
+
+    private BiPredicate<Location, Location> isSameOrDescendant(Workflow workflow) {
+        Long companyId = workflow.getCompany().getId();
+        return (location, ancestor) -> locationFilterService.isSameOrDescendant(location, ancestor, companyId);
+    }
+
+    /**
+     * Approves without running REQUEST_APPROVED workflows (requestService.approve never does), so an APPROVE action
+     * cannot re-trigger itself. Acts as the workflow's creator, or the company owner if the creator is gone.
+     */
+    private void approve(Workflow workflow, Request request) {
+        if (request.getWorkOrder() != null || request.isCancelled()) return;
+        Long companyId = workflow.getCompany().getId();
+        Optional<OwnUser> approver = Optional.ofNullable(workflow.getCreatedBy())
+                .flatMap(userService::findById)
+                .filter(user -> user.getCompany().getId().equals(companyId))
+                .or(() -> userService.findByCompany(companyId).stream().filter(OwnUser::isOwnsCompany).findFirst());
+        if (approver.isEmpty()) {
+            log.warn("Workflow {} cannot approve request {}: no creator or company owner", workflow.getId(),
+                    request.getId());
+            return;
+        }
+        RequestApproveDTO approveDTO = new RequestApproveDTO();
+        approveDTO.setAssetStatus(AssetStatus.DOWN);
+        requestService.approve(request, approveDTO, approver.get());
     }
 
     public void runPurchaseOrder(Workflow workflow, PurchaseOrder purchaseOrder) {

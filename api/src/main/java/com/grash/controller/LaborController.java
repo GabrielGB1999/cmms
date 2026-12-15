@@ -91,7 +91,7 @@ public class LaborController {
                 } else {
                     Labor labor = new Labor(user, user.getRate(), new Date(), optionalWorkOrder.get(), true,
                             TimeStatus.RUNNING);
-                    return laborService.create(labor);
+                    return laborService.create(labor, user.getCompany().getId());
                 }
             } else {
                 if (optionalLabor.isPresent()) {
@@ -116,7 +116,7 @@ public class LaborController {
                 workOrder.setFirstTimeToReact(new Date());
                 workOrderService.save(workOrder);
             }
-            return laborService.create(laborReq);
+            return laborService.create(laborReq, user.getCompany().getId());
         } else throw new CustomException("Access denied", HttpStatus.FORBIDDEN);
     }
 

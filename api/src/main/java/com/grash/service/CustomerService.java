@@ -15,12 +15,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -61,11 +61,14 @@ public class CustomerService {
         return customerRepository.findByCompany_Id(id);
     }
 
+    public List<Customer> findByCompanyAndIdIn(Long companyId, Collection<Long> ids) {
+        return customerRepository.findByCompany_IdAndIdIn(companyId, ids);
+    }
+
     public Page<Customer> findBySearchCriteria(SearchCriteria searchCriteria) {
         SpecificationBuilder<Customer> builder = new SpecificationBuilder<>();
         searchCriteria.getFilterFields().forEach(builder::with);
-        Pageable page = PageRequest.of(searchCriteria.getPageNum(), searchCriteria.getPageSize(),
-                searchCriteria.getDirection(), searchCriteria.getSortField());
+        Pageable page = searchCriteria.getPageable(Customer.class);
         return customerRepository.findAll(builder.build(), page);
     }
 

@@ -4,20 +4,27 @@ import type { AppThunk } from 'src/store';
 import WorkOrder from '../models/owns/workOrder';
 import api from '../utils/api';
 import { Task } from '../models/owns/tasks';
-import { getInitialPage, Page, SearchCriteria } from '../models/owns/page';
+import {
+  FilterField,
+  getInitialPage,
+  Page,
+  SearchCriteria
+} from '../models/owns/page';
 import {
   WorkOrderBase,
   WorkOrderBaseMiniDTO
 } from 'src/models/owns/workOrderBase';
 import PreventiveMaintenance from 'src/models/owns/preventiveMaintenance';
 import { revertAll } from 'src/utils/redux';
+import { cancellableFetch } from 'src/utils/cancellableRequest';
 import File from '../models/owns/file';
 
 const basePath = 'work-orders';
 
 export interface CalendarEvent<T extends WorkOrderBase> {
   type: string;
-  date: Date;
+  date: string;
+  endDate: string;
   event: T;
 }
 
@@ -201,29 +208,28 @@ export const reducer = slice.reducer;
 export const getWorkOrders =
   (criteria: SearchCriteria): AppThunk =>
   async (dispatch) => {
-    try {
-      dispatch(slice.actions.setLoadingGet({ loading: true }));
-      const workOrders = await api.post<Page<WorkOrder>>(
-        `${basePath}/search`,
-        criteria
-      );
-      dispatch(slice.actions.getWorkOrders({ workOrders }));
-    } finally {
-      dispatch(slice.actions.setLoadingGet({ loading: false }));
-    }
+    await cancellableFetch(
+      'getWorkOrders',
+      (signal) =>
+        api.post<Page<WorkOrder>>(`${basePath}/search`, criteria, { signal }),
+      (workOrders) => dispatch(slice.actions.getWorkOrders({ workOrders })),
+      (loading) => dispatch(slice.actions.setLoadingGet({ loading }))
+    );
   };
 
 export const getWorkOrdersMini =
   (criteria: SearchCriteria): AppThunk =>
   async (dispatch) => {
-    try {
-      const workOrders = await api.post<Page<WorkOrderBaseMiniDTO>>(
-        `${basePath}/search/mini`,
-        criteria
-      );
-      dispatch(slice.actions.getWorkOrdersMini({ workOrders }));
-    } finally {
-    }
+    await cancellableFetch(
+      'getWorkOrdersMini',
+      (signal) =>
+        api.post<Page<WorkOrderBaseMiniDTO>>(
+          `${basePath}/search/mini`,
+          criteria,
+          { signal }
+        ),
+      (workOrders) => dispatch(slice.actions.getWorkOrdersMini({ workOrders }))
+    );
   };
 export const getSingleWorkOrder =
   (id: number): AppThunk =>
@@ -331,25 +337,82 @@ export const getWorkOrdersByPart =
       })
     );
   };
+export interface ReportConfig {
+  cost: boolean;
+  tasks: boolean;
+  workOrderHistory: boolean;
+  estimatedTime: boolean;
+  locationAddress: boolean;
+  priority: boolean;
+  workOrderInformation: boolean;
+  relations: boolean;
+  files: boolean;
+  signature: boolean;
+}
+
+export const defaultReportConfig: ReportConfig = {
+  cost: true,
+  tasks: true,
+  workOrderHistory: true,
+  estimatedTime: true,
+  locationAddress: true,
+  priority: true,
+  workOrderInformation: true,
+  relations: true,
+  files: true,
+  signature: true
+};
+
+export interface WorkOrderSendReportDTO {
+  config?: ReportConfig;
+  message?: string;
+  customers: { id: number }[];
+}
+
 export const getPDFReport =
-  (id: number): AppThunk =>
-  async (dispatch): Promise<string> => {
-    const response = await api.get<{ success: boolean; message: string }>(
-      `${basePath}/report/${id}`
+  (id: number, config: ReportConfig = defaultReportConfig): AppThunk =>
+  async (dispatch): Promise<void> => {
+    const response = await api.post<Response>(
+      `${basePath}/report/${id}/stream`,
+      config,
+      { raw: true }
     );
-    const { message } = response;
-    return message;
+    const blob = await response.blob();
+    const disposition = response.headers.get('Content-Disposition') ?? '';
+    const match = disposition.match(/filename="?([^";\n]+)"?/);
+    const filename = match ? match[1] : 'Work Order Report.pdf';
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
   };
 
+export const sendWorkOrderReport =
+  (id: number, body: WorkOrderSendReportDTO): AppThunk =>
+  async (dispatch): Promise<void> => {
+    await api.post<{ success: boolean; message: string }>(
+      `${basePath}/${id}/report/send`,
+      body
+    );
+  };
+
+export const isReportEmailEnabled = (): Promise<boolean> =>
+  api.get<boolean>(`${basePath}/report/email-enabled`);
+
 export const getWorkOrderEvents =
-  (start: Date, end: Date): AppThunk =>
+  (start: Date, end: Date, filterFields: FilterField[] = null): AppThunk =>
   async (dispatch) => {
     dispatch(slice.actions.setLoadingGet({ loading: true }));
     const response = await api.post<
       CalendarEvent<WorkOrder | PreventiveMaintenance>[]
     >(`${basePath}/events`, {
       start,
-      end
+      end,
+      filterFields
     });
     dispatch(
       slice.actions.getEvents({

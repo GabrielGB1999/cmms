@@ -1,5 +1,6 @@
 package com.grash.service;
 
+import com.grash.advancedsearch.FilterField;
 import com.grash.advancedsearch.SearchCriteria;
 import com.grash.advancedsearch.SpecificationBuilder;
 import com.grash.dto.CalendarEvent;
@@ -22,7 +23,6 @@ import org.quartz.Trigger;
 import org.quartz.TriggerKey;
 import org.quartz.spi.OperableTrigger;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -31,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 import jakarta.persistence.EntityManager;
 
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 
@@ -107,8 +108,7 @@ public class PreventiveMaintenanceService {
     public Page<PreventiveMaintenanceShowDTO> findBySearchCriteria(SearchCriteria searchCriteria) {
         SpecificationBuilder<PreventiveMaintenance> builder = new SpecificationBuilder<>();
         searchCriteria.getFilterFields().forEach(builder::with);
-        Pageable page = PageRequest.of(searchCriteria.getPageNum(), searchCriteria.getPageSize(),
-                searchCriteria.getDirection(), searchCriteria.getSortField());
+        Pageable page = searchCriteria.getPageable(PreventiveMaintenance.class);
         return preventiveMaintenanceRepository.findAll(builder.build(), page).map(preventiveMaintenanceMapper::toShowDto);
     }
 
@@ -124,9 +124,26 @@ public class PreventiveMaintenanceService {
         }
     }
 
-    public List<CalendarEvent<PreventiveMaintenance>> getEvents(Date end, Long companyId) {
-        List<PreventiveMaintenance> preventiveMaintenances =
-                preventiveMaintenanceRepository.findByCreatedAtBeforeAndCompany_Id(end, companyId);
+    // work order list filters that also exist on PMs; others (status, archived...) would fail the search policy
+    private static final Set<String> CALENDAR_PM_FILTER_FIELDS = Set.of(
+            "dueDate", "priority", "estimatedDuration", "estimatedStartDate",
+            "description", "title", "requiredSignature", "image",
+            "category", "location", "team", "primaryUser",
+            "assignedTo", "customers", "files", "asset",
+            "company", "createdBy", "createdAt", "updatedAt"
+    );
+
+    public List<CalendarEvent<PreventiveMaintenance>> getEvents(Date end, Long companyId,
+                                                                List<FilterField> filterFields) {
+        SpecificationBuilder<PreventiveMaintenance> builder = new SpecificationBuilder<>();
+        builder.with(FilterField.builder().field("company").operation("eq").value(companyId)
+                .values(new ArrayList<>()).build());
+        builder.with(FilterField.builder().field("createdAt").operation("le").value(end)
+                .values(new ArrayList<>()).build());
+        if (filterFields != null) filterFields.stream()
+                .filter(filterField -> CALENDAR_PM_FILTER_FIELDS.contains(filterField.getField()))
+                .forEach(builder::with);
+        List<PreventiveMaintenance> preventiveMaintenances = preventiveMaintenanceRepository.findAll(builder.build());
         List<CalendarEvent<PreventiveMaintenance>> result = new ArrayList<>();
 
         for (PreventiveMaintenance preventiveMaintenance : preventiveMaintenances) {
@@ -172,7 +189,10 @@ public class PreventiveMaintenanceService {
 
                 // Convert fire times to calendar events
                 result.addAll(fireTimes.stream()
-                        .map(date -> new CalendarEvent<>("PREVENTIVE_MAINTENANCE", preventiveMaintenance, date))
+                        .map(fireTime -> CalendarEvent.endingAt("PREVENTIVE_MAINTENANCE", preventiveMaintenance,
+                                schedule.getDueDateDelay() == null ? fireTime :
+                                        new Date(fireTime.getTime() + TimeUnit.DAYS.toMillis(schedule.getDueDateDelay())),
+                                preventiveMaintenance.getEstimatedDuration()))
                         .collect(Collectors.toList()));
 
             } catch (SchedulerException e) {

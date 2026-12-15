@@ -1155,6 +1155,10 @@ const locale = {
   menu: 'قائمة طعام',
   show_columns: 'إظهار الأعمدة',
   hide: 'يخفي',
+  pin: 'تثبيت',
+  unpin: 'إلغاء التثبيت',
+  toggle_columns: 'إظهار/إخفاء الأعمدة',
+  select_date_range: 'اختر نطاقًا زمنيًا',
   unsort: 'إلغاء الفرز',
   sort_by_ASC: 'فرز حسب ASC',
   sort_by_DESC: 'فرز حسب DESC',
@@ -1669,7 +1673,24 @@ const locale = {
   'free_cmms.features.join_thousands':
     'انضم إلى آلاف متخصصي الصيانة الذين يستخدمون برنامج CMMS المجاني الأكثر سهولة في العالم.',
   'free_cmms.features.get_started_no_card':
-    'ابدأ مجاناً - لا حاجة لبطاقة ائتمان'
+    'ابدأ مجاناً - لا حاجة لبطاقة ائتمان',
+  edit_reading: 'تعديل القراءة',
+  are_you_sure_delete_reading: 'هل أنت متأكد أنك تريد حذف هذه القراءة؟',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'ما الذي يجب تضمينه في ملف PDF هذا؟',
+  work_order_information: 'معلومات أمر العمل',
+  brand_color: 'لون العلامة التجارية',
+  email_contractors: 'البريد الإلكتروني للمقاولين',
+  email_contractors_description: 'قم بتكوين التقرير وإضافة رسالة اختيارية لإرسالها إلى المقاولين.',
+  custom_message_optional: 'رسالة مخصصة (اختياري)',
+  send_work_order_as_pdf: 'إرسال أمر العمل كملف PDF',
+  report_sent_success: 'تم إرسال التقرير بنجاح',
+  report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'تجاهل التغييرات',
+  discard_changes_question: 'تجاهل التغييرات غير المحفوظة؟\n إذا غادرت الآن، ستفقد التغييرات غير المحفوظة',
+  edit_time: 'تعديل الوقت',
+  edit_cost: 'تعديل التكلفة'
 };
 
 export default locale;

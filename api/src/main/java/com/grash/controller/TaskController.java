@@ -65,10 +65,10 @@ public class TaskController {
 
     @GetMapping("/preventive-maintenance/{id}")
     @PreAuthorize("permitAll()")
-    public Collection<Task> getByPreventiveMaintenance(@PathVariable("id") Long id) {
+    public Collection<TaskShowDTO> getByPreventiveMaintenance(@PathVariable("id") Long id) {
         Optional<PreventiveMaintenance> optionalPreventiveMaintenance = preventiveMaintenanceService.findById(id);
         if (optionalPreventiveMaintenance.isPresent()) {
-            return taskService.findByPreventiveMaintenance(id);
+            return taskService.findByPreventiveMaintenance(id).stream().map(taskMapper::toShowDto).collect(Collectors.toList());
         } else throw new CustomException("Not found", HttpStatus.NOT_FOUND);
     }
 

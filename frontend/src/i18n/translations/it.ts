@@ -1229,6 +1229,10 @@ const locale = {
   menu: 'Menu',
   show_columns: 'Mostra colonne',
   hide: 'Nascondere',
+  pin: 'Fissa',
+  unpin: 'Sblocca',
+  toggle_columns: 'Mostra/nascondi colonne',
+  select_date_range: 'Seleziona intervallo di date',
   unsort: 'Non ordinare',
   sort_by_ASC: 'Ordina per ASC',
   sort_by_DESC: 'Ordina per DESC',
@@ -1782,7 +1786,24 @@ const locale = {
   'free_cmms.features.join_thousands':
     'Unisciti a migliaia di professionisti della manutenzione che utilizzano il CMMS gratuito più intuitivo al mondo.',
   'free_cmms.features.get_started_no_card':
-    'Inizia gratis - Nessuna carta di credito richiesta'
+    'Inizia gratis - Nessuna carta di credito richiesta',
+  edit_reading: 'Modifica lettura',
+  are_you_sure_delete_reading: 'Sei sicuro di voler eliminare questa lettura?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'Cosa dovrebbe essere incluso in questo PDF?',
+  work_order_information: 'Informazioni sull\'ordine di lavoro',
+  brand_color: 'Colore del marchio',
+  email_contractors: 'Invia email agli appaltatori',
+  email_contractors_description: 'Configura il report e aggiungi un messaggio opzionale da inviare agli appaltatori.',
+  custom_message_optional: 'Messaggio personalizzato (opzionale)',
+  send_work_order_as_pdf: 'Invia ordine di lavoro come PDF',
+  report_sent_success: 'Report inviato con successo',
+  report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Annulla le modifiche',
+  discard_changes_question: 'Annullare le modifiche non salvate?\n Se esci ora, perderai le modifiche non salvate',
+  edit_time: 'Modifica tempo',
+  edit_cost: 'Modifica costo'
 };
 
 export default locale;

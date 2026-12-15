@@ -7,7 +7,11 @@ spring:
     driver-class-name: org.postgresql.Driver
     hikari:
       leak-detection-threshold: 60000
-      maximum-pool-size: 20
+      # One API container against compose Postgres (max_connections=100): 30 covers the 10 Quartz
+      # threads plus web requests and leaves ~65 for psql, pg_dump backups and a second instance.
+      maximum-pool-size: 30
+      # Fail fast instead of hanging requests (and the health check) when the pool or DB is gone.
+      connection-timeout: 10000
   #    init:
   #      data-locations: classpath:data-preprod.sql
   #    tomcat:

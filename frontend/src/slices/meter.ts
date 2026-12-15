@@ -154,8 +154,13 @@ export const deleteMeter =
 export const getMetersByAsset =
   (id: number): AppThunk =>
     async (dispatch) => {
-      const meters = await api.get<Meter[]>(`${basePath}/asset/${id}`);
-      dispatch(slice.actions.getMetersByAsset({ id, meters }));
+      dispatch(slice.actions.setLoadingGet({ loading: true }));
+      try {
+        const meters = await api.get<Meter[]>(`${basePath}/asset/${id}`);
+        dispatch(slice.actions.getMetersByAsset({ id, meters }));
+      } finally {
+        dispatch(slice.actions.setLoadingGet({ loading: false }));
+      }
     };
 export const clearSingleMeter = (): AppThunk => async (dispatch) => {
   dispatch(slice.actions.clearSingleMeter({}));

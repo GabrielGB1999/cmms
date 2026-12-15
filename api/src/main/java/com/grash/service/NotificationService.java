@@ -9,14 +9,16 @@ import com.grash.model.Notification;
 import com.grash.model.OwnUser;
 import com.grash.model.PushNotificationToken;
 import com.grash.repository.NotificationRepository;
+import com.grash.security.CustomUserDetail;
 import io.github.jav.exposerversdk.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.messaging.simp.SimpMessageSendingOperations;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,7 +43,9 @@ public class NotificationService {
     }
 
     @Async
-    public void createMultiple(List<Notification> notifications, boolean mobile, String title) {
+    public void createMultiple(List<Notification> allNotifications, boolean mobile, String title) {
+        List<Notification> notifications = excludeCurrentUser(allNotifications);
+        if (notifications.isEmpty()) return;
         List<Notification> savedNotifications = notificationRepository.saveAll(notifications);
         savedNotifications.forEach(notification ->
                 messagingTemplate.convertAndSend("/notifications/" + notification.getUser().getId(), notification));
@@ -84,8 +88,7 @@ public class NotificationService {
     public Page<Notification> findBySearchCriteria(SearchCriteria searchCriteria) {
         SpecificationBuilder<Notification> builder = new SpecificationBuilder<>();
         searchCriteria.getFilterFields().forEach(builder::with);
-        Pageable page = PageRequest.of(searchCriteria.getPageNum(), searchCriteria.getPageSize(),
-                searchCriteria.getDirection(), searchCriteria.getSortField());
+        Pageable page = searchCriteria.getPageable(Notification.class);
         return notificationRepository.findAll(builder.build(), page);
     }
 
@@ -193,5 +196,16 @@ public class NotificationService {
 
     public void readAll(Long userId) {
         notificationRepository.readAll(userId);
+    }
+
+    // Don't notify users about their own changes.
+    List<Notification> excludeCurrentUser(List<Notification> notifications) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !(authentication.getPrincipal() instanceof CustomUserDetail principal))
+            return notifications;
+        Long currentUserId = principal.getUser().getId();
+        return notifications.stream()
+                .filter(notification -> !currentUserId.equals(notification.getUser().getId()))
+                .collect(Collectors.toList());
     }
 }

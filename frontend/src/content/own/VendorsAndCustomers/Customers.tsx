@@ -50,7 +50,6 @@ import Currency from '../../../models/owns/currency';
 import { SearchCriteria, SortDirection } from '../../../models/owns/page';
 import { onSearchQueryChange } from '../../../utils/overall';
 import SearchInput from '../components/SearchInput';
-import { useGridApiRef } from '@mui/x-data-grid-pro';
 import useGridStatePersist from '../../../hooks/useGridStatePersist';
 import { getErrorMessage } from '../../../utils/api';
 import { clickable } from '../../../utils/a11y';
@@ -363,8 +362,7 @@ const Customers = ({ openModal, handleCloseModal }: PropsType) => {
         params.value?.name
     }
   ];
-  const apiRef = useGridApiRef();
-  useGridStatePersist(apiRef, columns, 'customer');
+  const gridState = useGridStatePersist('customer');
   const RenderCustomersAddModal = () => (
     <Dialog fullWidth maxWidth="md" open={openModal} onClose={handleCloseModal} fullScreen={isMobile}>
       <DialogTitle
@@ -411,7 +409,7 @@ const Customers = ({ openModal, handleCloseModal }: PropsType) => {
       }}
     >
       <CustomDataGrid
-        apiRef={apiRef}
+        {...gridState}
         pageSize={criteria.pageSize}
         page={criteria.pageNum}
         rows={customers.content}
@@ -462,11 +460,6 @@ const Customers = ({ openModal, handleCloseModal }: PropsType) => {
               action={t('noRows.customer.action')}
             />
           )
-        }}
-        initialState={{
-          columns: {
-            columnVisibilityModel: {}
-          }
         }}
         onRowClick={(params) => handleOpenDetails(Number(params.id))}
       />

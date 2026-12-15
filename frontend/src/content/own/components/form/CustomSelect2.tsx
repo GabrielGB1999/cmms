@@ -1,6 +1,7 @@
 import {
   Autocomplete,
   Box,
+  createFilterOptions,
   Card,
   IconButton,
   InputAdornment,
@@ -10,7 +11,11 @@ import {
 } from '@mui/material';
 import { FormikProps, useFormikContext } from 'formik';
 import { useState } from 'react';
-import { getLocationChildren, getLocationsMini } from 'src/slices/location';
+import {
+  addLocation,
+  getLocationChildren,
+  getLocationsMini
+} from 'src/slices/location';
 import { IField, IHash } from '../../type';
 import SelectAssetModal from './SelectAssetModal'; // Import the new modal
 import SelectForm from './SelectForm';
@@ -21,19 +26,33 @@ import SelectTasksModal from './SelectTasks';
 import { getCustomersMini } from '../../../../slices/customer';
 import { getVendorsMini } from '../../../../slices/vendor';
 import { getUsersMini } from '../../../../slices/user';
-import { getAssetsMini } from '../../../../slices/asset';
+import { addAsset, getAssetsMini } from '../../../../slices/asset';
 import { getTeamsMini } from '../../../../slices/team';
 import AssignmentTwoToneIcon from '@mui/icons-material/AssignmentTwoTone';
 import EditTwoToneIcon from '@mui/icons-material/EditTwoTone';
 import AddCircleTwoToneIcon from '@mui/icons-material/AddCircleTwoTone';
 import { getPriorityLabel } from '../../../../utils/formatters';
-import { getCategories } from '../../../../slices/category';
+import { addCategory, getCategories } from '../../../../slices/category';
 import { getRoles } from '../../../../slices/role';
 import { getCurrencies } from '../../../../slices/currency';
 import ClearTwoToneIcon from '@mui/icons-material/ClearTwoTone';
 import { useTranslation } from 'react-i18next';
 import SelectLocationModal from './SelectLocationModal';
 import { clickable } from '../../../../utils/a11y';
+import useAuth from '../../../../hooks/useAuth';
+import { PermissionEntity } from '../../../../models/owns/role';
+import InlineCreateDialog from './InlineCreateDialog';
+import InviteUserDialog from '../../PeopleAndTeams/components/InviteUserDialog';
+
+const CREATE = '__create__';
+const defaultFilter = createFilterOptions<any>();
+const createPermissions = {
+  location: PermissionEntity.LOCATIONS,
+  parentLocation: PermissionEntity.LOCATIONS,
+  asset: PermissionEntity.ASSETS,
+  category: PermissionEntity.CATEGORIES,
+  user: PermissionEntity.PEOPLE_AND_TEAMS
+};
 
 export const CustomSelect = ({
   field,
@@ -59,6 +78,9 @@ export const CustomSelect = ({
   const { teamsMini } = useSelector((state) => state.teams);
   const { roles } = useSelector((state) => state.roles);
   const { currencies } = useSelector((state) => state.currencies);
+  const { hasCreatePermission, user } = useAuth();
+  // Name typed before picking "Create ...", or null while no creation is open
+  const [creating, setCreating] = useState<string>(null);
 
   const fetchCustomers = async () => {
     dispatch(getCustomersMini());
@@ -95,6 +117,87 @@ export const CustomSelect = ({
   let onOpen = field.onPress;
   let fieldValue = formik.values[field.name];
   const excluded = field.excluded;
+  const canCreate =
+    !!createPermissions[field.type2] &&
+    hasCreatePermission(createPermissions[field.type2]);
+  // Appends "Create "<typed text>"" (or "Invite") as the last option, so the
+  // arrow keys reach it like any other option.
+  const filterOptions = canCreate
+    ? (opts, params) => {
+        const filtered = defaultFilter(opts, params);
+        const name = params.inputValue.trim();
+        if (
+          name &&
+          !opts.some((o) => o.label?.toLowerCase() === name.toLowerCase())
+        )
+          filtered.push({
+            label: `${t(
+              field.type2 === 'user' ? 'invite' : 'create'
+            )} "${name}"`,
+            value: CREATE,
+            name
+          });
+        return filtered;
+      }
+    : undefined;
+  const onSelect = (newValue) => {
+    const create = (field.multiple ? newValue ?? [] : [newValue]).find(
+      (option) => option?.value === CREATE
+    );
+    if (create) setCreating(create.name);
+    else handleChange(formik, field.name, newValue);
+  };
+  const selectCreated = (option: { label: string; value: number }) =>
+    handleChange(
+      formik,
+      field.name,
+      field.multiple ? [...(fieldValue ?? []), option] : option
+    );
+  const createAndSelect =
+    (create: (name: string) => Promise<any>) => (name: string) =>
+      create(name).then((id: number) =>
+        selectCreated({ label: name, value: id })
+      );
+  const relatedLocationId = field.relatedFields?.length
+    ? formik.values[field.relatedFields[0].field]?.value ?? null
+    : null;
+  const creationDialog =
+    field.type2 === 'user' ? (
+      <InviteUserDialog
+        open={creating !== null}
+        initialEmail={creating}
+        onClose={() => setCreating(null)}
+        onRefreshUsers={fetchUsers}
+      />
+    ) : canCreate ? (
+      <InlineCreateDialog
+        open={creating !== null}
+        name={creating ?? ''}
+        title={t(
+          field.type2 === 'asset'
+            ? 'add_asset'
+            : field.type2 === 'category'
+            ? 'add_category'
+            : 'add_location'
+        )}
+        onClose={() => setCreating(null)}
+        onCreate={createAndSelect((name) =>
+          dispatch(
+            field.type2 === 'asset'
+              ? addAsset({
+                  name,
+                  location: relatedLocationId ? { id: relatedLocationId } : null
+                })
+              : field.type2 === 'category'
+              ? addCategory(
+                  { name, companySettings: { id: user.companySettingsId } },
+                  field.category
+                )
+              : addLocation({ name })
+          )
+        )}
+      />
+    ) : null;
 
   switch (field.type2) {
     case 'customer':
@@ -198,10 +301,10 @@ export const CustomSelect = ({
             multiple={field.multiple}
             value={field.multiple ? fieldValue ?? [] : fieldValue ?? null}
             options={options}
-            onChange={(event, newValue) => {
-              handleChange(formik, field.name, newValue);
-            }}
+            filterOptions={filterOptions}
+            onChange={(event, newValue) => onSelect(newValue)}
           />
+          {creationDialog}
           <SelectLocationModal
             open={locationModalOpen}
             onClose={() => setLocationModalOpen(false)}
@@ -245,9 +348,7 @@ export const CustomSelect = ({
             value: asset.id
           };
         });
-      const locationId = field.relatedFields?.length
-        ? formik.values[field.relatedFields[0].field]?.value ?? null
-        : null;
+      const locationId = relatedLocationId;
       onOpen = () => fetchAssets(locationId || null);
 
       return (
@@ -294,10 +395,10 @@ export const CustomSelect = ({
             multiple={field.multiple}
             value={field.multiple ? fieldValue ?? [] : fieldValue ?? null}
             options={options}
-            onChange={(event, newValue) => {
-              handleChange(formik, field.name, newValue);
-            }}
+            filterOptions={filterOptions}
+            onChange={(event, newValue) => onSelect(newValue)}
           />
+          {creationDialog}
           <SelectAssetModal
             open={assetModalOpen}
             onClose={() => setAssetModalOpen(false)}
@@ -408,7 +509,10 @@ export const CustomSelect = ({
               return Promise.resolve();
             }}
           />
-          <Card {...clickable(() => setOpenTask(true))} sx={{ cursor: 'pointer' }}>
+          <Card
+            {...clickable(() => setOpenTask(true))}
+            sx={{ cursor: 'pointer' }}
+          >
             <Box
               sx={{
                 p: 2,
@@ -442,23 +546,25 @@ export const CustomSelect = ({
       break;
   }
   return (
-    <SelectForm
-      options={options}
-      value={fieldValue}
-      label={field.label}
-      onChange={(e, values) => {
-        handleChange(formik, field.name, values);
-      }}
-      disabled={formik.isSubmitting}
-      loading={loading}
-      required={field?.required}
-      error={!!formik.errors[field.name] || field.error}
-      errorMessage={formik.errors[field.name]}
-      onOpen={onOpen}
-      placeholder={field.placeholder}
-      multiple={field.multiple}
-      fullWidth={field.fullWidth}
-      key={field.name}
-    />
+    <>
+      <SelectForm
+        options={options}
+        value={fieldValue}
+        label={field.label}
+        filterOptions={filterOptions}
+        onChange={(e, values) => onSelect(values)}
+        disabled={formik.isSubmitting}
+        loading={loading}
+        required={field?.required}
+        error={!!formik.errors[field.name] || field.error}
+        errorMessage={formik.errors[field.name]}
+        onOpen={onOpen}
+        placeholder={field.placeholder}
+        multiple={field.multiple}
+        fullWidth={field.fullWidth}
+        key={field.name}
+      />
+      {creationDialog}
+    </>
   );
 };

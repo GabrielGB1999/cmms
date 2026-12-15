@@ -8,8 +8,7 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
-  Typography,
-  useTheme
+  Typography
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import useMobile from 'src/hooks/useMobile';
@@ -18,19 +17,17 @@ import {
   getLocationsMini,
   resetLocationsHierarchy
 } from '../../../../slices/location';
-import CustomDataGrid, { CustomDatagridColumn } from '../CustomDatagrid';
+import CustomDatagrid2, { CustomDatagridColumn2 } from '../CustomDatagrid2';
+import { flattenTree, TreeToggle } from '../CustomDatagrid2/tree';
 import {
-  GridEventListener,
-  GridRenderCellParams,
-  GridRow,
-  GridSelectionModel
-} from '@mui/x-data-grid';
-import { DataGridProProps, useGridApiRef } from '@mui/x-data-grid-pro';
+  createColumnHelper,
+  RowSelectionState,
+  Updater
+} from '@tanstack/react-table';
+import useTableState from '../../../../hooks/useTableState';
 import { LocationMiniDTO } from '../../../../models/owns/location';
-import { GroupingCellWithLazyLoading } from '../../Assets/GroupingCellWithLazyLoading';
 import ReplayTwoToneIcon from '@mui/icons-material/ReplayTwoTone';
 import { Pageable } from '../../../../models/owns/page';
-import NoRowsMessageWrapper from '../NoRowsMessageWrapper';
 import { usePrevious } from '../../../../hooks/usePrevious';
 
 interface SelectLocationModalProps {
@@ -100,8 +97,6 @@ const SelectLocationModal: React.FC<SelectLocationModalProps> = ({
   const { t } = useTranslation();
   const isMobile = useMobile();
   const dispatch = useDispatch();
-  const apiRef = useGridApiRef();
-  const theme = useTheme();
   const { loadingGet, locationsMini } = useSelector((state) => state.locations);
   const initialized = useRef<boolean>(false);
   const single = maxSelections === 1;
@@ -115,7 +110,7 @@ const SelectLocationModal: React.FC<SelectLocationModalProps> = ({
   const [selectedLocations, setSelectedLocations] = useState<LocationMiniDTO[]>(
     initialSelectedLocations
   );
-  const [selectionModel, setSelectionModel] = useState<GridSelectionModel>(
+  const [selectionModel, setSelectionModel] = useState<number[]>(
     initialSelectedLocations.map((location) => location.id)
   );
   const previousInitialSelectedLocations = usePrevious(
@@ -156,81 +151,76 @@ const SelectLocationModal: React.FC<SelectLocationModalProps> = ({
     }
   }, [open]);
 
-  const columns: CustomDatagridColumn[] = [
-    {
-      field: 'customId',
-      headerName: t('id'),
-      flex: 1
-    },
-    {
-      field: 'name',
-      headerName: t('name'),
-      flex: 1,
-      renderCell: (params: GridRenderCellParams<string>) => (
-        <Box sx={{ fontWeight: 'bold' }}>{params.value}</Box>
+  const rowsById = useMemo(
+    () => new Map(locationsHierarchy.map((row) => [row.id, row])),
+    [locationsHierarchy]
+  );
+  const [expanded, setExpanded] = useState<Record<number, boolean>>({});
+  const tableState = useTableState({ prefix: 'selectLocation' });
+
+  const columnHelper = createColumnHelper<IRow>();
+  const columns: CustomDatagridColumn2<IRow>[] = [
+    columnHelper.display({
+      id: 'hierarchy',
+      header: '',
+      size: 90,
+      enableSorting: false,
+      enableResizing: false,
+      enableHiding: false,
+      meta: { enableReordering: false },
+      cell: ({ row }) => (
+        <TreeToggle
+          row={row.original}
+          expanded={!!expanded[row.original.id]}
+          onToggle={() =>
+            setExpanded((prev) => ({
+              ...prev,
+              [row.original.id]: !prev[row.original.id]
+            }))
+          }
+        />
       )
-    }
+    }),
+    columnHelper.accessor('customId', { header: t('id'), size: 150 }),
+    columnHelper.accessor('name', {
+      header: t('name'),
+      size: 300,
+      cell: (info) => <Box sx={{ fontWeight: 'bold' }}>{info.getValue()}</Box>
+    })
   ];
 
-  const groupingColDef: DataGridProProps['groupingColDef'] = {
-    headerName: t('hierarchy'),
-    renderCell: (params) => <GroupingCellWithLazyLoading {...params} />
-  };
-
-  const CustomRow = (props: React.ComponentProps<typeof GridRow>) => {
-    const rowNode = apiRef.current.getRowNode(props.rowId);
-    return (
-      <GridRow
-        {...props}
-        style={
-          (rowNode?.depth ?? 0) > 0
-            ? {
-                backgroundColor:
-                  rowNode.depth % 2 === 0
-                    ? theme.colors.primary.light
-                    : theme.colors.primary.main,
-                color: 'white'
-              }
-            : undefined
-        }
-      />
-    );
-  };
-
-  const handleRowClick: GridEventListener<'rowClick'> = (params) => {
-    // Prevent selection of loading rows or excluded locations
-    if (typeof params.id === 'string' && params.id.startsWith('loading_'))
-      return;
-    if (excludedLocationIds.includes(params.id as number)) return;
-
-    // Get the current selection model
-    const currentSelectionModel = [...selectionModel];
-
-    // Check if the item is already selected
-    const selectedIndex = currentSelectionModel.indexOf(params.id);
-
-    // Toggle selection
-    if (selectedIndex === -1) {
-      // Check maximum selections limit if applicable
-      if (maxSelections && currentSelectionModel.length >= maxSelections) {
-        return; // Do not add if max is reached
-      }
-      currentSelectionModel.push(params.id);
-    } else {
-      currentSelectionModel.splice(selectedIndex, 1);
-    }
-    setSelectionModel(currentSelectionModel);
-
-    // Update the selected locations array
-    const updatedSelectedLocations = currentSelectionModel.map((id) => {
-      return apiRef.current.getRow(id) as IRow;
-    });
+  const applySelection = (ids: number[]) => {
+    // Respect the limit, except for single selection where a click replaces
+    if (maxSelections && !single && ids.length > maxSelections) return;
+    setSelectionModel(ids);
+    const updatedSelectedLocations = ids.map((id) => rowsById.get(id));
     setSelectedLocations(updatedSelectedLocations);
-    if (single) {
+    if (single && ids.length) {
       onSelect(updatedSelectedLocations);
       onClose();
     }
   };
+  const rowSelection: RowSelectionState = Object.fromEntries(
+    selectionModel.map((id) => [id, true])
+  );
+  const onRowSelectionChange = (updater: Updater<RowSelectionState>) => {
+    if (loadingGet) return;
+    const next =
+      typeof updater === 'function' ? updater(rowSelection) : updater;
+    applySelection(
+      Object.keys(next)
+        .filter((id) => next[id])
+        .map(Number)
+    );
+  };
+  const handleRowClick = (row: IRow) =>
+    applySelection(
+      selectionModel.includes(row.id)
+        ? selectionModel.filter((id) => id !== row.id)
+        : single
+        ? [row.id]
+        : [...selectionModel, row.id]
+    );
 
   const handleConfirmSelection = () => {
     onSelect(selectedLocations);
@@ -289,45 +279,20 @@ const SelectLocationModal: React.FC<SelectLocationModalProps> = ({
 
       <DialogContent dividers sx={{ p: 1, height: '60vh' }}>
         <Box sx={{ height: '100%', width: '100%' }}>
-          <CustomDataGrid
-            pro
-            treeData
-            apiRef={apiRef}
+          <CustomDatagrid2
             columns={columns}
-            rows={filteredLocationsHierarchy}
+            data={flattenTree(filteredLocationsHierarchy, expanded)}
+            tableState={tableState}
+            clientSide
+            height="100%"
             loading={loadingGet}
-            getRowId={(row) => row.id}
-            getRowHeight={() => 'auto'}
-            getTreeDataPath={(row) => row.hierarchy.map(String)}
-            groupingColDef={groupingColDef}
-            disableColumnFilter
-            checkboxSelection={!single}
-            selectionModel={selectionModel}
-            onSelectionModelChange={(newSelectionModel) => {
-              if (loadingGet) return;
-              if (maxSelections && newSelectionModel.length > maxSelections) {
-                return;
-              }
-              setSelectionModel(newSelectionModel);
-              const updatedSelectedLocations = newSelectionModel.map((id) => {
-                return apiRef.current.getRow(id) as IRow;
-              });
-
-              setSelectedLocations(updatedSelectedLocations);
-            }}
-            components={{
-              Row: CustomRow,
-              NoRowsOverlay: () => (
-                <NoRowsMessageWrapper
-                  message={t('noRows.location.message')}
-                  action={t('noRows.location.action')}
-                />
-              )
-            }}
+            getRowId={(row) => String(row.id)}
+            enableRowSelection={!single}
+            rowSelection={rowSelection}
+            onRowSelectionChange={onRowSelectionChange}
             onRowClick={handleRowClick}
-            initialState={{
-              columns: { columnVisibilityModel: {} }
-            }}
+            noRowsMessage={t('noRows.location.message')}
+            noRowsAction={t('noRows.location.action')}
           />
         </Box>
       </DialogContent>

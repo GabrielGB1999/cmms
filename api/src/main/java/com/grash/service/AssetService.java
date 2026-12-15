@@ -19,7 +19,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -71,6 +70,11 @@ public class AssetService {
         // Generate custom ID
         Company company = user.getCompany();
         asset.setCustomId(getAssetNumber(company));
+        if (asset.getParentAsset() != null && asset.getLocation() == null) {
+            asset.setLocation(assetRepository.findById(asset.getParentAsset().getId())
+                    .orElseThrow(() -> new CustomException("Parent asset not found", HttpStatus.NOT_FOUND))
+                    .getLocation());
+        }
         Sanitizer.sanitizeAsset(asset);
 
         Asset savedAsset = assetRepository.saveAndFlush(asset);
@@ -228,8 +232,7 @@ public class AssetService {
     public Page<AssetShowDTO> findBySearchCriteria(SearchCriteria searchCriteria) {
         SpecificationBuilder<Asset> builder = new SpecificationBuilder<>();
         searchCriteria.getFilterFields().forEach(builder::with);
-        Pageable page = PageRequest.of(searchCriteria.getPageNum(), searchCriteria.getPageSize(),
-                searchCriteria.getDirection(), searchCriteria.getSortField());
+        Pageable page = searchCriteria.getPageable(Asset.class);
         return assetRepository.findAll(builder.build(), page).map(asset -> assetMapper.toShowDto(asset, this));
     }
 

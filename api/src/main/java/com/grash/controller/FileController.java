@@ -102,7 +102,7 @@ public class FileController {
         if (optionalFile.isPresent()) {
             File savedFile = optionalFile.get();
             if (user.getRole().getViewPermissions().contains(PermissionEntity.FILES) &&
-                    (user.getRole().getViewOtherPermissions().contains(PermissionEntity.FILES) || savedFile.getCreatedBy().equals(user.getId()))) {
+                    (user.getRole().getViewOtherPermissions().contains(PermissionEntity.FILES) || savedFile.isCreatedBy(user))) {
                 return fileMapper.toShowDto(savedFile);
             } else throw new CustomException("Access denied", HttpStatus.FORBIDDEN);
         } else throw new CustomException("Not found", HttpStatus.NOT_FOUND);
@@ -119,7 +119,7 @@ public class FileController {
 
         if (optionalFile.isPresent()) {
             File savedFile = optionalFile.get();
-            if (user.getRole().getEditOtherPermissions().contains(PermissionEntity.FILES) || savedFile.getCreatedBy().equals(user.getId())) {
+            if (user.getRole().getEditOtherPermissions().contains(PermissionEntity.FILES) || savedFile.isCreatedBy(user)) {
                 savedFile.setName(file.getName());
                 return fileMapper.toShowDto(fileService.update(savedFile));
             } else throw new CustomException("Forbidden", HttpStatus.FORBIDDEN);
@@ -135,7 +135,7 @@ public class FileController {
         Optional<File> optionalFile = fileService.findById(id);
         if (optionalFile.isPresent()) {
             File savedFile = optionalFile.get();
-            if (user.getId().equals(savedFile.getCreatedBy())
+            if (savedFile.isCreatedBy(user)
                     || user.getRole().getDeleteOtherPermissions().contains(PermissionEntity.FILES)) {
                 fileService.delete(id);
                 return new ResponseEntity<>(new SuccessResponse(true, "Deleted successfully"),

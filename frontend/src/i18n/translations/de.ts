@@ -1273,6 +1273,10 @@ const deJSON = {
   menu: 'Menü',
   show_columns: 'Spalten anzeigen',
   hide: 'Verstecken',
+  pin: 'Anheften',
+  unpin: 'Lösen',
+  toggle_columns: 'Spalten ein-/ausblenden',
+  select_date_range: 'Zeitraum auswählen',
   unsort: 'Sortierung aufheben',
   sort_by_ASC: 'Aufsteigend sortieren',
   sort_by_DESC: 'Absteigend sortieren',
@@ -1805,7 +1809,24 @@ const deJSON = {
   'free_cmms.features.join_thousands':
     'Schließen Sie sich Tausenden von Wartungsprofis an, die das intuitivste kostenlose CMMS der Welt nutzen.',
   'free_cmms.features.get_started_no_card':
-    'Kostenlos starten - Keine Kreditkarte erforderlich'
+    'Kostenlos starten - Keine Kreditkarte erforderlich',
+  edit_reading: 'Lesung bearbeiten',
+  are_you_sure_delete_reading: 'Sind Sie sicher, dass Sie diese Lesung löschen möchten?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'Was soll dieses PDF enthalten?',
+  work_order_information: 'Auftragsinformationen',
+  brand_color: 'Markenfarbe',
+  email_contractors: 'Auftragnehmer per E-Mail benachrichtigen',
+  email_contractors_description: 'Konfigurieren Sie den Bericht und fügen Sie eine optionale Nachricht hinzu, die an die Auftragnehmer gesendet wird.',
+  custom_message_optional: 'Benutzerdefinierte Nachricht (optional)',
+  send_work_order_as_pdf: 'Arbeitsauftrag als PDF senden',
+  report_sent_success: 'Bericht erfolgreich gesendet',
+  report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Änderungen verwerfen',
+  discard_changes_question: 'Nicht gespeicherte Änderungen verwerfen?\n Wenn Sie jetzt gehen, verlieren Sie nicht gespeicherte Änderungen',
+  edit_time: 'Zeit bearbeiten',
+  edit_cost: 'Kosten bearbeiten'
 };
 
 export default deJSON;

@@ -63,7 +63,7 @@ public class AssetDowntimeController {
             throw new CustomException("The downtime can't occur before the asset in service date",
                     HttpStatus.NOT_ACCEPTABLE);
         }
-        if (user.getRole().getEditOtherPermissions().contains(PermissionEntity.ASSETS) || optionalAsset.get().getCreatedBy().equals(user.getId())) {
+        if (user.getRole().getEditOtherPermissions().contains(PermissionEntity.ASSETS) || optionalAsset.get().isCreatedBy(user)) {
             return assetDowntimeService.create(assetDowntimeReq, true);
         } else throw new CustomException("Access denied", HttpStatus.FORBIDDEN);
     }
@@ -117,7 +117,7 @@ public class AssetDowntimeController {
     }
 
     private boolean canPatchAsset(Asset asset, OwnUser user) {
-        return user.getRole().getEditOtherPermissions().contains(PermissionEntity.ASSETS) || asset.getCreatedBy().equals(user.getId());
+        return user.getRole().getEditOtherPermissions().contains(PermissionEntity.ASSETS) || asset.isCreatedBy(user);
     }
 }
 

@@ -13,7 +13,6 @@ import com.grash.repository.PurchaseOrderRepository;
 import com.grash.utils.Sanitizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -86,8 +85,7 @@ public class PurchaseOrderService {
     public Page<PurchaseOrderShowDTO> findBySearchCriteria(SearchCriteria searchCriteria) {
         SpecificationBuilder<PurchaseOrder> builder = new SpecificationBuilder<>();
         searchCriteria.getFilterFields().forEach(builder::with);
-        Pageable page = PageRequest.of(searchCriteria.getPageNum(), searchCriteria.getPageSize(),
-                searchCriteria.getDirection(), searchCriteria.getSortField());
+        Pageable page = searchCriteria.getPageable(PurchaseOrder.class);
         return purchaseOrderRepository.findAll(builder.build(), page).map(purchaseOrderMapper::toShowDto);
     }
 }

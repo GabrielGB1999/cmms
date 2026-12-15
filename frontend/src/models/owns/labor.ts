@@ -14,6 +14,10 @@ export default interface Labor extends Audit {
   duration: number;
 }
 
+// Manually added entries (logged: false) count too, not only timers.
+export const hasRecordedTime = (labors: Pick<Labor, 'duration'>[]): boolean =>
+  labors.some((labor) => labor.duration);
+
 export const labors: Labor[] = [
   {
     assignedTo: users[0],

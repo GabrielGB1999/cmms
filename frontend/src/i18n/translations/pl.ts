@@ -1235,6 +1235,10 @@ const plJSON = {
   menu: 'Menu',
   show_columns: 'Pokaż kolumny',
   hide: 'Ukryj',
+  pin: 'Przypnij',
+  unpin: 'Odepnij',
+  toggle_columns: 'Pokaż/ukryj kolumny',
+  select_date_range: 'Wybierz zakres dat',
   unsort: 'Usuń sortowanie',
   sort_by_ASC: 'Sortuj rosnąco',
   sort_by_DESC: 'Sortuj malejąco',
@@ -1778,7 +1782,24 @@ const plJSON = {
   'free_cmms.features.join_thousands':
     'Dołącz do tysięcy profesjonalistów ds. utrzymania ruchu, którzy korzystają z najbardziej intuicyjnego darmowego CMMS na świecie.',
   'free_cmms.features.get_started_no_card':
-    'Rozpocznij za darmo - Bez podawania karty kredytowej'
+    'Rozpocznij za darmo - Bez podawania karty kredytowej',
+  edit_reading: 'Edytuj odczyt',
+  are_you_sure_delete_reading: 'Czy na pewno chcesz usunąć ten odczyt?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'Co powinno znaleźć się w tym pliku PDF?',
+  work_order_information: 'Informacje o zleceniu',
+  brand_color: 'Kolor marki',
+  email_contractors: 'Wyślij e-mail do wykonawców',
+  email_contractors_description: 'Skonfiguruj raport i dodaj opcjonalną wiadomość do wysłania do wykonawców.',
+  custom_message_optional: 'Wiadomość niestandardowa (opcjonalnie)',
+  send_work_order_as_pdf: 'Wyślij zlecenie jako PDF',
+  report_sent_success: 'Raport wysłany pomyślnie',
+  report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Odrzuć zmiany',
+  discard_changes_question: 'Odrzucić niezapisane zmiany?\n Jeśli opuścisz teraz, stracisz niezapisane zmiany',
+  edit_time: 'Edytuj czas',
+  edit_cost: 'Edytuj koszt'
 };
 
 export default plJSON;

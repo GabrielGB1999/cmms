@@ -1208,6 +1208,10 @@ const locale = {
   menu: 'Meny',
   show_columns: 'Visa kolumner',
   hide: 'Dölja',
+  pin: 'Fäst',
+  unpin: 'Lossa',
+  toggle_columns: 'Visa/dölj kolumner',
+  select_date_range: 'Välj datumintervall',
   unsort: 'Avsortera',
   sort_by_ASC: 'Sortera efter ASC',
   sort_by_DESC: 'Sortera efter DESC',
@@ -1749,7 +1753,24 @@ const locale = {
   'free_cmms.features.join_thousands':
     'Gå med i tusentals underhållsproffs som använder världens mest intuitiva gratis CMMS.',
   'free_cmms.features.get_started_no_card':
-    'Kom igång gratis - Inget kreditkort krävs'
+    'Kom igång gratis - Inget kreditkort krävs',
+  edit_reading: 'Redigera mätning',
+  are_you_sure_delete_reading: 'Är du säker på att du vill ta bort denna mätning?',
+  readings_over_time: 'Readings over time',
+  no_readings_in_range: 'No readings in this period',
+  customize_report_description: 'Vad ska ingå i denna PDF?',
+  work_order_information: 'Arbetsorderinformation',
+  brand_color: 'Varumärkesfärg',
+  email_contractors: 'E-posta entreprenörer',
+  email_contractors_description: 'Konfigurera rapporten och lägg till ett valfritt meddelande att skicka till entreprenörerna.',
+  custom_message_optional: 'Anpassat meddelande (valfritt)',
+  send_work_order_as_pdf: 'Skicka arbetsorder som PDF',
+  report_sent_success: 'Rapport skickad framgångsrikt',
+  report_copy_to_you: 'You always receive a copy of the email.',
+  discard_changes: 'Kasta ändringar',
+  discard_changes_question: 'Kasta osparade ändringar?\n Om du lämnar nu förlorar du osparade ändringar',
+  edit_time: 'Redigera tid',
+  edit_cost: 'Redigera kostnad'
 };
 
 export default locale;

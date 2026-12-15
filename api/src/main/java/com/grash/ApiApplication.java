@@ -31,6 +31,7 @@ public class ApiApplication implements SmartInitializingSingleton {
     private final RoleService roleService;
     private final CompanyService companyService;
     private final SubscriptionPlanService subscriptionPlanService;
+    private final ScheduleService scheduleService;
 
     public static void main(String[] args) {
         SpringApplication.run(ApiApplication.class, args);
@@ -50,12 +51,25 @@ public class ApiApplication implements SmartInitializingSingleton {
             log.info("Updating default roles...");
             roleService.updateDefaultRoles();
 
+            log.info("Re-scheduling preventive maintenance jobs...");
+            reScheduleActiveSchedules();
 
             generalPreferencesRepository.updateTemporaryTimeZones(ZoneId.systemDefault().getId());
             log.info("Application initialization completed successfully");
         } catch (Exception e) {
             log.error("Application initialization failed", e);
             throw new RuntimeException("Failed to initialize application", e);
+        }
+    }
+
+    // One broken schedule must not abort boot or stop the others from being scheduled.
+    private void reScheduleActiveSchedules() {
+        for (Schedule schedule : scheduleService.findActive()) {
+            try {
+                scheduleService.reScheduleWorkOrder(schedule);
+            } catch (Exception e) {
+                log.error("Failed to re-schedule schedule " + schedule.getId() + ", skipping it", e);
+            }
         }
     }
 

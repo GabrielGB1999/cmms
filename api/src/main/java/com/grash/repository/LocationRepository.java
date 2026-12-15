@@ -24,6 +24,15 @@ public interface LocationRepository extends JpaRepository<Location, Long>, JpaSp
 
     Optional<Location> findByIdAndCompany_Id(Long id, Long companyId);
 
+    // UNION (not UNION ALL) drops already-visited rows, so a parent cycle in bad data still terminates.
+    @Query(value = "WITH RECURSIVE location_subtree AS (" +
+            "SELECT id FROM location WHERE id IN (:locationIds) AND company_id = :companyId " +
+            "UNION " +
+            "SELECT l.id FROM location l INNER JOIN location_subtree ls ON l.parent_location_id = ls.id " +
+            "WHERE l.company_id = :companyId" +
+            ") SELECT id FROM location_subtree", nativeQuery = true)
+    List<Long> findSubtreeIds(@Param("locationIds") Collection<Long> locationIds, @Param("companyId") Long companyId);
+
     int countByParentLocation_Id(Long locationId);
 
     void deleteByCompany_IdAndIsDemoTrue(Long companyId);
