@@ -150,7 +150,28 @@ function FileUpload(props: FileUploadProps) {
           }
         : {},
     maxFiles: multiple ? 10 : 1,
-    onDrop: (newFiles) => {
+    onDrop: async (droppedFiles) => {
+      // Android Chrome hands back gallery/camera files it may refuse to re-read at upload time
+      // ("Failed to fetch", net::ERR_UPLOAD_FILE_CHANGED), so copy them into memory now.
+      let newFiles: File[];
+      try {
+        newFiles = await Promise.all(
+          droppedFiles.map(
+            async (file) =>
+              new File([await file.arrayBuffer()], file.name, {
+                type: file.type,
+                lastModified: file.lastModified
+              })
+          )
+        );
+      } catch (e) {
+        enqueueSnackbar(`${e?.message ?? e}`, {
+          variant: 'error',
+          anchorOrigin: { vertical: 'bottom', horizontal: 'center' },
+          TransitionComponent: Zoom
+        });
+        return;
+      }
       if (multiple) {
         setFieldValue([...(defaultFiles || []), ...newFiles]);
       } else {
