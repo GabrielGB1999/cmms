@@ -5,7 +5,15 @@ function api<T>(url: string, options: Options): Promise<T> {
   return fetch(url, { headers: authHeader(false), ...options }).then(
     async (response) => {
       if (!response.ok) {
-        const err = new Error(JSON.stringify(await response.json())) as Error & {
+        // Callers JSON.parse(err.message), so keep it JSON even when a proxy answers with HTML/plain text
+        const text = await response.text();
+        let body;
+        try {
+          body = JSON.parse(text);
+        } catch {
+          body = { message: `${response.status} ${response.statusText || text}`.trim() };
+        }
+        const err = new Error(JSON.stringify(body)) as Error & {
           status?: number;
         };
         err.status = response.status;
@@ -13,6 +21,10 @@ function api<T>(url: string, options: Options): Promise<T> {
       }
       if (options?.raw) return response as unknown as Promise<T>;
       return response.json() as Promise<T>;
+    },
+    (networkError) => {
+      // e.g. a reverse proxy rejecting a large upload (413) without CORS headers shows up as "Failed to fetch"
+      throw new Error(JSON.stringify({ message: networkError.message }));
     }
   );
 }
