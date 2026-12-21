@@ -7,6 +7,7 @@ import { getInitialPage, Page, SearchCriteria } from '../models/owns/page';
 import { revertAll } from 'src/utils/redux';
 import i18n from 'i18next';
 import downloadFile from 'downloadjs';
+import compressImage from '../utils/compressImage';
 
 const basePath = 'files';
 
@@ -119,7 +120,10 @@ export const addFiles =
     let formData = new FormData();
     const headers = authHeader(false);
     delete headers['Content-Type'];
-    files.forEach((file) => formData.append('files', file));
+    const prepared = await Promise.all(
+      files.map((file) => (file instanceof Blob ? compressImage(file as globalThis.File) : file))
+    );
+    prepared.forEach((file) => formData.append('files', file));
     formData.append('type', fileType);
     formData.append('hidden', hidden);
     const baseRoute = `${basePath}/upload`;
