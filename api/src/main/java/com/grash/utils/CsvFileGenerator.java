@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.io.Writer;
+import java.time.DayOfWeek;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -240,16 +241,19 @@ public class CsvFileGenerator {
         try {
             CSVFormat csvFormat = CSVFormat.DEFAULT.withDelimiter(csvSeparator.charAt(0));
             CSVPrinter printer = new CSVPrinter(writer, csvFormat);
-            List<String> headers = Arrays.asList("ID", "Title", "Starts_On", "Priority", "Description",
+            List<String> headers = Arrays.asList("ID", "Name", "Title", "Starts_On", "Ends_On", "Priority", "Description",
                     "Estimated_Duration", "Requires_Signature", "Category", "Location_Name", "Team_Name",
-                    "Primary_User_Email", "Asset_Name", "Frequency", "Recurrence_Type");
+                    "Primary_User_Email", "Assigned_To_Emails", "Asset_Name", "Customers", "Frequency",
+                    "Recurrence_Type", "Recurrence_Based_On", "Days_Of_Week", "Due_Date_Delay");
             if (includeHeaders)
                 printer.printRecord(headers.stream().map(header -> messageSource.getMessage(header, null, locale)).collect(Collectors.toList()));
             for (PreventiveMaintenance pm : preventiveMaintenances) {
                 Schedule schedule = pm.getSchedule();
                 printer.printRecord(pm.getId(),
+                        pm.getName(),
                         pm.getTitle(),
                         schedule == null ? null : schedule.getStartsOn(),
+                        schedule == null ? null : schedule.getEndsOn(),
                         pm.getPriority() == null ? null :
                                 messageSource.getMessage(pm.getPriority().toString(), null, locale),
                         pm.getDescription(),
@@ -259,10 +263,16 @@ public class CsvFileGenerator {
                         pm.getLocation() == null ? null : pm.getLocation().getName(),
                         pm.getTeam() == null ? null : pm.getTeam().getName(),
                         pm.getPrimaryUser() == null ? null : pm.getPrimaryUser().getEmail(),
+                        Helper.enumerate(pm.getAssignedTo().stream().map(OwnUser::getEmail).collect(Collectors.toList())),
                         pm.getAsset() == null ? null : pm.getAsset().getName(),
+                        Helper.enumerate(pm.getCustomers().stream().map(Customer::getName).collect(Collectors.toList())),
                         schedule == null ? null : schedule.getFrequency(),
-                        schedule == null ? null :
-                                messageSource.getMessage(schedule.getRecurrenceType().name(), null, locale)
+                        // Not translated: the import only reads the English names.
+                        schedule == null ? null : schedule.getRecurrenceType(),
+                        schedule == null ? null : schedule.getRecurrenceBasedOn(),
+                        schedule == null ? null : Helper.enumerate(schedule.getDaysOfWeek().stream()
+                                .map(day -> DayOfWeek.of(day + 1).name()).collect(Collectors.toList())),
+                        schedule == null ? null : schedule.getDueDateDelay()
                 );
             }
             printer.flush();
@@ -277,8 +287,8 @@ public class CsvFileGenerator {
             CSVFormat csvFormat = CSVFormat.DEFAULT.withDelimiter(csvSeparator.charAt(0));
             CSVPrinter printer = new CSVPrinter(writer, csvFormat);
             List<String> headers = Arrays.asList("ID", "Work_Order_Title", "Work_Order_ID", "User", "Creator",
-                    "Created_At", "Type", "Cost", "Cost_Category", "Time_Category", "Description", "Time_Hours",
-                    "Hourly_Rate");
+                    "Created_At", "Date", "Type", "Cost", "Cost_Category", "Time_Category", "Description", "Time_Hours",
+                    "Hourly_Rate", "Included_In_Total");
             if (includeHeaders)
                 printer.printRecord(headers.stream().map(header -> messageSource.getMessage(header, null, locale)).collect(Collectors.toList()));
             for (WorkOrder workOrder : workOrders) {
@@ -289,13 +299,15 @@ public class CsvFileGenerator {
                             cost.getAssignedTo() == null ? null : cost.getAssignedTo().getEmail(),
                             getUserEmail(cost.getCreatedBy()),
                             cost.getCreatedAt(),
+                            cost.getDate(),
                             messageSource.getMessage("Cost", null, locale),
                             cost.getCost(),
                             cost.getCategory() == null ? null : cost.getCategory().getName(),
                             null,
                             cost.getDescription(),
                             null,
-                            cost.getAssignedTo() == null ? null : cost.getAssignedTo().getRate()
+                            null,
+                            Helper.getStringFromBoolean(cost.isIncludeToTotalCost(), messageSource, locale)
                     );
                 }
                 for (Labor labor : laborService.findByWorkOrder(workOrder.getId())) {
@@ -306,13 +318,15 @@ public class CsvFileGenerator {
                             labor.getAssignedTo() == null ? null : labor.getAssignedTo().getEmail(),
                             getUserEmail(labor.getCreatedBy()),
                             labor.getCreatedAt(),
+                            labor.getStartedAt(),
                             messageSource.getMessage("Time", null, locale),
                             labor.getHourlyRate() * hours,
                             null,
                             labor.getTimeCategory() == null ? null : labor.getTimeCategory().getName(),
                             null,
                             hours,
-                            labor.getHourlyRate()
+                            labor.getHourlyRate(),
+                            Helper.getStringFromBoolean(labor.isIncludeToTotalTime(), messageSource, locale)
                     );
                 }
             }

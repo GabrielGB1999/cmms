@@ -1800,6 +1800,9 @@ const locale = {
   export_work_orders: 'Werkorders exporteren',
   export_error: 'De export is mislukt',
   import_result_unknown:
-    'De verbinding is verbroken voordat de import klaar was. Controleer of de gegevens aanwezig zijn voordat u opnieuw importeert.'
+    'De verbinding is verbroken voordat de import klaar was. Controleer of de gegevens aanwezig zijn voordat u opnieuw importeert.',
+  recurrence_type: 'Herhalingstype',
+  recurrence_based_on: 'Herhaling gebaseerd op',
+  days_of_week: 'Dagen van de week'
 };
 export default locale;

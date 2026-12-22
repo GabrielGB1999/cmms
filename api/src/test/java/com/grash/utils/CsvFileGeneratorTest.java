@@ -1,6 +1,7 @@
 package com.grash.utils;
 
 import com.grash.model.*;
+import com.grash.model.enums.RecurrenceBasedOn;
 import com.grash.model.enums.RecurrenceType;
 import com.grash.service.AdditionalCostService;
 import com.grash.service.AssetDowntimeService;
@@ -349,6 +350,20 @@ class CsvFileGeneratorTest {
         }
 
         @Test
+        void writesTheScheduleTheWayTheImportReadsIt() {
+            StringWriter writer = createWriter();
+            PreventiveMaintenance pm = buildPM(1L);
+            pm.getSchedule().setRecurrenceType(RecurrenceType.WEEKLY);
+            pm.getSchedule().setRecurrenceBasedOn(RecurrenceBasedOn.SCHEDULED_DATE);
+            pm.getSchedule().setDaysOfWeek(List.of(0, 6));
+            pm.getSchedule().setDueDateDelay(3);
+
+            csvFileGenerator.writePreventiveMaintenancesToCsv(List.of(pm), writer, LOCALE, CSV_SEPARATOR, false);
+
+            assertTrue(writer.toString().trim().endsWith(",WEEKLY,SCHEDULED_DATE,\"MONDAY,SUNDAY\",3"), writer.toString());
+        }
+
+        @Test
         void nullSchedule_handlesGracefully() {
             StringWriter writer = createWriter();
             PreventiveMaintenance pm = buildPM(1L);
@@ -408,7 +423,32 @@ class CsvFileGeneratorTest {
 
             String output = writer.toString();
             assertTrue(output.contains("Time"));
-            assertTrue(output.trim().endsWith("100.0,,,,2.0,50"));
+            assertTrue(output.contains("100.0,,,,2.0,50,"));
+        }
+
+        @Test
+        void tellsWhatIsLeftOutOfTheTotalAndWhenItHappened() {
+            StringWriter writer = createWriter();
+            WorkOrder wo = buildWorkOrder(1L);
+            AdditionalCost cost = new AdditionalCost();
+            cost.setCost(40);
+            cost.setDate(new Date(0));
+            cost.setIncludeToTotalCost(false);
+            OwnUser user = new OwnUser();
+            user.setRate(20);
+            cost.setAssignedTo(user);
+            Labor labor = new Labor();
+            labor.setStartedAt(new Date(0));
+            when(additionalCostService.findByWorkOrder(wo.getId())).thenReturn(List.of(cost));
+            when(laborService.findByWorkOrder(wo.getId())).thenReturn(List.of(labor));
+
+            csvFileGenerator.writeCostsAndTimesToCsv(List.of(wo), writer, LOCALE, CSV_SEPARATOR, false);
+
+            String[] rows = writer.toString().split("\r\n");
+            assertTrue(rows[0].contains("," + new Date(0) + ",Cost,40.0,"), rows[0]);
+            assertTrue(rows[0].endsWith(",,,,,No"), rows[0]);
+            assertTrue(rows[1].contains("," + new Date(0) + ",Time,"), rows[1]);
+            assertTrue(rows[1].endsWith(",Yes"), rows[1]);
         }
 
         @Test

@@ -1808,7 +1808,10 @@ const locale = {
   export_work_orders: 'Esporta ordini di lavoro',
   export_error: "L'esportazione non è riuscita",
   import_result_unknown:
-    "La connessione è stata persa prima del termine dell'importazione. Verifica se i dati sono presenti prima di importare di nuovo."
+    "La connessione è stata persa prima del termine dell'importazione. Verifica se i dati sono presenti prima di importare di nuovo.",
+  recurrence_type: 'Tipo di Ricorrenza',
+  recurrence_based_on: 'Ricorrenza basata su',
+  days_of_week: 'Giorni della settimana'
 };
 
 export default locale;

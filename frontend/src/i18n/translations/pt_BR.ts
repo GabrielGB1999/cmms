@@ -1834,7 +1834,10 @@ const ptBRJSON = {
   export_work_orders: 'Exportar ordens de serviço',
   export_error: 'A exportação não foi concluída',
   import_result_unknown:
-    'A conexão foi perdida antes do fim da importação. Verifique se os dados já estão presentes antes de importar novamente.'
+    'A conexão foi perdida antes do fim da importação. Verifique se os dados já estão presentes antes de importar novamente.',
+  recurrence_type: 'Tipo de Recorrência',
+  recurrence_based_on: 'Recorrência baseada em',
+  days_of_week: 'Dias da semana'
 };
 
 export default ptBRJSON;

@@ -1658,7 +1658,10 @@ const locale = {
   export_work_orders: 'Munkautasítások exportálása',
   export_error: 'Az exportálás nem sikerült',
   import_result_unknown:
-    'A kapcsolat megszakadt az importálás befejezése előtt. Újraimportálás előtt ellenőrizze, hogy az adatok megvannak-e.'
+    'A kapcsolat megszakadt az importálás befejezése előtt. Újraimportálás előtt ellenőrizze, hogy az adatok megvannak-e.',
+  recurrence_type: 'Ismétlődés Típusa',
+  recurrence_based_on: 'Ismétlődés alapja',
+  days_of_week: 'A hét napjai'
 };
 
 export default locale;

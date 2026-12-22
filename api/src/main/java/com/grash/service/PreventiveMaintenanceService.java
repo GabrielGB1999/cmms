@@ -102,10 +102,6 @@ public class PreventiveMaintenanceService {
         return preventiveMaintenanceRepository.findById(id);
     }
 
-    public Collection<PreventiveMaintenance> findByCompany(Long id) {
-        return preventiveMaintenanceRepository.findByCompany_Id(id);
-    }
-
     public Slice<PreventiveMaintenance> findByCompany(Long id, Pageable pageable) {
         return preventiveMaintenanceRepository.findByCompany_Id(id, pageable);
     }

@@ -58,6 +58,8 @@ public class AsyncExportService {
 
             ByteArrayOutputStream target = new ByteArrayOutputStream();
             Writer writer = new OutputStreamWriter(target, StandardCharsets.UTF_8);
+            // Byte order mark: without it Excel and our own import page misread accented letters.
+            writer.write('\uFEFF');
             Pageable pageable = PageRequest.of(0, PAGE_SIZE, Sort.by("id"));
             Slice<T> page;
             do {
@@ -71,7 +73,7 @@ public class AsyncExportService {
             String url = storageServiceFactory.getStorageService().uploadAndSign(
                     new MultipartFileImpl(target.toByteArray(), fileName), companyId + "/exports/" + folder);
             result = new SuccessResponse(true, url);
-        } catch (Exception e) {
+        } catch (Throwable e) { // even an OutOfMemoryError: the user is waiting for an answer
             log.error("Export of {} failed for user {}", folder, userId, e);
             result = new SuccessResponse(false, e.getMessage());
         }

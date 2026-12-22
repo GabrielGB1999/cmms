@@ -1695,7 +1695,10 @@ const locale = {
   export_work_orders: 'تصدير أوامر العمل',
   export_error: 'لم ينجح التصدير',
   import_result_unknown:
-    'انقطع الاتصال قبل اكتمال الاستيراد. تحقق من وجود البيانات قبل الاستيراد مرة أخرى.'
+    'انقطع الاتصال قبل اكتمال الاستيراد. تحقق من وجود البيانات قبل الاستيراد مرة أخرى.',
+  recurrence_type: 'نوع التكرار',
+  recurrence_based_on: 'التكرار بناءً على',
+  days_of_week: 'أيام الأسبوع'
 };
 
 export default locale;

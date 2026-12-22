@@ -196,16 +196,7 @@ public class Helper {
     }
 
     public static String enumerate(Collection<String> strings) {
-        StringBuilder stringBuilder = new StringBuilder();
-        int size = strings.size();
-        int index = 0;
-        for (String string : strings) {
-            stringBuilder.append(string);
-            if (index < size - 1) {
-                stringBuilder.append(",");
-            }
-        }
-        return stringBuilder.toString();
+        return String.join(",", strings);
     }
 
     public static boolean getBooleanFromString(String string) {

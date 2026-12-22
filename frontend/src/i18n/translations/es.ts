@@ -1854,7 +1854,10 @@ const esJSON = {
   export_work_orders: 'Exportar órdenes de trabajo',
   export_error: 'La exportación no se ha realizado correctamente',
   import_result_unknown:
-    'Se perdió la conexión antes de que terminara la importación. Compruebe si los datos están presentes antes de volver a importar.'
+    'Se perdió la conexión antes de que terminara la importación. Compruebe si los datos están presentes antes de volver a importar.',
+  recurrence_type: 'Tipo de Recurrencia',
+  recurrence_based_on: 'Recurrencia basada en',
+  days_of_week: 'Días de la semana'
 };
 
 export default esJSON;

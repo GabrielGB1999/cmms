@@ -19,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
@@ -79,7 +80,7 @@ class AsyncExportServiceTest {
 
         ArgumentCaptor<MultipartFile> file = ArgumentCaptor.forClass(MultipartFile.class);
         verify(storageService).uploadAndSign(file.capture(), any());
-        assertEquals("header;row0;row1;row2;", new String(file.getValue().getBytes()));
+        assertEquals("\uFEFFheader;row0;row1;row2;", new String(file.getValue().getBytes(), StandardCharsets.UTF_8));
         verify(entityManager, times(3)).clear();
         verify(messagingTemplate).convertAndSend("/notifications/5/exports/" + uuid,
                 (Object) new SuccessResponse(true, "https://signed"));

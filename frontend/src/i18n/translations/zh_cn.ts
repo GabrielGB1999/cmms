@@ -1475,7 +1475,10 @@ const locale = {
   export_work_orders: '导出工单',
   export_error: '导出未成功',
   import_result_unknown:
-    '导入完成前连接已断开。再次导入前，请检查数据是否已存在。'
+    '导入完成前连接已断开。再次导入前，请检查数据是否已存在。',
+  recurrence_type: '重复类型',
+  recurrence_based_on: '重复依据',
+  days_of_week: '星期'
 };
 
 export default locale;

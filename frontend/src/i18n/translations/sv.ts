@@ -1775,7 +1775,10 @@ const locale = {
   export_work_orders: 'Exportera arbetsorder',
   export_error: 'Exporten misslyckades',
   import_result_unknown:
-    'Anslutningen bröts innan importen var klar. Kontrollera om uppgifterna finns innan du importerar igen.'
+    'Anslutningen bröts innan importen var klar. Kontrollera om uppgifterna finns innan du importerar igen.',
+  recurrence_type: 'Återkomsttyp',
+  recurrence_based_on: 'Återkommer baserat på',
+  days_of_week: 'Veckodagar'
 };
 
 export default locale;

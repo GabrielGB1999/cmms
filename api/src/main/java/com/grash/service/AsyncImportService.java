@@ -31,7 +31,7 @@ public class AsyncImportService {
         try {
             result = transactionTemplate.execute(status ->
                     importer.apply(toImport, userService.findById(userId).orElseThrow().getCompany()));
-        } catch (Exception e) {
+        } catch (Throwable e) { // even an OutOfMemoryError: the user is waiting for an answer
             log.error("Import failed for user {}", userId, e);
             result = new SuccessResponse(false, e.getMessage());
         }

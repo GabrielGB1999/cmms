@@ -1895,7 +1895,10 @@ const frJSON = {
   export_work_orders: 'Exporter les ordres de travail',
   export_error: "L'exportation n'a pas réussi",
   import_result_unknown:
-    "La connexion a été perdue avant la fin de l'importation. Vérifiez si les données sont présentes avant de réimporter."
+    "La connexion a été perdue avant la fin de l'importation. Vérifiez si les données sont présentes avant de réimporter.",
+  recurrence_type: 'Type de Récurrence',
+  recurrence_based_on: 'Récurrence basée sur',
+  days_of_week: 'Jours de la semaine'
 };
 
 export default frJSON;

@@ -15,8 +15,6 @@ import java.util.Optional;
 
 public interface PreventiveMaintenanceRepository extends JpaRepository<PreventiveMaintenance, Long>,
         JpaSpecificationExecutor<PreventiveMaintenance> {
-    Collection<PreventiveMaintenance> findByCompany_Id(@Param("x") Long id);
-
     Slice<PreventiveMaintenance> findByCompany_Id(Long id, Pageable pageable);
 
 
