@@ -156,7 +156,8 @@ public class LocationService {
             optionalTeam.ifPresent(teams::add);
         });
         location.setTeams(teams);
-        location.setCustomId(getLocationNumber(company));
+        if (location.getCustomId() == null) // an update keeps its number
+            location.setCustomId(getLocationNumber(company));
         List<Customer> customers = new ArrayList<>();
         dto.getCustomersNames().forEach(name -> {
             Optional<Customer> optionalCustomer = customerService.findByNameIgnoreCaseAndCompany(name, companyId);

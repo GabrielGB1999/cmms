@@ -226,8 +226,9 @@ public class PreventiveMaintenanceService {
                 "\\s+", "_").toUpperCase()));
         schedule.setDaysOfWeek(pmImportDTO.getDaysOfWeek().stream().map(this::getDayOfWeekNumber).collect(Collectors.toList()));
 
-        preventiveMaintenance.setCustomId("PM" + String.format("%06d",
-                customSequenceService.getNextPreventiveMaintenanceSequence(company)));
+        if (preventiveMaintenance.getCustomId() == null) // an update keeps its number
+            preventiveMaintenance.setCustomId("PM" + String.format("%06d",
+                    customSequenceService.getNextPreventiveMaintenanceSequence(company)));
 
         PreventiveMaintenance savedPM = preventiveMaintenanceRepository.save(preventiveMaintenance);
         scheduleService.reScheduleWorkOrder(savedPM.getSchedule());
