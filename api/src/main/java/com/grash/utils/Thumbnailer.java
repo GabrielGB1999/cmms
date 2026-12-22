@@ -17,7 +17,7 @@ import java.util.Iterator;
 
 public final class Thumbnailer {
     static final int MAX_SIDE = 320;
-    private static final long MAX_PIXELS = 100_000_000;
+    private static final long MAX_PIXELS = 50_000_000;
 
     private Thumbnailer() {
     }
@@ -27,7 +27,8 @@ public final class Thumbnailer {
      *
      * @return null when ImageIO can't read the format, or the image is already small enough to be its own thumbnail
      */
-    public static MultipartFile create(InputStream image) throws IOException {
+    // One at a time: the decoder holds a progressive JPEG whole, up to 6 bytes per pixel, whatever the subsampling.
+    public static synchronized MultipartFile create(InputStream image) throws IOException {
         try (ImageInputStream input = ImageIO.createImageInputStream(image)) {
             Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
             if (!readers.hasNext()) return null;
@@ -40,7 +41,7 @@ public final class Thumbnailer {
                 if (longSide <= MAX_SIDE) return null;
                 if ((long) width * height > MAX_PIXELS)
                     throw new IOException("Image too large to decode: " + width + "x" + height);
-                // Skip pixels while decoding, so a big photo is never held in memory at full size.
+                // Skip pixels while decoding, so most big photos are never held in memory at full size.
                 int step = Math.max(1, longSide / (MAX_SIDE * 4));
                 ImageReadParam param = reader.getDefaultReadParam();
                 param.setSourceSubsampling(step, step, 0, 0);

@@ -27,7 +27,7 @@ public class TaskShowDTO extends AuditShowDTO {
 
     private String value;
 
-    private List<FileShowDTO> images = new ArrayList<>();
+    private List<FileThumbnailDTO> images = new ArrayList<>();
 }
 
 

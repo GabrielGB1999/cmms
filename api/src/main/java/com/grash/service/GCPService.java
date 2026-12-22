@@ -107,23 +107,12 @@ public class GCPService implements StorageService {
         }
     }
 
-    private Blob getBlob(String filePath) {
-        Blob blob = storage.get(BlobId.of(gcpBucketName, filePath));
-
-        if (blob == null) {
-            throw new CustomException("File not found", HttpStatus.NOT_FOUND);
-        }
-        return blob;
-    }
-
     public String generateSignedUrl(File file, long expirationMinutes) {
         return generateSignedUrl(file.getPath(), expirationMinutes);
     }
 
     public String generateSignedUrl(String filePath, long expirationMinutes) {
-        Blob blob = getBlob(filePath);
-        BlobInfo blobInfo = BlobInfo.newBuilder(blob.getBlobId()).setContentType(blob.getContentType()).build();
-        return generateSignedUrl(blobInfo, expirationMinutes);
+        return generateSignedUrl(BlobInfo.newBuilder(gcpBucketName, filePath).build(), expirationMinutes);
     }
 
     public String generateSignedUrl(BlobInfo blobInfo, long expirationMinutes) {

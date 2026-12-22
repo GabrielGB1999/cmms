@@ -96,10 +96,11 @@ class ThumbnailerTest {
     }
 
     @Test
-    void refusesToDecodeAnImageDeclaringAbsurdDimensions() throws IOException {
+    void refusesToDecodeAnImageOverThePixelLimit() throws IOException {
         byte[] png = image(400, 400, BufferedImage.TYPE_INT_RGB, "png");
-        ByteBuffer.wrap(png).putInt(16, 100_000).putInt(20, 100_000);
+        ByteBuffer.wrap(png).putInt(16, 7_100).putInt(20, 7_100);
 
-        assertThrows(IOException.class, () -> thumbnail(png));
+        IOException exception = assertThrows(IOException.class, () -> thumbnail(png));
+        assertTrue(exception.getMessage().contains("too large"));
     }
 }
