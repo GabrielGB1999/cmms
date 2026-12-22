@@ -2,6 +2,7 @@ package com.grash.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.grash.model.abstracts.CompanyAudit;
+import org.hibernate.annotations.BatchSize;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.OnDelete;
@@ -44,6 +45,7 @@ public class Location extends CompanyAudit {
                     @Index(name = "idx_location_worker_location_id", columnList = "id_location"),
                     @Index(name = "idx_location_worker_worker_id", columnList = "id_user")
             })
+    @BatchSize(size = 64)
     private List<OwnUser> workers = new ArrayList<>();
 
     @ManyToMany
@@ -55,6 +57,7 @@ public class Location extends CompanyAudit {
                     @Index(name = "idx_location_team_location_id", columnList = "id_location"),
                     @Index(name = "idx_location_team_team_id", columnList = "id_team")
             })
+    @BatchSize(size = 64)
     private List<Team> teams = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -73,6 +76,7 @@ public class Location extends CompanyAudit {
                     @Index(name = "idx_location_vendor_location_id", columnList = "id_location"),
                     @Index(name = "idx_location_vendor_vendor_id", columnList = "id_vendor")
             })
+    @BatchSize(size = 64)
     private List<Vendor> vendors = new ArrayList<>();
 
     @ManyToMany
@@ -84,6 +88,7 @@ public class Location extends CompanyAudit {
                     @Index(name = "idx_location_customer_location_id", columnList = "id_location"),
                     @Index(name = "idx_location_customer_customer_id", columnList = "id_customer")
             })
+    @BatchSize(size = 64)
     private List<Customer> customers = new ArrayList<>();
 
     @ManyToMany
@@ -95,6 +100,7 @@ public class Location extends CompanyAudit {
                     @Index(name = "idx_location_file_location_id", columnList = "id_location"),
                     @Index(name = "idx_location_file_file_id", columnList = "id_file")
             })
+    @BatchSize(size = 64)
     private List<File> files = new ArrayList<>();
 
     public Collection<OwnUser> getUsers() {

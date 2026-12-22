@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
@@ -238,7 +239,15 @@ public class AssetService {
         SpecificationBuilder<Asset> builder = new SpecificationBuilder<>();
         searchCriteria.getFilterFields().forEach(builder::with);
         Pageable page = searchCriteria.getPageable(Asset.class);
-        return assetRepository.findAll(builder.build(), page).map(asset -> assetMapper.toShowDto(asset, this));
+        Page<Asset> assets = assetRepository.findAll(builder.build(), page);
+        return new PageImpl<>(toShowDtos(assets.getContent()), page, assets.getTotalElements());
+    }
+
+    /** Maps a list of assets, looking up which ones have children with one query instead of one each. */
+    public List<AssetShowDTO> toShowDtos(List<Asset> assets) {
+        Set<Long> parentIdsWithChildren =
+                assetRepository.findParentIdsWithChildren(assets.stream().map(Asset::getId).toList());
+        return assets.stream().map(asset -> assetMapper.toShowDto(asset, parentIdsWithChildren)).collect(Collectors.toList());
     }
 
     public List<Asset> findByNameIgnoreCaseAndCompany(String assetName, Long companyId) {

@@ -7,6 +7,7 @@ import com.grash.model.enums.RecurrenceBasedOn;
 import com.grash.model.enums.RecurrenceType;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 import org.springframework.http.HttpStatus;
@@ -48,6 +49,7 @@ public class Schedule extends Audit {
     private RecurrenceBasedOn recurrenceBasedOn = RecurrenceBasedOn.SCHEDULED_DATE;
 
     @ElementCollection
+    @BatchSize(size = 64)
     private List<Integer> daysOfWeek = new ArrayList<>();//0 monday
 
     @OneToOne(fetch = FetchType.LAZY)

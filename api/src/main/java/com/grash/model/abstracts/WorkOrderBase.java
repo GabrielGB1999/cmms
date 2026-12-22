@@ -8,6 +8,7 @@ import com.grash.model.*;
 import com.grash.model.enums.Priority;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
+import org.hibernate.annotations.BatchSize;
 import lombok.Data;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.NotAudited;
@@ -71,18 +72,21 @@ public abstract class WorkOrderBase extends CompanyAudit {
     @NotAudited
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @ArraySchema(schema = @Schema(implementation = IdDTO.class))
+    @BatchSize(size = 64)
     private List<OwnUser> assignedTo = new ArrayList<>();
 
     @ManyToMany
     @NotAudited
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @ArraySchema(schema = @Schema(implementation = IdDTO.class))
+    @BatchSize(size = 64)
     private List<Customer> customers = new ArrayList<>();
 
     @ManyToMany
     @NotAudited
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @ArraySchema(schema = @Schema(implementation = IdDTO.class))
+    @BatchSize(size = 64)
     private List<File> files = new ArrayList<>();
 
     @ManyToOne

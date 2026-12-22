@@ -11,6 +11,8 @@ import com.grash.service.AssetService;
 import com.grash.service.LocationService;
 import org.mapstruct.*;
 
+import java.util.Set;
+
 @Mapper(componentModel = "spring", uses = {CustomerMapper.class, VendorMapper.class, UserMapper.class,
         TeamMapper.class, FileMapper.class})
 public interface LocationMapper {
@@ -21,6 +23,8 @@ public interface LocationMapper {
 
     LocationShowDTO toShowDto(Location model, @Context LocationService locationService);
 
+    LocationShowDTO toShowDto(Location model, @Context Set<Long> parentIdsWithChildren);
+
     @Mapping(source = "parentLocation.id", target = "parentId")
     LocationMiniDTO toMiniDto(Location model);
 
@@ -28,6 +32,13 @@ public interface LocationMapper {
     default LocationShowDTO toShowDto(Location model, @MappingTarget LocationShowDTO target,
                                       @Context LocationService locationService) {
         target.setHasChildren(locationService.hasChildren(model.getId()));
+        return target;
+    }
+
+    @AfterMapping
+    default LocationShowDTO toShowDto(Location model, @MappingTarget LocationShowDTO target,
+                                      @Context Set<Long> parentIdsWithChildren) {
+        target.setHasChildren(parentIdsWithChildren.contains(model.getId()));
         return target;
     }
 }

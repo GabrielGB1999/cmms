@@ -16,6 +16,7 @@ import com.grash.utils.Sanitizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
@@ -181,8 +182,15 @@ public class LocationService {
         SpecificationBuilder<Location> builder = new SpecificationBuilder<>();
         searchCriteria.getFilterFields().forEach(builder::with);
         Pageable page = searchCriteria.getPageable(Location.class);
-        return locationRepository.findAll(builder.build(), page).map(location -> locationMapper.toShowDto(location,
-                this));
+        Page<Location> locations = locationRepository.findAll(builder.build(), page);
+        return new PageImpl<>(toShowDtos(locations.getContent()), page, locations.getTotalElements());
+    }
+
+    /** Maps a list of locations, looking up which ones have children with one query instead of one each. */
+    public List<LocationShowDTO> toShowDtos(List<Location> locations) {
+        Set<Long> parentIdsWithChildren =
+                locationRepository.findParentIdsWithChildren(locations.stream().map(Location::getId).toList());
+        return locations.stream().map(location -> locationMapper.toShowDto(location, parentIdsWithChildren)).collect(Collectors.toList());
     }
 
     public static List<LocationImportDTO> orderLocations(List<LocationImportDTO> locations) {

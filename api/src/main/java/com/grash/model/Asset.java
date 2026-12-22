@@ -69,6 +69,7 @@ public class Asset extends CompanyAudit {
                     @Index(name = "idx_asset_user_asset_id", columnList = "id_asset"),
                     @Index(name = "idx_asset_user_user_id", columnList = "id_user")
             })
+    @BatchSize(size = 64)
     private List<OwnUser> assignedTo = new ArrayList<>();
 
     @ManyToMany
@@ -80,6 +81,7 @@ public class Asset extends CompanyAudit {
                     @Index(name = "idx_asset_team_asset_id", columnList = "id_asset"),
                     @Index(name = "idx_asset_team_team_id", columnList = "id_team")
             })
+    @BatchSize(size = 64)
     private List<Team> teams = new ArrayList<>();
 
     @ManyToMany
@@ -103,6 +105,7 @@ public class Asset extends CompanyAudit {
                     @Index(name = "idx_asset_customer_asset_id", columnList = "id_asset"),
                     @Index(name = "idx_asset_customer_customer_id", columnList = "id_customer")
             })
+    @BatchSize(size = 64)
     private List<Customer> customers = new ArrayList<>();
 
     @ManyToMany
@@ -114,6 +117,7 @@ public class Asset extends CompanyAudit {
                     @Index(name = "idx_asset_part_asset_id", columnList = "id_asset"),
                     @Index(name = "idx_asset_part_part_id", columnList = "id_part")
             })
+    @BatchSize(size = 64)
     private List<Part> parts = new ArrayList<>();
 
     @OneToOne(fetch = FetchType.LAZY)

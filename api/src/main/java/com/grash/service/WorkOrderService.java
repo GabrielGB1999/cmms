@@ -6,6 +6,7 @@ import com.grash.advancedsearch.SpecificationBuilder;
 import com.grash.dto.CalendarEvent;
 import com.grash.dto.DateRange;
 import com.grash.dto.WorkOrderBaseMiniDTO;
+import com.grash.dto.analytics.workOrders.WOCosts;
 import com.grash.dto.workOrder.WorkOrderPatchDTO;
 import com.grash.dto.imports.WorkOrderImportDTO;
 import com.grash.dto.license.LicenseEntitlement;
@@ -294,6 +295,18 @@ public class WorkOrderService {
 
     public Collection<WorkOrder> findByCompletedOnBetweenAndCompany(Date date1, Date date2, Long companyId) {
         return workOrderRepository.findByCompletedOnBetweenAndCompany_Id(date1, date2, companyId);
+    }
+
+    public List<WOCosts> findCompleteAssetWOCostsByCreatedAt(Long companyId, Date start, Date end) {
+        return workOrderRepository.findCompleteAssetWOCostsByCreatedAt(companyId, start, end);
+    }
+
+    public List<WOCosts> findCompleteWOCostsByCompletedOn(Long companyId, Date start, Date end) {
+        return workOrderRepository.findCompleteWOCostsByCompletedOn(companyId, start, end);
+    }
+
+    public List<Object[]> findIncompleteAssetWOCreationDates(Long companyId, Date start, Date end) {
+        return workOrderRepository.findIncompleteAssetWOCreationDates(companyId, start, end);
     }
 
     public Pair<Long, Long> getLaborCostAndTime(Collection<WorkOrder> workOrders) {

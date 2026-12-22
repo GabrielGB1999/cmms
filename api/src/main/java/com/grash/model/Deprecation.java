@@ -4,6 +4,7 @@ import com.grash.exception.CustomException;
 import com.grash.model.abstracts.CompanyAudit;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.BatchSize;
 import org.springframework.http.HttpStatus;
 
 import jakarta.persistence.Entity;
@@ -12,6 +13,7 @@ import java.util.Date;
 @Entity
 @Data
 @NoArgsConstructor
+@BatchSize(size = 64)
 public class Deprecation extends CompanyAudit {
     private long purchasePrice;
 

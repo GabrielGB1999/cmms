@@ -2,6 +2,7 @@ package com.grash.controller.analytics;
 
 import com.grash.dto.DateRange;
 import com.grash.dto.analytics.assets.*;
+import com.grash.dto.analytics.workOrders.WOCosts;
 import com.grash.exception.CustomException;
 import com.grash.model.Asset;
 import com.grash.model.AssetDowntime;
@@ -56,14 +57,18 @@ public class AssetAnalyticsController {
         if (user.canSeeAnalytics()) {
             Collection<Asset> assets = assetService.findByCompanyAndBefore(user.getCompany().getId(),
                     dateRange.getEnd());
+            boolean includeLaborCost =
+                    user.getCompany().getCompanySettings().getGeneralPreferences().isLaborCostInTotalCost();
+            Map<Long, List<WOCosts>> costsByAsset = workOrderService.findCompleteAssetWOCostsByCreatedAt(
+                            user.getCompany().getId(), dateRange.getStart(), dateRange.getEnd())
+                    .stream().collect(Collectors.groupingBy(WOCosts::getAssetId));
             Collection<TimeCostByAsset> result = new ArrayList<>();
             assets.forEach(asset -> {
-                Collection<WorkOrder> completeWO = workOrderService.findByAssetAndCreatedAtBetween(asset.getId(),
-                                dateRange.getStart(), dateRange.getEnd())
-                        .stream().filter(workOrder -> workOrder.getStatus().equals(Status.COMPLETE)).collect(Collectors.toList());
-                long time = workOrderService.getLaborCostAndTime(completeWO).getSecond();
-                double cost = workOrderService.getAllCost(completeWO,
-                        user.getCompany().getCompanySettings().getGeneralPreferences().isLaborCostInTotalCost());
+                List<WOCosts> costs = costsByAsset.getOrDefault(asset.getId(), List.of());
+                long time = costs.stream().mapToLong(WOCosts::getLaborTime).sum();
+                double cost = costs.stream().mapToDouble(WOCosts::getPartCost).sum()
+                        + costs.stream().mapToDouble(WOCosts::getAdditionalCost).sum()
+                        + (includeLaborCost ? costs.stream().mapToLong(WOCosts::getLaborCost).sum() : 0);
                 result.add(TimeCostByAsset.builder()
                         .time(time)
                         .cost(cost)

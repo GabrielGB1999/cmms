@@ -3,6 +3,7 @@ package com.grash.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.grash.model.abstracts.CompanyAudit;
+import org.hibernate.annotations.BatchSize;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -24,6 +25,7 @@ public class Team extends CompanyAudit {
                     @Index(name = "idx_team_user_team_id", columnList = "id_team"),
                     @Index(name = "idx_team_user_user_id", columnList = "id_user")
             })
+    @BatchSize(size = 64)
     private List<OwnUser> users = new ArrayList<>();
 
     @NotNull
