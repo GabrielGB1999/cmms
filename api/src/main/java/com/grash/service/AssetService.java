@@ -20,6 +20,7 @@ import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -121,6 +122,10 @@ public class AssetService {
 
     public List<Asset> findByCompany(Long id) {
         return assetRepository.findByCompany_Id(id);
+    }
+
+    public Slice<Asset> findByCompany(Long id, Pageable pageable) {
+        return assetRepository.findByCompany_Id(id, pageable);
     }
 
     public List<Asset> findByCompany(Long id, Sort sort) {

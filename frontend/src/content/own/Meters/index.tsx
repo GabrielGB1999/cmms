@@ -99,7 +99,8 @@ function Meters() {
     hasCreatePermission,
     hasViewOtherPermission,
     getFilteredFields,
-    hasFeature
+    hasFeature,
+    user
   } = useAuth();
   const dispatch = useDispatch();
   const theme = useTheme();
@@ -526,9 +527,9 @@ function Meters() {
         <MenuItem
           disabled={loadingExport['meters']}
           onClick={() => {
-            dispatch(exportEntity('meters')).then((url: string) => {
-              window.open(url);
-            });
+            dispatch(exportEntity('meters', user.id)).catch(() =>
+              showSnackBar(t('export_error'), 'error')
+            );
           }}
         >
           <Stack spacing={2} direction="row">

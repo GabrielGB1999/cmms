@@ -1849,7 +1849,12 @@ const esJSON = {
   discard_changes: 'Descartar cambios',
   discard_changes_question: '¿Descartar cambios no guardados?\n Si sale ahora, perderá los cambios no guardados',
   edit_time: 'Editar tiempo',
-  edit_cost: 'Editar costo'
+  edit_cost: 'Editar costo',
+  export_cost_and_time: 'Exportar costo y tiempo',
+  export_work_orders: 'Exportar órdenes de trabajo',
+  export_error: 'La exportación no se ha realizado correctamente',
+  import_result_unknown:
+    'Se perdió la conexión antes de que terminara la importación. Compruebe si los datos están presentes antes de volver a importar.'
 };
 
 export default esJSON;

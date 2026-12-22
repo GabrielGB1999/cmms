@@ -96,7 +96,8 @@ const Parts = ({ setAction }: PropsType) => {
     getFilteredFields,
     hasViewPermission,
     hasViewOtherPermission,
-    hasFeature
+    hasFeature,
+    user
   } = useAuth();
   const { partId } = useParams();
   const dispatch = useDispatch();
@@ -623,9 +624,9 @@ const Parts = ({ setAction }: PropsType) => {
         <MenuItem
           disabled={loadingExport['parts']}
           onClick={() => {
-            dispatch(exportEntity('parts')).then((url: string) => {
-              window.open(url);
-            });
+            dispatch(exportEntity('parts', user.id)).catch(() =>
+              showSnackBar(t('export_error'), 'error')
+            );
           }}
         >
           <Stack spacing={2} direction="row">

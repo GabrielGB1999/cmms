@@ -32,6 +32,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.util.Pair;
@@ -162,6 +163,14 @@ public class WorkOrderService {
 
     public Collection<WorkOrder> findByCompany(Long id) {
         return workOrderRepository.findByCompany_Id(id);
+    }
+
+    public Slice<WorkOrder> findByCompany(Long id, Pageable pageable) {
+        return workOrderRepository.findByCompany_Id(id, pageable);
+    }
+
+    public Slice<WorkOrder> findWithTimeOrCostByCompany(Long id, Pageable pageable) {
+        return workOrderRepository.findWithTimeOrCostByCompany_Id(id, pageable);
     }
 
     public void notify(WorkOrder workOrder, Locale locale) {

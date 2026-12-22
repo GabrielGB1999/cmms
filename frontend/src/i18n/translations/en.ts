@@ -1783,7 +1783,12 @@ const locale = {
   discard_changes: 'Discard changes',
   discard_changes_question: "Discard unsaved changes?\n If you leave now, you'll lose unsaved changes",
   edit_time: 'Edit time',
-  edit_cost: 'Edit cost'
+  edit_cost: 'Edit cost',
+  export_cost_and_time: 'Export cost and time',
+  export_work_orders: 'Export work orders',
+  export_error: "The export didn't succeed",
+  import_result_unknown:
+    'The connection was lost before the import finished. Check whether the data is there before importing again.'
 };
 
 export default locale;

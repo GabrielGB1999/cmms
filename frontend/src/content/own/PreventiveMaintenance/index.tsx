@@ -107,8 +107,12 @@ function PMs() {
     hasViewPermission,
     hasCreatePermission,
     getFilteredFields,
-    hasFeature
+    hasViewOtherPermission,
+    hasFeature,
+    user
   } = useAuth();
+  const { loadingExport } = useSelector((state) => state.exports);
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [currentPM, setCurrentPM] = useState<PreventiveMaintenance>();
   const { tasksByPreventiveMaintenance } = useSelector((state) => state.tasks);
   const tasks = tasksByPreventiveMaintenance[currentPM?.id] ?? [];
@@ -706,6 +710,17 @@ function PMs() {
           paddingX={4}
         >
           <Stack direction={'row'} alignSelf={'flex-end'} spacing={2} mt={1}>
+            {hasViewOtherPermission(
+              PermissionEntity.PREVENTIVE_MAINTENANCES
+            ) && (
+              <IconButton
+                aria-label={t('to_export')}
+                onClick={(event) => setAnchorEl(event.currentTarget)}
+                color="primary"
+              >
+                <MoreVertTwoToneIcon />
+              </IconButton>
+            )}
             {hasCreatePermission(PermissionEntity.PREVENTIVE_MAINTENANCES) && (
               <SplitButton
                 label={t('create_trigger')}
@@ -805,6 +820,27 @@ function PMs() {
             </Card>
           </Box>
         </Stack>
+        <Menu
+          anchorEl={anchorEl}
+          open={!!anchorEl}
+          onClose={() => setAnchorEl(null)}
+        >
+          <MenuItem
+            disabled={loadingExport['preventive-maintenances']}
+            onClick={() => {
+              dispatch(exportEntity('preventive-maintenances', user.id)).catch(
+                () => showSnackBar(t('export_error'), 'error')
+              );
+            }}
+          >
+            <Stack spacing={2} direction="row">
+              {loadingExport['preventive-maintenances'] && (
+                <CircularProgress size="1rem" />
+              )}
+              <Typography>{t('to_export')}</Typography>
+            </Stack>
+          </MenuItem>
+        </Menu>
         <Drawer
           anchor="right"
           open={openDrawer}

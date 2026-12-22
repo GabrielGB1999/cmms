@@ -1,7 +1,10 @@
 package com.grash.utils;
 
 import com.grash.model.*;
+import com.grash.service.AdditionalCostService;
 import com.grash.service.AssetDowntimeService;
+import com.grash.service.LaborService;
+import com.grash.service.UserService;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.csv.CSVFormat;
@@ -22,9 +25,12 @@ import java.util.stream.Collectors;
 public class CsvFileGenerator {
     private final MessageSource messageSource;
     private final AssetDowntimeService assetDowntimeService;
+    private final AdditionalCostService additionalCostService;
+    private final LaborService laborService;
+    private final UserService userService;
 
     public void writeWorkOrdersToCsv(Collection<WorkOrder> workOrders, Writer writer, Locale locale,
-                                     String csvSeparator) {
+                                     String csvSeparator, boolean includeHeaders) {
         try {
             CSVFormat csvFormat = CSVFormat.DEFAULT.withDelimiter(csvSeparator.charAt(0));
             CSVPrinter printer = new CSVPrinter(writer, csvFormat);
@@ -32,7 +38,8 @@ public class CsvFileGenerator {
                     "Estimated_Duration", "Requires_Signature", "Category", "Location_Name", "Team_Name",
                     "Primary_User_Email", "Assigned_To_Emails", "Asset_Name", "Completed_By_Email", "Completed_On",
                     "Archived", "Feedback", "Customers", "Created_At");
-            printer.printRecord(headers.stream().map(header -> messageSource.getMessage(header, null, locale)).collect(Collectors.toList()));
+            if (includeHeaders)
+                printer.printRecord(headers.stream().map(header -> messageSource.getMessage(header, null, locale)).collect(Collectors.toList()));
             for (WorkOrder workOrder : workOrders) {
                 printer.printRecord(workOrder.getId(),
                         workOrder.getTitle(),
@@ -58,13 +65,13 @@ public class CsvFileGenerator {
                         workOrder.getCreatedAt()
                 );
             }
-            writer.close();
+            printer.flush();
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    public void writeAssetsToCsv(Collection<Asset> assets, Writer writer, Locale locale, String csvSeparator) {
+    public void writeAssetsToCsv(Collection<Asset> assets, Writer writer, Locale locale, String csvSeparator, boolean includeHeaders) {
         try {
             CSVFormat csvFormat = CSVFormat.DEFAULT.withDelimiter(csvSeparator.charAt(0));
             CSVPrinter printer = new CSVPrinter(writer, csvFormat);
@@ -87,7 +94,8 @@ public class CsvFileGenerator {
                     "Vendors",
                     "Customers",
                     "Downtime_Duration");
-            printer.printRecord(headers.stream().map(header -> messageSource.getMessage(header, null, locale)).collect(Collectors.toList()));
+            if (includeHeaders)
+                printer.printRecord(headers.stream().map(header -> messageSource.getMessage(header, null, locale)).collect(Collectors.toList()));
             for (Asset asset : assets) {
                 Collection<AssetDowntime> downtimes = assetDowntimeService.findByAsset(asset.getId());
                 long downTimeDuration = downtimes.stream().map(AssetDowntime::getDuration)
@@ -115,13 +123,13 @@ public class CsvFileGenerator {
                         downTimeDuration
                 );
             }
-            writer.close();
+            printer.flush();
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    public void writeLocationsToCsv(Collection<Location> locations, Writer writer, Locale locale, String csvSeparator) {
+    public void writeLocationsToCsv(Collection<Location> locations, Writer writer, Locale locale, String csvSeparator, boolean includeHeaders) {
         try {
             CSVFormat csvFormat = CSVFormat.DEFAULT.withDelimiter(csvSeparator.charAt(0));
             CSVPrinter printer = new CSVPrinter(writer, csvFormat);
@@ -132,7 +140,8 @@ public class CsvFileGenerator {
                     "Teams_Names",
                     "Vendors",
                     "Customers");
-            printer.printRecord(headers.stream().map(header -> messageSource.getMessage(header, null, locale)).collect(Collectors.toList()));
+            if (includeHeaders)
+                printer.printRecord(headers.stream().map(header -> messageSource.getMessage(header, null, locale)).collect(Collectors.toList()));
             for (Location location : locations) {
                 printer.printRecord(location.getId(),
                         location.getName(),
@@ -144,13 +153,13 @@ public class CsvFileGenerator {
                         Helper.enumerate(location.getCustomers().stream().map(Customer::getName).collect(Collectors.toList()))
                 );
             }
-            writer.close();
+            printer.flush();
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    public void writePartsToCsv(Collection<Part> parts, Writer writer, Locale locale, String csvSeparator) {
+    public void writePartsToCsv(Collection<Part> parts, Writer writer, Locale locale, String csvSeparator, boolean includeHeaders) {
         try {
             CSVFormat csvFormat = CSVFormat.DEFAULT.withDelimiter(csvSeparator.charAt(0));
             CSVPrinter printer = new CSVPrinter(writer, csvFormat);
@@ -169,7 +178,8 @@ public class CsvFileGenerator {
                     "Vendors",
                     "Teams_Names"
             );
-            printer.printRecord(headers.stream().map(header -> messageSource.getMessage(header, null, locale)).collect(Collectors.toList()));
+            if (includeHeaders)
+                printer.printRecord(headers.stream().map(header -> messageSource.getMessage(header, null, locale)).collect(Collectors.toList()));
             for (Part part : parts) {
                 printer.printRecord(part.getId(),
                         part.getName(),
@@ -188,13 +198,13 @@ public class CsvFileGenerator {
                         Helper.enumerate(part.getTeams().stream().map(Team::getName).collect(Collectors.toList()))
                 );
             }
-            writer.close();
+            printer.flush();
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    public void writeMetersToCsv(Collection<Meter> meters, Writer writer, Locale locale, String csvSeparator) {
+    public void writeMetersToCsv(Collection<Meter> meters, Writer writer, Locale locale, String csvSeparator, boolean includeHeaders) {
         try {
             CSVFormat csvFormat = CSVFormat.DEFAULT.withDelimiter(csvSeparator.charAt(0));
             CSVPrinter printer = new CSVPrinter(writer, csvFormat);
@@ -206,7 +216,8 @@ public class CsvFileGenerator {
                     "Location_Name",
                     "Assigned_To_Emails"
             );
-            printer.printRecord(headers.stream().map(header -> messageSource.getMessage(header, null, locale)).collect(Collectors.toList()));
+            if (includeHeaders)
+                printer.printRecord(headers.stream().map(header -> messageSource.getMessage(header, null, locale)).collect(Collectors.toList()));
             for (Meter meter : meters) {
                 printer.printRecord(meter.getId(),
                         meter.getName(),
@@ -217,9 +228,101 @@ public class CsvFileGenerator {
                         meter.getLocation() == null ? null : meter.getLocation().getName(),
                         Helper.enumerate(meter.getUsers().stream().map(OwnUser::getEmail).collect(Collectors.toList())));
             }
-            writer.close();
+            printer.flush();
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    public void writePreventiveMaintenancesToCsv(Collection<PreventiveMaintenance> preventiveMaintenances,
+                                                 Writer writer, Locale locale, String csvSeparator,
+                                                 boolean includeHeaders) {
+        try {
+            CSVFormat csvFormat = CSVFormat.DEFAULT.withDelimiter(csvSeparator.charAt(0));
+            CSVPrinter printer = new CSVPrinter(writer, csvFormat);
+            List<String> headers = Arrays.asList("ID", "Title", "Starts_On", "Priority", "Description",
+                    "Estimated_Duration", "Requires_Signature", "Category", "Location_Name", "Team_Name",
+                    "Primary_User_Email", "Asset_Name", "Frequency", "Recurrence_Type");
+            if (includeHeaders)
+                printer.printRecord(headers.stream().map(header -> messageSource.getMessage(header, null, locale)).collect(Collectors.toList()));
+            for (PreventiveMaintenance pm : preventiveMaintenances) {
+                Schedule schedule = pm.getSchedule();
+                printer.printRecord(pm.getId(),
+                        pm.getTitle(),
+                        schedule == null ? null : schedule.getStartsOn(),
+                        pm.getPriority() == null ? null :
+                                messageSource.getMessage(pm.getPriority().toString(), null, locale),
+                        pm.getDescription(),
+                        pm.getEstimatedDuration(),
+                        Helper.getStringFromBoolean(pm.isRequiredSignature(), messageSource, locale),
+                        pm.getCategory() == null ? null : pm.getCategory().getName(),
+                        pm.getLocation() == null ? null : pm.getLocation().getName(),
+                        pm.getTeam() == null ? null : pm.getTeam().getName(),
+                        pm.getPrimaryUser() == null ? null : pm.getPrimaryUser().getEmail(),
+                        pm.getAsset() == null ? null : pm.getAsset().getName(),
+                        schedule == null ? null : schedule.getFrequency(),
+                        schedule == null ? null :
+                                messageSource.getMessage(schedule.getRecurrenceType().name(), null, locale)
+                );
+            }
+            printer.flush();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void writeCostsAndTimesToCsv(Collection<WorkOrder> workOrders, Writer writer, Locale locale,
+                                        String csvSeparator, boolean includeHeaders) {
+        try {
+            CSVFormat csvFormat = CSVFormat.DEFAULT.withDelimiter(csvSeparator.charAt(0));
+            CSVPrinter printer = new CSVPrinter(writer, csvFormat);
+            List<String> headers = Arrays.asList("ID", "Work_Order_Title", "Work_Order_ID", "User", "Creator",
+                    "Created_At", "Type", "Cost", "Cost_Category", "Time_Category", "Description", "Time_Hours",
+                    "Hourly_Rate");
+            if (includeHeaders)
+                printer.printRecord(headers.stream().map(header -> messageSource.getMessage(header, null, locale)).collect(Collectors.toList()));
+            for (WorkOrder workOrder : workOrders) {
+                for (AdditionalCost cost : additionalCostService.findByWorkOrder(workOrder.getId())) {
+                    printer.printRecord(cost.getId(),
+                            workOrder.getTitle(),
+                            workOrder.getId(),
+                            cost.getAssignedTo() == null ? null : cost.getAssignedTo().getEmail(),
+                            getUserEmail(cost.getCreatedBy()),
+                            cost.getCreatedAt(),
+                            messageSource.getMessage("Cost", null, locale),
+                            cost.getCost(),
+                            cost.getCategory() == null ? null : cost.getCategory().getName(),
+                            null,
+                            cost.getDescription(),
+                            null,
+                            cost.getAssignedTo() == null ? null : cost.getAssignedTo().getRate()
+                    );
+                }
+                for (Labor labor : laborService.findByWorkOrder(workOrder.getId())) {
+                    double hours = labor.getDuration() / 3600.0;
+                    printer.printRecord(labor.getId(),
+                            workOrder.getTitle(),
+                            workOrder.getId(),
+                            labor.getAssignedTo() == null ? null : labor.getAssignedTo().getEmail(),
+                            getUserEmail(labor.getCreatedBy()),
+                            labor.getCreatedAt(),
+                            messageSource.getMessage("Time", null, locale),
+                            labor.getHourlyRate() * hours,
+                            null,
+                            labor.getTimeCategory() == null ? null : labor.getTimeCategory().getName(),
+                            null,
+                            hours,
+                            labor.getHourlyRate()
+                    );
+                }
+            }
+            printer.flush();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private String getUserEmail(Long id) {
+        return id == null ? null : userService.findById(id).map(OwnUser::getEmail).orElse(null);
     }
 }

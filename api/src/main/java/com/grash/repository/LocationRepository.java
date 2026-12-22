@@ -3,6 +3,7 @@ package com.grash.repository;
 import com.grash.model.Location;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -15,6 +16,8 @@ import java.util.Optional;
 
 public interface LocationRepository extends JpaRepository<Location, Long>, JpaSpecificationExecutor<Location> {
     Collection<Location> findByCompany_Id(Long id);
+
+    Slice<Location> findByCompany_Id(Long id, Pageable pageable);
 
     List<Location> findByCompany_Id(Long id, Sort sort);
 

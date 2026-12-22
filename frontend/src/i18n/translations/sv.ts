@@ -1770,7 +1770,12 @@ const locale = {
   discard_changes: 'Kasta ändringar',
   discard_changes_question: 'Kasta osparade ändringar?\n Om du lämnar nu förlorar du osparade ändringar',
   edit_time: 'Redigera tid',
-  edit_cost: 'Redigera kostnad'
+  edit_cost: 'Redigera kostnad',
+  export_cost_and_time: 'Exportera kostnad och tid',
+  export_work_orders: 'Exportera arbetsorder',
+  export_error: 'Exporten misslyckades',
+  import_result_unknown:
+    'Anslutningen bröts innan importen var klar. Kontrollera om uppgifterna finns innan du importerar igen.'
 };
 
 export default locale;

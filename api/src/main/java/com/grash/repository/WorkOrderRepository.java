@@ -4,6 +4,7 @@ import com.grash.model.WorkOrder;
 import com.grash.model.enums.Priority;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -15,6 +16,8 @@ import java.util.Optional;
 
 public interface WorkOrderRepository extends JpaRepository<WorkOrder, Long>, JpaSpecificationExecutor<WorkOrder> {
     Collection<WorkOrder> findByCompany_Id(Long id);
+
+    Slice<WorkOrder> findByCompany_Id(Long id, Pageable pageable);
 
     Collection<WorkOrder> findByAsset_Id(Long id);
 
@@ -69,4 +72,8 @@ public interface WorkOrderRepository extends JpaRepository<WorkOrder, Long>, Jpa
 
     void deleteByCompany_IdAndIsDemoTrue(Long companyId);
 
+    @Query("SELECT w FROM WorkOrder w WHERE w.company.id = :companyId " +
+            "AND (EXISTS (SELECT l.id FROM Labor l WHERE l.workOrder = w) " +
+            "OR EXISTS (SELECT c.id FROM AdditionalCost c WHERE c.workOrder = w))")
+    Slice<WorkOrder> findWithTimeOrCostByCompany_Id(@Param("companyId") Long companyId, Pageable pageable);
 }
