@@ -16,6 +16,7 @@ import org.mapstruct.*;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
+import java.util.Set;
 
 @Mapper(componentModel = "spring", uses = {CustomerMapper.class, VendorMapper.class, UserMapper.class,
         TeamMapper.class, FileMapper.class, PartMapper.class, FileMapper.class})
@@ -27,6 +28,8 @@ public interface AssetMapper {
 
     AssetShowDTO toShowDto(Asset model, @Context AssetService assetService);
 
+    AssetShowDTO toShowDto(Asset model, @Context Set<Long> parentIdsWithChildren);
+
     @Mapping(target = "parentId", source = "parentAsset.id")
     @Mapping(target = "locationId", source = "location.id")
     AssetMiniDTO toMiniDto(Asset model);
@@ -35,6 +38,13 @@ public interface AssetMapper {
     default AssetShowDTO toShowDto(Asset model, @MappingTarget AssetShowDTO target,
                                    @Context AssetService assetService) {
         target.setHasChildren(assetService.hasChildren(model.getId()));
+        return target;
+    }
+
+    @AfterMapping
+    default AssetShowDTO toShowDto(Asset model, @MappingTarget AssetShowDTO target,
+                                   @Context Set<Long> parentIdsWithChildren) {
+        target.setHasChildren(parentIdsWithChildren.contains(model.getId()));
         return target;
     }
 }

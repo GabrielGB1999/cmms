@@ -198,4 +198,6 @@
              relativeToChangelogFile="true"/>
     <include file="changelog/2026_12_22_1797940414_index_export_lookups.xml"
              relativeToChangelogFile="true"/>
+    <include file="changelog/2026_12_22_1797945053_index_asset_parent_and_location.xml"
+             relativeToChangelogFile="true"/>
 </databaseChangeLog>

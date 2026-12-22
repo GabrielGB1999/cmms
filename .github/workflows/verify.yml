@@ -84,6 +84,8 @@ jobs:
           java-version: '17'
           cache: maven
       - run: mvn -B -ntp -DskipTests package
+      # needs the database, so the api-build job (plain `mvn test`) does not run it
+      - run: mvn -B -ntp test -Dtest=WorkOrderRepositoryIT
       - name: Boot the application (Liquibase runs, then Hibernate validates the schema)
         run: |
           set -euo pipefail

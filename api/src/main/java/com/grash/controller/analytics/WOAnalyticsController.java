@@ -254,14 +254,16 @@ public class WOAnalyticsController {
         if (user.canSeeAnalytics()) {
             Collection<Asset> assets = assetService.findByCompanyAndBefore(user.getCompany().getId(),
                     dateRange.getEnd());
+            Date now = new Date();
+            Map<Long, List<Long>> agesByAsset = workOrderService.findIncompleteAssetWOCreationDates(
+                            user.getCompany().getId(), dateRange.getStart(), dateRange.getEnd())
+                    .stream().collect(Collectors.groupingBy(row -> (Long) row[0],
+                            Collectors.mapping(row -> Helper.getDateDiff((Date) row[1], now, TimeUnit.DAYS),
+                                    Collectors.toList())));
             Collection<IncompleteWOByAsset> result = new ArrayList<>();
             assets.forEach(asset -> {
-                Collection<WorkOrder> incompleteWO = workOrderService.findByAssetAndCreatedAtBetween(asset.getId(),
-                                dateRange.getStart(), dateRange.getEnd())
-                        .stream().filter(workOrder -> !workOrder.getStatus().equals(Status.COMPLETE)).collect(Collectors.toList());
-                List<Long> ages = incompleteWO.stream().map(workOrder -> Helper.getDateDiff(workOrder.getCreatedAt(),
-                        new Date(), TimeUnit.DAYS)).collect(Collectors.toList());
-                int count = incompleteWO.size();
+                List<Long> ages = agesByAsset.getOrDefault(asset.getId(), List.of());
+                int count = ages.size();
                 result.add(IncompleteWOByAsset.builder()
                         .count(count)
                         .averageAge(count == 0 ? 0 : ages.stream().mapToLong(value -> value).sum() / count)
@@ -534,20 +536,23 @@ public class WOAnalyticsController {
             long totalDaysInRange = ChronoUnit.DAYS.between(Helper.dateToLocalDate(dateRange.getStart()),
                     endDateExclusive);
             int points = Math.toIntExact(Math.min(15, totalDaysInRange));
+            List<WOCosts> costsInRange = workOrderService.findCompleteWOCostsByCompletedOn(user.getCompany().getId(),
+                    Helper.localDateToDate(currentDate), Helper.localDateToDate(endDateLocale));
 
             for (int i = 0; i < points; i++) {
                 LocalDate nextDate = currentDate.plusDays(totalDaysInRange / points); // Distribute evenly over the
                 // range
                 nextDate = nextDate.isAfter(endDateLocale) ? endDateLocale : nextDate; // Adjust for the end date
-                Collection<WorkOrder> completeWorkOrders =
-                        workOrderService.findByCompletedOnBetweenAndCompany(Helper.localDateToDate(currentDate),
-                                        Helper.localDateToDate(nextDate), user.getCompany().getId())
-                                .stream().filter(workOrder -> workOrder.getStatus().equals(Status.COMPLETE)).collect(Collectors.toList());
+                Date segmentStart = Helper.localDateToDate(currentDate);
+                Date segmentEnd = Helper.localDateToDate(nextDate);
+                List<WOCosts> costs = costsInRange.stream()
+                        .filter(cost -> !cost.getCompletedOn().before(segmentStart) && !cost.getCompletedOn().after(segmentEnd))
+                        .toList();
                 result.add(WOCostsByDate.builder()
-                        .additionalCost(workOrderService.getAdditionalCost(completeWorkOrders))
-                        .laborCost(workOrderService.getLaborCostAndTime(completeWorkOrders).getFirst())
-                        .partCost(workOrderService.getPartCost(completeWorkOrders))
-                        .date(Helper.localDateToDate(currentDate)).build());
+                        .additionalCost(costs.stream().mapToDouble(WOCosts::getAdditionalCost).sum())
+                        .laborCost(costs.stream().mapToLong(WOCosts::getLaborCost).sum())
+                        .partCost(costs.stream().mapToDouble(WOCosts::getPartCost).sum())
+                        .date(segmentStart).build());
                 currentDate = nextDate;
             }
             return ResponseEntity.ok(result);

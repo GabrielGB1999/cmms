@@ -15,7 +15,6 @@ import com.grash.repository.ScheduleRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.quartz.*;
-import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -75,11 +74,11 @@ public class ScheduleService {
     public void scheduleWorkOrder(Schedule schedule) {
         int limit = 5;
         PreventiveMaintenance preventiveMaintenance = schedule.getPreventiveMaintenance();
-        Page<WorkOrder> workOrdersPage = workOrderService.findLastByPM(preventiveMaintenance.getId(), limit);
+        List<WorkOrder> lastWorkOrders = workOrderService.findLastByPM(preventiveMaintenance.getId(), limit);
         TimeZone timeZone = TimeZone.getTimeZone(preventiveMaintenance.getCompany()
                 .getCompanySettings().getGeneralPreferences().getTimeZone());
         boolean isStale = false;
-        if (workOrdersPage.getTotalElements() >= limit && workOrdersPage.getContent().stream().allMatch(workOrder -> workOrder.getFirstTimeToReact() == null)) {
+        if (lastWorkOrders.size() >= limit && lastWorkOrders.stream().allMatch(workOrder -> workOrder.getFirstTimeToReact() == null)) {
             isStale = true;
             schedule.setDisabled(true);
             scheduleRepository.save(schedule);
@@ -94,12 +93,12 @@ public class ScheduleService {
                 Date startsOn = schedule.getStartsOn();
 
                 if (schedule.getRecurrenceBasedOn() == RecurrenceBasedOn.COMPLETED_DATE) {
-                    if (workOrdersPage.isEmpty()) {
+                    if (lastWorkOrders.isEmpty()) {
                         scheduleBuilder = SimpleScheduleBuilder.simpleSchedule()
                                 .withRepeatCount(0);
                     } else {
                         WorkOrder lastCompletedWorkOrder =
-                                workOrdersPage.stream()
+                                lastWorkOrders.stream()
                                         .filter(w -> Status.COMPLETE.equals(w.getStatus()))
                                         .max(Comparator.comparing(WorkOrder::getCompletedOn))
                                         .orElse(null);

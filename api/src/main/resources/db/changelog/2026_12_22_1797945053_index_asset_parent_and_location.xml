@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <!-- Asset hierarchy and location lookups filter on these; without an index each one scans the whole table. -->
+    <changeSet id="1797945053-1" author="Gabriel">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists indexName="idx_asset_parent_asset_id"/>
+            </not>
+        </preConditions>
+        <createIndex indexName="idx_asset_parent_asset_id" tableName="asset">
+            <column name="parent_asset_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet id="1797945053-2" author="Gabriel">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists indexName="idx_asset_location_id"/>
+            </not>
+        </preConditions>
+        <createIndex indexName="idx_asset_location_id" tableName="asset">
+            <column name="location_id"/>
+        </createIndex>
+    </changeSet>
+    <!-- Read once per work order by the analytics cost queries and the part list of a work order. -->
+    <changeSet id="1797945053-3" author="Gabriel">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <indexExists indexName="idx_part_quantity_work_order_id"/>
+            </not>
+        </preConditions>
+        <createIndex indexName="idx_part_quantity_work_order_id" tableName="part_quantity">
+            <column name="work_order_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

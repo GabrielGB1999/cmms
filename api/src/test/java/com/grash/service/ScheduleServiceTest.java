@@ -35,8 +35,6 @@ import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
 import org.quartz.SimpleTrigger;
 import org.quartz.Trigger;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.http.HttpStatus;
 
 import java.time.Instant;
@@ -118,7 +116,7 @@ class ScheduleServiceTest {
         preventiveMaintenance.setCompany(company);
 
         lenient().when(workOrderService.findLastByPM(anyLong(), anyInt()))
-                .thenReturn(new PageImpl<>(Collections.emptyList()));
+                .thenReturn(Collections.emptyList());
     }
 
     // ─── Helpers ───────────────────────────────────────────────────────
@@ -158,8 +156,8 @@ class ScheduleServiceTest {
         return buildWorkOrder(id, Status.COMPLETE, completedOn, new Date());
     }
 
-    private Page<WorkOrder> pageOf(WorkOrder... workOrders) {
-        return new PageImpl<>(Arrays.asList(workOrders));
+    private List<WorkOrder> listOf(WorkOrder... workOrders) {
+        return Arrays.asList(workOrders);
     }
 
     private SchedulePatchDTO patchDto() {
@@ -425,7 +423,7 @@ class ScheduleServiceTest {
             for (int i = 0; i < LAST_PM_LIMIT; i++) {
                 unreacted[i] = buildWorkOrder((long) i, Status.OPEN, null, null);
             }
-            when(workOrderService.findLastByPM(PM_ID, LAST_PM_LIMIT)).thenReturn(pageOf(unreacted));
+            when(workOrderService.findLastByPM(PM_ID, LAST_PM_LIMIT)).thenReturn(listOf(unreacted));
             when(scheduleRepository.save(schedule)).thenReturn(schedule);
 
             scheduleService.scheduleWorkOrder(schedule);
@@ -443,7 +441,7 @@ class ScheduleServiceTest {
                 workOrders[i] = buildWorkOrder((long) i, Status.COMPLETE, new Date(), null);
             }
             workOrders[0] = buildWorkOrder(0L, Status.COMPLETE, new Date(), new Date());
-            when(workOrderService.findLastByPM(PM_ID, LAST_PM_LIMIT)).thenReturn(pageOf(workOrders));
+            when(workOrderService.findLastByPM(PM_ID, LAST_PM_LIMIT)).thenReturn(listOf(workOrders));
 
             scheduleService.scheduleWorkOrder(schedule);
 
@@ -733,7 +731,7 @@ class ScheduleServiceTest {
             Schedule schedule = buildSchedule();
             schedule.setRecurrenceBasedOn(RecurrenceBasedOn.COMPLETED_DATE);
             when(workOrderService.findLastByPM(PM_ID, LAST_PM_LIMIT))
-                    .thenReturn(pageOf(buildWorkOrder(1L, Status.OPEN, null, new Date())));
+                    .thenReturn(listOf(buildWorkOrder(1L, Status.OPEN, null, new Date())));
 
             scheduleService.scheduleWorkOrder(schedule);
 
@@ -745,7 +743,7 @@ class ScheduleServiceTest {
         void completedWorkOrder_chainsNextJobFromLatestCompletion() throws SchedulerException {
             Date earlier = Date.from(MONDAY_0915.minus(10, ChronoUnit.DAYS));
             Date later = Date.from(MONDAY_0915.minus(3, ChronoUnit.DAYS));
-            when(workOrderService.findLastByPM(PM_ID, LAST_PM_LIMIT)).thenReturn(pageOf(
+            when(workOrderService.findLastByPM(PM_ID, LAST_PM_LIMIT)).thenReturn(listOf(
                     completedWorkOrder(1L, later),
                     completedWorkOrder(2L, earlier)));
             Schedule schedule = buildSchedule();
@@ -765,7 +763,7 @@ class ScheduleServiceTest {
         @Test
         void completedWorkOrder_doesNotScheduleDirectJob() throws SchedulerException {
             when(workOrderService.findLastByPM(PM_ID, LAST_PM_LIMIT))
-                    .thenReturn(pageOf(completedWorkOrder(1L, Date.from(MONDAY_0915))));
+                    .thenReturn(listOf(completedWorkOrder(1L, Date.from(MONDAY_0915))));
             Schedule schedule = buildSchedule();
             schedule.setRecurrenceBasedOn(RecurrenceBasedOn.COMPLETED_DATE);
             when(scheduleRepository.findById(SCHEDULE_ID)).thenReturn(Optional.of(schedule));
