@@ -98,13 +98,13 @@ public class GCPService implements StorageService {
         return download(file.getPath());
     }
 
-    private Blob getBlob(String filePath) {
-        Blob blob = storage.get(BlobId.of(gcpBucketName, filePath));
-
-        if (blob == null) {
-            throw new CustomException("File not found", HttpStatus.NOT_FOUND);
+    public void delete(String filePath) {
+        checkIfConfigured();
+        try {
+            storage.delete(BlobId.of(gcpBucketName, filePath));
+        } catch (StorageException e) {
+            throw new CustomException("Error deleting file", HttpStatus.INTERNAL_SERVER_ERROR);
         }
-        return blob;
     }
 
     public String generateSignedUrl(File file, long expirationMinutes) {
@@ -112,9 +112,7 @@ public class GCPService implements StorageService {
     }
 
     public String generateSignedUrl(String filePath, long expirationMinutes) {
-        Blob blob = getBlob(filePath);
-        BlobInfo blobInfo = BlobInfo.newBuilder(blob.getBlobId()).setContentType(blob.getContentType()).build();
-        return generateSignedUrl(blobInfo, expirationMinutes);
+        return generateSignedUrl(BlobInfo.newBuilder(gcpBucketName, filePath).build(), expirationMinutes);
     }
 
     public String generateSignedUrl(BlobInfo blobInfo, long expirationMinutes) {

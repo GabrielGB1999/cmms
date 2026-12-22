@@ -285,7 +285,7 @@ function Assets() {
           <img
             alt=""
             style={{ maxWidth: '100%', maxHeight: 60 }}
-            src={info.getValue().url}
+            src={info.getValue().thumbnailUrl}
           />
         )
     }),

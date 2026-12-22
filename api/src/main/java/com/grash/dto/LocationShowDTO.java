@@ -1,7 +1,6 @@
 package com.grash.dto;
 
 import com.grash.model.Company;
-import com.grash.dto.FileShowDTO;
 import com.grash.model.Location;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -33,7 +32,7 @@ public class LocationShowDTO extends AuditShowDTO {
 
     private List<UserMiniDTO> workers = new ArrayList<>();
 
-    private FileShowDTO image;
+    private FileThumbnailDTO image;
 
     private List<FileMiniDTO> files;
 

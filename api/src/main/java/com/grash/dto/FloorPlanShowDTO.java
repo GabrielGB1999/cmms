@@ -7,7 +7,7 @@ public class FloorPlanShowDTO {
     private Long id;
     private String name;
 
-    private FileShowDTO image;
+    private FileThumbnailDTO image;
 
     private long area;
 

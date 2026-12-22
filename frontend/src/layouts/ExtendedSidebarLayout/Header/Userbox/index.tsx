@@ -216,7 +216,7 @@ function HeaderUserbox() {
   return (
     <>
       <UserBoxButton color="primary" ref={ref} onClick={handleOpen}>
-        <UserAvatar alt={user.firstName} src={user.image?.url} />
+        <UserAvatar alt={user.firstName} src={user.image?.thumbnailUrl} />
       </UserBoxButton>
       <Popover
         disableScrollLock
@@ -241,7 +241,7 @@ function HeaderUserbox() {
           <Avatar
             variant="rounded"
             alt={user.firstName}
-            src={user.image?.url}
+            src={user.image?.thumbnailUrl}
           />
           <UserBoxText>
             <UserBoxLabel variant="body1">{user.firstName}</UserBoxLabel>

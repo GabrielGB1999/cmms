@@ -699,7 +699,7 @@ const Parts = ({ setAction }: PropsType) => {
                     component="img"
                     height="280"
                     image={
-                      part.image ? part.image.url : '/static/images/nopic.jpg'
+                      part.image?.thumbnailUrl ?? '/static/images/nopic.jpg'
                     }
                     alt={part.name}
                   />

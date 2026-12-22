@@ -13,6 +13,10 @@ export interface FileMiniDTO {
   id: number;
   url: string;
 }
+export interface FileThumbnailDTO extends FileMiniDTO {
+  // The full image's url when the file has no thumbnail
+  thumbnailUrl: string;
+}
 export const files: File[] = [
   {
     name: 'File1',

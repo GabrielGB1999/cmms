@@ -274,7 +274,7 @@ export default function SingleTask({
           {task.images.map((image) => (
             <Grid item key={image.id}>
               <img
-                src={image.url}
+                src={image.thumbnailUrl}
                 alt={'task'}
                 {...clickable(() =>
                   handleZoomImage(

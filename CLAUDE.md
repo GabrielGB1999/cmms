@@ -114,6 +114,8 @@ or `GCPService` based on `STORAGE_TYPE`.
 - `StorageService.upload(MultipartFile, folder)` returns an **object key**, stored as `File.path`.
 - **URLs are always signed and expiring** — minted at serialization time in `FileMapper`
   (180 min) and in the PDF report path (5 min). Never persist or cache one.
+- Image uploads also get a ~320px thumbnail (`utils/Thumbnailer`, `File.thumbnailPath`). `FileThumbnailDTO` carries
+  both: lists and cards use `thumbnailUrl` (the full image when there is no thumbnail), detail views use `url`.
 - `utils/MultipartFileImpl` wraps a `byte[]` as a `MultipartFile` — the bridge for
   server-generated images (signatures, PDF reports, CSV exports).
 - `FileService.createFromImageDataUri(dataUri, name, folder)` decodes a base64 data URI,

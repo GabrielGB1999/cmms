@@ -1,6 +1,5 @@
 package com.grash.dto;
 
-import com.grash.dto.FileShowDTO;
 import com.grash.model.PartCategory;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -33,7 +32,7 @@ public class PartShowDTO extends AuditShowDTO {
 
     private LocationMiniDTO location;
 
-    private FileShowDTO image;
+    private FileThumbnailDTO image;
 
     private Collection<UserMiniDTO> assignedTo;
 

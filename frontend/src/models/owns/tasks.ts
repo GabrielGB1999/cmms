@@ -1,5 +1,5 @@
 import { AssetMiniDTO } from './asset';
-import File from './file';
+import { FileThumbnailDTO } from './file';
 import { UserMiniDTO } from '../user';
 import { MeterMiniDTO } from './meter';
 
@@ -29,7 +29,7 @@ export interface Task {
   value?: string | number;
   notes: string;
   taskBase: TaskBase;
-  images: File[];
+  images: FileThumbnailDTO[];
 }
 export const tasks: Task[] = [
   {

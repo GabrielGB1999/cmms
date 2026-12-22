@@ -3,14 +3,14 @@ import { Audit } from './audit';
 import { CustomerMiniDTO } from './customer';
 import { VendorMiniDTO } from './vendor';
 import { TeamMiniDTO } from './team';
-import { FileMiniDTO } from './file';
+import { FileMiniDTO, FileThumbnailDTO } from './file';
 
 export default interface Location extends Audit {
   id: number;
   name: string;
   address: string;
   longitude: number;
-  image: FileMiniDTO;
+  image: FileThumbnailDTO;
   files: FileMiniDTO[];
   latitude: number;
   parentLocation: LocationMiniDTO | null;

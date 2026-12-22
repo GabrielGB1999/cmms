@@ -23,6 +23,9 @@ public class File extends CompanyAudit {
     @NotNull
     private String path;
 
+    // Ignored so that a client can't point it at another company's object by sending a file in a request body.
+    @JsonIgnore
+    private String thumbnailPath;
 
     private FileType type = FileType.OTHER;
 
