@@ -90,6 +90,15 @@ public class MinioService implements StorageService {
         }
     }
 
+    public void delete(String filePath) {
+        checkIfConfigured();
+        try {
+            minioClient.removeObject(RemoveObjectArgs.builder().bucket(minioBucket).object(filePath).build());
+        } catch (MinioException | IOException | InvalidKeyException | NoSuchAlgorithmException e) {
+            throw new CustomException("Error deleting file", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
     public String generateSignedUrl(File file, long expirationMinutes) {
         return generateSignedUrl(file.getPath(), expirationMinutes);
     }

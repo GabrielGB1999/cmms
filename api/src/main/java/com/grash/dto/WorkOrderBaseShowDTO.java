@@ -35,5 +35,5 @@ public class WorkOrderBaseShowDTO extends AuditShowDTO {
 
     private List<FileMiniDTO> files;
 
-    private FileMiniDTO image;
+    private FileThumbnailDTO image;
 }

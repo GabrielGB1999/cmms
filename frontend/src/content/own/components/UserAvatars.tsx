@@ -22,7 +22,7 @@ const renderSingleUser = (user: User) => (
         my: 2
       }}
       variant="circular"
-      src={user.image?.url}
+      src={user.image?.thumbnailUrl}
     >
       <Typography variant="h1">
         {Array.from(user.firstName)[0].toUpperCase()}

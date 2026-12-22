@@ -10,14 +10,18 @@ import com.grash.model.enums.FileType;
 import com.grash.model.enums.RoleType;
 import com.grash.repository.FileRepository;
 import com.grash.utils.MultipartFileImpl;
+import com.grash.utils.Thumbnailer;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.Base64;
 import java.util.Collection;
 import java.util.Optional;
@@ -26,6 +30,7 @@ import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class FileService {
     private static final Pattern IMAGE_DATA_URI = Pattern.compile("^data:image/(png|jpe?g);base64,(.+)$",
             Pattern.DOTALL);
@@ -84,6 +89,21 @@ public class FileService {
         return create(new File(fileName, path, FileType.IMAGE, null, true));
     }
 
+    /**
+     * Uploads a small version of an image next to the original.
+     *
+     * @return its storage path, or null when there is none: the full image is then shown instead
+     */
+    public String uploadThumbnail(MultipartFile image, String folder) {
+        try {
+            MultipartFile thumbnail = Thumbnailer.create(image.getInputStream());
+            return thumbnail == null ? null : storageServiceFactory.getStorageService().upload(thumbnail, folder);
+        } catch (IOException | RuntimeException | LinkageError e) { // LinkageError: a JRE without the AWT libraries
+            log.warn("Could not create a thumbnail, keeping only the original", e);
+            return null;
+        }
+    }
+
     public File update(File File) {
         return fileRepository.save(File);
     }
@@ -93,7 +113,14 @@ public class FileService {
     }
 
     public void delete(Long id) {
+        String thumbnailPath = fileRepository.findById(id).map(File::getThumbnailPath).orElse(null);
         fileRepository.deleteById(id);
+        if (thumbnailPath == null) return;
+        try {
+            storageServiceFactory.getStorageService().delete(thumbnailPath);
+        } catch (RuntimeException e) {
+            log.warn("Could not delete the thumbnail of file {}", id, e);
+        }
     }
 
     public Optional<File> findById(Long id) {

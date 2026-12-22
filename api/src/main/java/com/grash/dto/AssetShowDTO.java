@@ -2,7 +2,6 @@ package com.grash.dto;
 
 import com.grash.model.AssetCategory;
 import com.grash.model.Deprecation;
-import com.grash.dto.FileShowDTO;
 import com.grash.model.enums.AssetStatus;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -21,7 +20,7 @@ public class AssetShowDTO extends AuditShowDTO {
 
     private String description;
 
-    private FileShowDTO image;
+    private FileThumbnailDTO image;
 
     private LocationMiniDTO location;
 

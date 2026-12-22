@@ -63,8 +63,10 @@ public class FileController {
                         task = optionalTask.get();
                     }
                 }
-                result.add(fileService.create(new File(fileReq.getOriginalFilename(), filePath, fileType, task,
-                        hidden.equals("true"))));
+                File file = new File(fileReq.getOriginalFilename(), filePath, fileType, task, hidden.equals("true"));
+                if (fileType == FileType.IMAGE)
+                    file.setThumbnailPath(fileService.uploadThumbnail(fileReq, folder));
+                result.add(fileService.create(file));
             });
             return result.stream().map(fileMapper::toShowDto).collect(Collectors.toList());
         } else throw new CustomException("Access Denied", HttpStatus.FORBIDDEN);

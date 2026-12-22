@@ -29,6 +29,8 @@ public interface StorageService {
      */
     byte[] download(File file);
 
+    void delete(String filePath);
+
     String generateSignedUrl(File file, long expirationMinutes);
 
     String generateSignedUrl(String filePath, long expirationMinutes);

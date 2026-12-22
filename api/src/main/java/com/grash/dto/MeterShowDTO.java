@@ -1,6 +1,5 @@
 package com.grash.dto;
 
-import com.grash.dto.FileShowDTO;
 import com.grash.model.MeterCategory;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -21,7 +20,7 @@ public class MeterShowDTO extends AuditShowDTO {
 
     private CategoryMiniDTO meterCategory;
 
-    private FileShowDTO image;
+    private FileThumbnailDTO image;
 
     private List<UserMiniDTO> users = new ArrayList<>();
 

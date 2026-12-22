@@ -200,4 +200,6 @@
              relativeToChangelogFile="true"/>
     <include file="changelog/2026_12_22_1797945053_index_asset_parent_and_location.xml"
              relativeToChangelogFile="true"/>
+    <include file="changelog/2026_12_22_1797946499_add_file_thumbnail_path.xml"
+             relativeToChangelogFile="true"/>
 </databaseChangeLog>

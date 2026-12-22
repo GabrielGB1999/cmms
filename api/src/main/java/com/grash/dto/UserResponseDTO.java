@@ -35,7 +35,7 @@ public class UserResponseDTO {
 
     private Long userSettingsId;
 
-    private FileShowDTO image;
+    private FileThumbnailDTO image;
 
     private List<SuperAccountRelationDTO> superAccountRelations = new ArrayList<>();
 

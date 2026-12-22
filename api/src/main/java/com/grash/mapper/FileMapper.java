@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 
 import com.grash.dto.FileMiniDTO;
 import com.grash.dto.FileShowDTO;
+import com.grash.dto.FileThumbnailDTO;
 import com.grash.factory.StorageServiceFactory;
 import com.grash.model.File;
 import com.grash.service.StorageService;
@@ -27,6 +28,8 @@ public abstract class FileMapper {
 
     public abstract FileShowDTO toShowDto(File model);
 
+    public abstract FileThumbnailDTO toThumbnailDto(File model);
+
     @AfterMapping
     protected FileShowDTO toShowDto(File model, @MappingTarget FileShowDTO target) {
         target.setUrl(getSignedUrl(model));
@@ -39,8 +42,20 @@ public abstract class FileMapper {
         return target;
     }
 
+    @AfterMapping
+    protected FileThumbnailDTO toThumbnailDto(File model, @MappingTarget FileThumbnailDTO target) {
+        target.setUrl(getSignedUrl(model));
+        target.setThumbnailUrl(model.getThumbnailPath() == null ? target.getUrl()
+                : getSignedUrl(model.getThumbnailPath()));
+        return target;
+    }
+
     private String getSignedUrl(File file) {
+        return getSignedUrl(file.getPath());
+    }
+
+    private String getSignedUrl(String path) {
         StorageService storageService = storageServiceFactory.getStorageService();
-        return storageService.generateSignedUrl(file.getPath(), 60 * 3);
+        return storageService.generateSignedUrl(path, 60 * 3);
     }
 }
