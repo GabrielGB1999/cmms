@@ -33,7 +33,7 @@ public interface WorkOrderRepository extends JpaRepository<WorkOrder, Long>, Jpa
 
     Collection<WorkOrder> findByLocation_Id(Long id);
 
-    Page<WorkOrder> findByParentPreventiveMaintenance_Id(Long id, Pageable pageable);
+    List<WorkOrder> findByParentPreventiveMaintenance_Id(Long id, Pageable pageable);
 
     Collection<WorkOrder> findByPrimaryUser_Id(Long id);
 

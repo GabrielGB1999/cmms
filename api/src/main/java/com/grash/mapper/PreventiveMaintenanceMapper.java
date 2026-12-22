@@ -18,7 +18,6 @@ import org.quartz.SchedulerException;
 import org.quartz.Trigger;
 import org.quartz.TriggerKey;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
 
 import java.time.temporal.ChronoUnit;
 import java.util.Calendar;
@@ -75,12 +74,12 @@ public abstract class PreventiveMaintenanceMapper {
                 log.error("Error getting next fire time for schedule " + schedule.getId(), e);
             }
         } else if (schedule.getRecurrenceBasedOn() == RecurrenceBasedOn.COMPLETED_DATE) {
-            Page<WorkOrder> workOrdersPage = workOrderService.findLastByPM(pm.getId(), 1);
+            List<WorkOrder> lastWorkOrders = workOrderService.findLastByPM(pm.getId(), 1);
 
-            if (!workOrdersPage.hasContent()) {
+            if (lastWorkOrders.isEmpty()) {
                 nextWorkOrderDate = schedule.getStartsOn();
             } else {
-                WorkOrder lastWorkOrder = workOrdersPage.getContent().get(0);
+                WorkOrder lastWorkOrder = lastWorkOrders.get(0);
                 if (lastWorkOrder.getStatus() != null && lastWorkOrder.getStatus().equals(Status.COMPLETE) && lastWorkOrder.getCompletedOn() != null) {
                     Date completedDate = lastWorkOrder.getCompletedOn();
                     Calendar cal = Calendar.getInstance();

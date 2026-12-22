@@ -220,7 +220,7 @@ public class WorkOrderService {
         return workOrderRepository.findByAsset_IdAndCreatedAtBetween(id, start, end);
     }
 
-    public Page<WorkOrder> findLastByPM(Long id, int count) {
+    public List<WorkOrder> findLastByPM(Long id, int count) {
         return workOrderRepository.findByParentPreventiveMaintenance_Id(id, PageRequest.of(0, count,
                 Sort.by(Sort.Direction.DESC, "createdAt")));
     }
