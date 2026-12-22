@@ -196,4 +196,6 @@
              relativeToChangelogFile="true"/>
     <include file="changelog/2026_11_30_1796059985_company_color.xml"
              relativeToChangelogFile="true"/>
+    <include file="changelog/2026_12_22_1797940414_index_export_lookups.xml"
+             relativeToChangelogFile="true"/>
 </databaseChangeLog>

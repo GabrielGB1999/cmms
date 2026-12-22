@@ -3,9 +3,17 @@ import { createSlice } from '@reduxjs/toolkit';
 import type { AppThunk } from 'src/store';
 import api from '../utils/api';
 import { revertAll } from 'src/utils/redux';
+import { runBackgroundJob } from '../utils/backgroundJob';
 
 const basePath = 'export';
-type EntityType = 'work-orders' | 'assets' | 'locations' | 'parts' | 'meters';
+type EntityType =
+  | 'work-orders'
+  | 'assets'
+  | 'locations'
+  | 'parts'
+  | 'meters'
+  | 'preventive-maintenances'
+  | 'costs-times';
 interface ExportsState {
   loadingExport: Record<EntityType, boolean>;
 }
@@ -16,7 +24,9 @@ const initialState: ExportsState = {
     assets: false,
     locations: false,
     parts: false,
-    meters: false
+    meters: false,
+    'preventive-maintenances': false,
+    'costs-times': false
   }
 };
 
@@ -38,14 +48,17 @@ const slice = createSlice({
 export const reducer = slice.reducer;
 
 export const exportEntity =
-  (entity: EntityType): AppThunk =>
+  (entity: EntityType, userId: number): AppThunk =>
   async (dispatch) => {
     dispatch(slice.actions.setLoading({ entity, loading: true }));
     try {
-      const response = await api.get<{ success: boolean; message: string }>(
-        `${basePath}/${entity}`
+      const { message: url } = await runBackgroundJob<{ message: string }>(
+        userId,
+        'exports',
+        (uuid) => api.get(`${basePath}/${entity}?uuid=${uuid}`)
       );
-      return response.message;
+      // The click may be long gone by now, and popup blockers then refuse a new tab.
+      if (!window.open(url)) window.location.assign(url);
     } finally {
       dispatch(slice.actions.setLoading({ entity, loading: false }));
     }

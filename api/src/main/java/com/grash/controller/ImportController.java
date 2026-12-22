@@ -1,13 +1,15 @@
 package com.grash.controller;
 
+import com.grash.dto.SuccessResponse;
 import com.grash.dto.imports.*;
 import com.grash.exception.CustomException;
-import com.grash.factory.StorageServiceFactory;
+import com.grash.model.Company;
 import com.grash.model.OwnUser;
 import com.grash.model.enums.ImportEntity;
 import com.grash.model.enums.Language;
 import com.grash.model.enums.PermissionEntity;
 import com.grash.model.enums.PlanFeatures;
+import com.grash.service.AsyncImportService;
 import com.grash.service.ImportService;
 import com.grash.service.UserService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -15,7 +17,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StreamUtils;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,89 +25,61 @@ import jakarta.validation.Valid;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.UUID;
+import java.util.function.BiFunction;
 
 @RestController
 @RequestMapping("/import")
-@Tag(name = "import")
+@Tag(name = "import", description = "Imports run in the background. The caller picks a uuid and gets the result, " +
+        "{created, updated} or {success: false, message}, over the WebSocket on " +
+        "/notifications/{userId}/imports/{uuid}")
 @RequiredArgsConstructor
-@Transactional
 public class ImportController {
 
     private final UserService userService;
     private final ImportService importService;
+    private final AsyncImportService asyncImportService;
 
     @PostMapping("/work-orders")
     @PreAuthorize("hasRole('ROLE_CLIENT')")
-    public ImportResponse importWorkOrders(@Valid @RequestBody List<WorkOrderImportDTO> toImport,
-                                           HttpServletRequest req) {
-        OwnUser user = userService.whoami(req);
-        if (user.getRole().getCreatePermissions().contains(PermissionEntity.WORK_ORDERS)
-                && user.getCompany().getSubscription().getSubscriptionPlan().getFeatures().contains(PlanFeatures.IMPORT_CSV)) {
-            return importService.importWorkOrders(toImport, user.getCompany());
-        } else {
-            throw new CustomException("Access Denied", HttpStatus.FORBIDDEN);
-        }
+    public SuccessResponse importWorkOrders(@Valid @RequestBody List<WorkOrderImportDTO> toImport,
+                                           @RequestParam UUID uuid, HttpServletRequest req) {
+        return importRows(req, uuid, PermissionEntity.WORK_ORDERS, toImport, importService::importWorkOrders);
     }
 
     @PostMapping("/assets")
     @PreAuthorize("hasRole('ROLE_CLIENT')")
-    public ImportResponse importAssets(@Valid @RequestBody List<AssetImportDTO> toImport, HttpServletRequest req) {
-        OwnUser user = userService.whoami(req);
-        if (user.getRole().getCreatePermissions().contains(PermissionEntity.ASSETS)
-                && user.getCompany().getSubscription().getSubscriptionPlan().getFeatures().contains(PlanFeatures.IMPORT_CSV)) {
-            return importService.importAssets(toImport, user.getCompany());
-        } else {
-            throw new CustomException("Access Denied", HttpStatus.FORBIDDEN);
-        }
+    public SuccessResponse importAssets(@Valid @RequestBody List<AssetImportDTO> toImport,
+                                           @RequestParam UUID uuid, HttpServletRequest req) {
+        return importRows(req, uuid, PermissionEntity.ASSETS, toImport, importService::importAssets);
     }
 
     @PostMapping("/locations")
     @PreAuthorize("hasRole('ROLE_CLIENT')")
-    public ImportResponse importLocations(@Valid @RequestBody List<LocationImportDTO> toImport,
-                                          HttpServletRequest req) {
-        OwnUser user = userService.whoami(req);
-        if (user.getRole().getCreatePermissions().contains(PermissionEntity.LOCATIONS)
-                && user.getCompany().getSubscription().getSubscriptionPlan().getFeatures().contains(PlanFeatures.IMPORT_CSV)) {
-            return importService.importLocations(toImport, user.getCompany());
-        } else {
-            throw new CustomException("Access Denied", HttpStatus.FORBIDDEN);
-        }
+    public SuccessResponse importLocations(@Valid @RequestBody List<LocationImportDTO> toImport,
+                                           @RequestParam UUID uuid, HttpServletRequest req) {
+        return importRows(req, uuid, PermissionEntity.LOCATIONS, toImport, importService::importLocations);
     }
 
     @PostMapping("/meters")
     @PreAuthorize("hasRole('ROLE_CLIENT')")
-    public ImportResponse importMeters(@Valid @RequestBody List<MeterImportDTO> toImport, HttpServletRequest req) {
-        OwnUser user = userService.whoami(req);
-        if (user.getRole().getCreatePermissions().contains(PermissionEntity.METERS) && user.getCompany().getSubscription().getSubscriptionPlan().getFeatures().contains(PlanFeatures.IMPORT_CSV)) {
-            return importService.importMeters(toImport, user.getCompany());
-        } else {
-            throw new CustomException("Access Denied", HttpStatus.FORBIDDEN);
-        }
+    public SuccessResponse importMeters(@Valid @RequestBody List<MeterImportDTO> toImport,
+                                           @RequestParam UUID uuid, HttpServletRequest req) {
+        return importRows(req, uuid, PermissionEntity.METERS, toImport, importService::importMeters);
     }
 
     @PostMapping("/parts")
     @PreAuthorize("hasRole('ROLE_CLIENT')")
-    public ImportResponse importParts(@Valid @RequestBody List<PartImportDTO> toImport, HttpServletRequest req) {
-        OwnUser user = userService.whoami(req);
-        if (user.getRole().getCreatePermissions().contains(PermissionEntity.PARTS_AND_MULTIPARTS)
-                && user.getCompany().getSubscription().getSubscriptionPlan().getFeatures().contains(PlanFeatures.IMPORT_CSV)) {
-            return importService.importParts(toImport, user.getCompany());
-        } else {
-            throw new CustomException("Access Denied", HttpStatus.FORBIDDEN);
-        }
+    public SuccessResponse importParts(@Valid @RequestBody List<PartImportDTO> toImport,
+                                           @RequestParam UUID uuid, HttpServletRequest req) {
+        return importRows(req, uuid, PermissionEntity.PARTS_AND_MULTIPARTS, toImport, importService::importParts);
     }
 
     @PostMapping("/preventive-maintenances")
     @PreAuthorize("hasRole('ROLE_CLIENT')")
-    public ImportResponse importPreventiveMaintenances(@Valid @RequestBody List<PreventiveMaintenanceImportDTO> toImport,
-                                                       HttpServletRequest req) {
-        OwnUser user = userService.whoami(req);
-        if (user.getRole().getCreatePermissions().contains(PermissionEntity.PREVENTIVE_MAINTENANCES)
-                && user.getCompany().getSubscription().getSubscriptionPlan().getFeatures().contains(PlanFeatures.IMPORT_CSV)) {
-            return importService.importPreventiveMaintenances(toImport, user.getCompany());
-        } else {
-            throw new CustomException("Access Denied", HttpStatus.FORBIDDEN);
-        }
+    public SuccessResponse importPreventiveMaintenances(@Valid @RequestBody List<PreventiveMaintenanceImportDTO> toImport,
+                                           @RequestParam UUID uuid, HttpServletRequest req) {
+        return importRows(req, uuid, PermissionEntity.PREVENTIVE_MAINTENANCES, toImport, importService::importPreventiveMaintenances);
     }
 
     @GetMapping("/download-template")
@@ -118,6 +91,17 @@ public class ImportController {
         String fallbackPath = "import-templates/en/" + importEntity.name().toLowerCase() + ".csv";
 
         return readFileWithFallback(path, fallbackPath);
+    }
+
+    private <T> SuccessResponse importRows(HttpServletRequest req, UUID uuid, PermissionEntity permission,
+                                           List<T> toImport,
+                                           BiFunction<List<T>, Company, ImportResponse> importer) {
+        OwnUser user = userService.whoami(req);
+        if (!user.getRole().getCreatePermissions().contains(permission)
+                || !user.getCompany().getSubscription().getSubscriptionPlan().getFeatures().contains(PlanFeatures.IMPORT_CSV))
+            throw new CustomException("Access Denied", HttpStatus.FORBIDDEN);
+        asyncImportService.importRows(user.getId(), uuid, toImport, importer);
+        return new SuccessResponse(true, uuid.toString());
     }
 
     private byte[] readFileWithFallback(String path, String fallbackPath) throws IOException {

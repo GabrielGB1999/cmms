@@ -50,7 +50,8 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                 .withSockJS();
     }
 
-    // CONNECT must carry a valid token, a client may only subscribe to its own user's notifications,
+    // CONNECT must carry a valid token, a client may only subscribe to its own user's notifications
+    // (and what is below them: its export and import results),
     // and clients never SEND (no @MessageMapping handlers exist).
     @Override
     public void configureClientInboundChannel(ChannelRegistration registration) {
@@ -75,7 +76,10 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                     session.put(USER_ID, userId);
                 } else if (StompCommand.SUBSCRIBE.equals(accessor.getCommand())) {
                     Object userId = session == null ? null : session.get(USER_ID);
-                    if (userId == null || !("/notifications/" + userId).equals(accessor.getDestination()))
+                    String own = "/notifications/" + userId;
+                    String destination = accessor.getDestination();
+                    if (userId == null || destination == null
+                            || !(destination.equals(own) || destination.startsWith(own + "/")))
                         throw new MessagingException("Forbidden");
                 } else if (StompCommand.SEND.equals(accessor.getCommand())) {
                     // only the server publishes notifications; clients must not inject them

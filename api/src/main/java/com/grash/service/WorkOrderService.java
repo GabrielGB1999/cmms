@@ -32,6 +32,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.util.Pair;
@@ -162,6 +163,14 @@ public class WorkOrderService {
 
     public Collection<WorkOrder> findByCompany(Long id) {
         return workOrderRepository.findByCompany_Id(id);
+    }
+
+    public Slice<WorkOrder> findByCompany(Long id, Pageable pageable) {
+        return workOrderRepository.findByCompany_Id(id, pageable);
+    }
+
+    public Slice<WorkOrder> findWithTimeOrCostByCompany(Long id, Pageable pageable) {
+        return workOrderRepository.findWithTimeOrCostByCompany_Id(id, pageable);
     }
 
     public void notify(WorkOrder workOrder, Locale locale) {
@@ -374,7 +383,8 @@ public class WorkOrderService {
                 assetService, workOrderCategoryService);
 
         workOrder.setDueDate(Helper.getDateFromExcelDate(dto.getDueDate()));
-        workOrder.setCustomId(getWorkOrderNumber(company));
+        if (workOrder.getCustomId() == null) // an update keeps its number
+            workOrder.setCustomId(getWorkOrderNumber(company));
         workOrder.setRequiredSignature(Helper.getBooleanFromString(dto.getRequiredSignature()));
 
         Optional<OwnUser> optionalCompletedBy = userService.findByEmailAndCompany(dto.getCompletedByEmail(),

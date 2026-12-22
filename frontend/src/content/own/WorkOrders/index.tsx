@@ -665,21 +665,28 @@ function WorkOrders() {
         'aria-labelledby': 'basic-button'
       }}
     >
-      {hasViewOtherPermission(PermissionEntity.WORK_ORDERS) && (
-        <MenuItem
-          disabled={loadingExport['work-orders']}
-          onClick={() => {
-            dispatch(exportEntity('work-orders')).then((url: string) => {
-              window.open(url);
-            });
-          }}
-        >
-          <Stack spacing={2} direction="row">
-            {loadingExport['work-orders'] && <CircularProgress size="1rem" />}
-            <Typography>{t('to_export')}</Typography>
-          </Stack>
-        </MenuItem>
-      )}
+      {hasViewOtherPermission(PermissionEntity.WORK_ORDERS) &&
+        (
+          [
+            ['work-orders', 'export_work_orders'],
+            ['costs-times', 'export_cost_and_time']
+          ] as const
+        ).map(([entity, label]) => (
+          <MenuItem
+            key={entity}
+            disabled={loadingExport[entity]}
+            onClick={() => {
+              dispatch(exportEntity(entity, user.id)).catch(() =>
+                showSnackBar(t('export_error'), 'error')
+              );
+            }}
+          >
+            <Stack spacing={2} direction="row">
+              {loadingExport[entity] && <CircularProgress size="1rem" />}
+              <Typography>{t(label)}</Typography>
+            </Stack>
+          </MenuItem>
+        ))}
     </Menu>
   );
   return (

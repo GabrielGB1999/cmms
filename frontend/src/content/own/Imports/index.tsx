@@ -42,6 +42,7 @@ import {
 } from '../../../models/owns/imports';
 import { useDispatch } from '../../../store';
 import { importEntity } from '../../../slices/imports';
+import { RESULT_UNKNOWN } from '../../../utils/backgroundJob';
 import { PlanFeature } from '../../../models/owns/subscriptionPlan';
 import FeatureErrorMessage from '../components/FeatureErrorMessage';
 import api from '../../../utils/api';
@@ -67,7 +68,7 @@ export type EntityType =
   | 'preventive-maintenances';
 
 const Import = ({}: OwnProps) => {
-  const { hasViewPermission, hasFeature } = useAuth();
+  const { hasViewPermission, hasFeature, user } = useAuth();
   const { t }: { t: any } = useTranslation();
   const isMobile = useMobile();
   const entityFromUrl = window.location.href.substring(
@@ -258,7 +259,7 @@ const Import = ({}: OwnProps) => {
       });
       return result;
     });
-    dispatch(importEntity(payload, entity))
+    dispatch(importEntity(payload, entity, user.id))
       .then((response: ImportResponse) => {
         showSnackBar(
           t(getResponseMessage(entity), {
@@ -271,7 +272,14 @@ const Import = ({}: OwnProps) => {
         reset();
       })
       .catch((error) => {
-        showSnackBar(t('import_error'), 'error');
+        showSnackBar(
+          t(
+            error.message === RESULT_UNKNOWN
+              ? 'import_result_unknown'
+              : 'import_error'
+          ),
+          'error'
+        );
       })
       .finally(() => {
         setLoadingImport(false);

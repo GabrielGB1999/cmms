@@ -1799,7 +1799,15 @@ const plJSON = {
   discard_changes: 'Odrzuć zmiany',
   discard_changes_question: 'Odrzucić niezapisane zmiany?\n Jeśli opuścisz teraz, stracisz niezapisane zmiany',
   edit_time: 'Edytuj czas',
-  edit_cost: 'Edytuj koszt'
+  edit_cost: 'Edytuj koszt',
+  export_cost_and_time: 'Eksportuj koszt i czas',
+  export_work_orders: 'Eksportuj zlecenia',
+  export_error: 'Eksport nie powiódł się',
+  import_result_unknown:
+    'Połączenie zostało utracone przed zakończeniem importu. Przed ponownym importem sprawdź, czy dane są już dostępne.',
+  recurrence_type: 'Typ Powtarzania',
+  recurrence_based_on: 'Powtarzanie na podstawie',
+  days_of_week: 'Dni tygodnia'
 };
 
 export default plJSON;

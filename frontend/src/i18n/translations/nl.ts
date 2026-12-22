@@ -1795,6 +1795,14 @@ const locale = {
   discard_changes: 'Wijzigingen annuleren',
   discard_changes_question: 'Niet-opgeslagen wijzigingen annuleren?\n Als u nu weggaat, verliest u niet-opgeslagen wijzigingen',
   edit_time: 'Tijd bewerken',
-  edit_cost: 'Kosten bewerken'
+  edit_cost: 'Kosten bewerken',
+  export_cost_and_time: 'Kosten en tijd exporteren',
+  export_work_orders: 'Werkorders exporteren',
+  export_error: 'De export is mislukt',
+  import_result_unknown:
+    'De verbinding is verbroken voordat de import klaar was. Controleer of de gegevens aanwezig zijn voordat u opnieuw importeert.',
+  recurrence_type: 'Herhalingstype',
+  recurrence_based_on: 'Herhaling gebaseerd op',
+  days_of_week: 'Dagen van de week'
 };
 export default locale;

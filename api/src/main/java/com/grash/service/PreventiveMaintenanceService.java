@@ -24,6 +24,7 @@ import org.quartz.TriggerKey;
 import org.quartz.spi.OperableTrigger;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -101,8 +102,8 @@ public class PreventiveMaintenanceService {
         return preventiveMaintenanceRepository.findById(id);
     }
 
-    public Collection<PreventiveMaintenance> findByCompany(Long id) {
-        return preventiveMaintenanceRepository.findByCompany_Id(id);
+    public Slice<PreventiveMaintenance> findByCompany(Long id, Pageable pageable) {
+        return preventiveMaintenanceRepository.findByCompany_Id(id, pageable);
     }
 
     public Page<PreventiveMaintenanceShowDTO> findBySearchCriteria(SearchCriteria searchCriteria) {
@@ -225,8 +226,9 @@ public class PreventiveMaintenanceService {
                 "\\s+", "_").toUpperCase()));
         schedule.setDaysOfWeek(pmImportDTO.getDaysOfWeek().stream().map(this::getDayOfWeekNumber).collect(Collectors.toList()));
 
-        preventiveMaintenance.setCustomId("PM" + String.format("%06d",
-                customSequenceService.getNextPreventiveMaintenanceSequence(company)));
+        if (preventiveMaintenance.getCustomId() == null) // an update keeps its number
+            preventiveMaintenance.setCustomId("PM" + String.format("%06d",
+                    customSequenceService.getNextPreventiveMaintenanceSequence(company)));
 
         PreventiveMaintenance savedPM = preventiveMaintenanceRepository.save(preventiveMaintenance);
         scheduleService.reScheduleWorkOrder(savedPM.getSchedule());

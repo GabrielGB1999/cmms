@@ -1690,7 +1690,15 @@ const locale = {
   discard_changes: 'تجاهل التغييرات',
   discard_changes_question: 'تجاهل التغييرات غير المحفوظة؟\n إذا غادرت الآن، ستفقد التغييرات غير المحفوظة',
   edit_time: 'تعديل الوقت',
-  edit_cost: 'تعديل التكلفة'
+  edit_cost: 'تعديل التكلفة',
+  export_cost_and_time: 'تصدير التكلفة والوقت',
+  export_work_orders: 'تصدير أوامر العمل',
+  export_error: 'لم ينجح التصدير',
+  import_result_unknown:
+    'انقطع الاتصال قبل اكتمال الاستيراد. تحقق من وجود البيانات قبل الاستيراد مرة أخرى.',
+  recurrence_type: 'نوع التكرار',
+  recurrence_based_on: 'التكرار بناءً على',
+  days_of_week: 'أيام الأسبوع'
 };
 
 export default locale;

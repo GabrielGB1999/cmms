@@ -20,6 +20,7 @@ import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -121,6 +122,10 @@ public class AssetService {
 
     public List<Asset> findByCompany(Long id) {
         return assetRepository.findByCompany_Id(id);
+    }
+
+    public Slice<Asset> findByCompany(Long id, Pageable pageable) {
+        return assetRepository.findByCompany_Id(id, pageable);
     }
 
     public List<Asset> findByCompany(Long id, Sort sort) {
@@ -266,7 +271,8 @@ public class AssetService {
         asset.setDescription(dto.getDescription());
         asset.setModel(dto.getModel());
         asset.setPower(dto.getPower());
-        asset.setCustomId(getAssetNumber(company));
+        if (asset.getCustomId() == null) // an update keeps its number
+            asset.setCustomId(getAssetNumber(company));
         asset.setManufacturer(dto.getManufacturer());
         Optional<Location> optionalLocation = locationService.findByNameIgnoreCaseAndCompany(dto.getLocationName(),
                 companyId).stream().findFirst();

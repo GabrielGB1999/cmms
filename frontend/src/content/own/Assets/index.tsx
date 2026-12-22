@@ -93,7 +93,8 @@ function Assets() {
     hasCreatePermission,
     hasViewOtherPermission,
     getFilteredFields,
-    hasFeature
+    hasFeature,
+    user
   } = useAuth();
   const [openAddModal, setOpenAddModal] = useState<boolean>(false);
   const addGuard = useDiscardGuard(() => setOpenAddModal(false));
@@ -219,9 +220,9 @@ function Assets() {
         <MenuItem
           disabled={loadingExport['assets']}
           onClick={() => {
-            dispatch(exportEntity('assets')).then((url: string) => {
-              window.open(url);
-            });
+            dispatch(exportEntity('assets', user.id)).catch(() =>
+              showSnackBar(t('export_error'), 'error')
+            );
           }}
         >
           <Stack spacing={2} direction="row">

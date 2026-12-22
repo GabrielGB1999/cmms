@@ -1470,7 +1470,15 @@ const locale = {
   discard_changes_question: '放弃未保存的更改？\n 如果现在离开，您将丢失未保存的更改',
   edit_time: '编辑时间',
   edit_cost: '编辑成本',
-  create: 'Create'
+  create: 'Create',
+  export_cost_and_time: '导出成本和时间',
+  export_work_orders: '导出工单',
+  export_error: '导出未成功',
+  import_result_unknown:
+    '导入完成前连接已断开。再次导入前，请检查数据是否已存在。',
+  recurrence_type: '重复类型',
+  recurrence_based_on: '重复依据',
+  days_of_week: '星期'
 };
 
 export default locale;

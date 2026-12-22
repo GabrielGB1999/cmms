@@ -1801,7 +1801,15 @@ const trJSON = {
   discard_changes: 'Değişiklikleri İptal Et',
   discard_changes_question: 'Kaydedilmemiş değişiklikler iptal edilsin mi?\n Şimdi ayrılırsanız, kaydedilmemiş değişiklikleri kaybedersiniz',
   edit_time: 'Süreyi Düzenle',
-  edit_cost: 'Maliyeti Düzenle'
+  edit_cost: 'Maliyeti Düzenle',
+  export_cost_and_time: 'Maliyet ve zamanı dışa aktar',
+  export_work_orders: 'İş emirlerini dışa aktar',
+  export_error: 'Dışa aktarma başarısız oldu',
+  import_result_unknown:
+    'İçe aktarma tamamlanmadan bağlantı kesildi. Yeniden içe aktarmadan önce verilerin mevcut olup olmadığını kontrol edin.',
+  recurrence_type: 'Tekrar Tipi',
+  recurrence_based_on: 'Tekrarlama temeli',
+  days_of_week: 'Haftanın günleri'
 };
 
 export default trJSON;

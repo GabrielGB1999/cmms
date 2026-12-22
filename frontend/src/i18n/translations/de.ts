@@ -1826,7 +1826,15 @@ const deJSON = {
   discard_changes: 'Änderungen verwerfen',
   discard_changes_question: 'Nicht gespeicherte Änderungen verwerfen?\n Wenn Sie jetzt gehen, verlieren Sie nicht gespeicherte Änderungen',
   edit_time: 'Zeit bearbeiten',
-  edit_cost: 'Kosten bearbeiten'
+  edit_cost: 'Kosten bearbeiten',
+  export_cost_and_time: 'Kosten und Zeit exportieren',
+  export_work_orders: 'Arbeitsaufträge exportieren',
+  export_error: 'Der Export ist fehlgeschlagen',
+  import_result_unknown:
+    'Die Verbindung wurde vor Abschluss des Imports unterbrochen. Prüfen Sie, ob die Daten vorhanden sind, bevor Sie erneut importieren.',
+  recurrence_type: 'Wiederholungstyp',
+  recurrence_based_on: 'Wiederholung basierend auf',
+  days_of_week: 'Wochentage'
 };
 
 export default deJSON;

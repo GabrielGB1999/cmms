@@ -1653,7 +1653,15 @@ const locale = {
   discard_changes_question: 'Elveti a nem mentett módosításokat?\n Ha most elmegy, elveszíti a nem mentett módosításokat',
   edit_time: 'Idő szerkesztése',
   edit_cost: 'Költség szerkesztése',
-  create: 'Create'
+  create: 'Create',
+  export_cost_and_time: 'Költség és idő exportálása',
+  export_work_orders: 'Munkautasítások exportálása',
+  export_error: 'Az exportálás nem sikerült',
+  import_result_unknown:
+    'A kapcsolat megszakadt az importálás befejezése előtt. Újraimportálás előtt ellenőrizze, hogy az adatok megvannak-e.',
+  recurrence_type: 'Ismétlődés Típusa',
+  recurrence_based_on: 'Ismétlődés alapja',
+  days_of_week: 'A hét napjai'
 };
 
 export default locale;

@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -80,6 +81,10 @@ public class LocationService {
 
     public Collection<Location> findByCompany(Long id) {
         return locationRepository.findByCompany_Id(id);
+    }
+
+    public Slice<Location> findByCompany(Long id, Pageable pageable) {
+        return locationRepository.findByCompany_Id(id, pageable);
     }
 
     public List<Location> findByCompany(Long id, Sort sort) {
@@ -151,7 +156,8 @@ public class LocationService {
             optionalTeam.ifPresent(teams::add);
         });
         location.setTeams(teams);
-        location.setCustomId(getLocationNumber(company));
+        if (location.getCustomId() == null) // an update keeps its number
+            location.setCustomId(getLocationNumber(company));
         List<Customer> customers = new ArrayList<>();
         dto.getCustomersNames().forEach(name -> {
             Optional<Customer> optionalCustomer = customerService.findByNameIgnoreCaseAndCompany(name, companyId);

@@ -1829,7 +1829,15 @@ const ptBRJSON = {
   discard_changes: 'Descartar alterações',
   discard_changes_question: 'Descartar alterações não salvas?\n Se você sair agora, perderá as alterações não salvas',
   edit_time: 'Editar tempo',
-  edit_cost: 'Editar custo'
+  edit_cost: 'Editar custo',
+  export_cost_and_time: 'Exportar custo e tempo',
+  export_work_orders: 'Exportar ordens de serviço',
+  export_error: 'A exportação não foi concluída',
+  import_result_unknown:
+    'A conexão foi perdida antes do fim da importação. Verifique se os dados já estão presentes antes de importar novamente.',
+  recurrence_type: 'Tipo de Recorrência',
+  recurrence_based_on: 'Recorrência baseada em',
+  days_of_week: 'Dias da semana'
 };
 
 export default ptBRJSON;

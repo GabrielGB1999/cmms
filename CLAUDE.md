@@ -119,6 +119,15 @@ or `GCPService` based on `STORAGE_TYPE`.
 - `FileService.createFromImageDataUri(dataUri, name, folder)` decodes a base64 data URI,
   validates MIME and size (2 MB cap), uploads, and records a hidden `File` row.
 
+### Exports and imports
+
+CSV exports and imports run in the background (`AsyncExportService`, `AsyncImportService`, on their own
+executor so they can't hold up notifications). The client picks a uuid, subscribes to
+`/notifications/{userId}/exports|imports/{uuid}`, then calls the endpoint; `frontend/src/utils/backgroundJob.ts`
+does both. `WebSocketConfig` only lets a user subscribe below their own `/notifications/{userId}`: never send a
+result anywhere else. Exports read 100 rows at a time and clear the EntityManager after each page, so a
+CSV writer must not keep entities between calls. The separator is the company's `csvSeparator` setting.
+
 ### Work order specifics
 
 `WorkOrderController` is the largest controller (~500 lines). Notable paths:

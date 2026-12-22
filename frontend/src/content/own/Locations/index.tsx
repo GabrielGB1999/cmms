@@ -113,7 +113,8 @@ function Locations() {
     hasEditPermission,
     hasCreatePermission,
     hasDeletePermission,
-    hasFeature
+    hasFeature,
+    user
   } = useAuth();
   const [currentLocation, setCurrentLocation] = useState<Location>();
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
@@ -499,9 +500,9 @@ function Locations() {
         <MenuItem
           disabled={loadingExport['locations']}
           onClick={() => {
-            dispatch(exportEntity('locations')).then((url: string) => {
-              window.open(url);
-            });
+            dispatch(exportEntity('locations', user.id)).catch(() =>
+              showSnackBar(t('export_error'), 'error')
+            );
           }}
         >
           <Stack spacing={2} direction="row">

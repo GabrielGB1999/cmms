@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -77,6 +78,10 @@ public class MeterService {
 
     public Collection<Meter> findByCompany(Long id) {
         return meterRepository.findByCompany_Id(id);
+    }
+
+    public Slice<Meter> findByCompany(Long id, Pageable pageable) {
+        return meterRepository.findByCompany_Id(id, pageable);
     }
 
     public void notify(Meter meter, Locale locale) {
